@@ -211,6 +211,7 @@ input,select{-webkit-user-select:text;user-select:text}
 /* ---- Thai text: no letter-spacing (it breaks vowel and tone marks) ---- */
 html:lang(th) *{letter-spacing:0!important}
 html:lang(th) .storycard .body{text-align:left}
+html:lang(th) .mini-paper .mn{line-height:1.45}
 .lang-sel{font-family:Oswald,Kanit,sans-serif;font-size:.9rem;padding:4px;border:2px solid var(--ink);border-radius:4px;background:#fff8e6}
 #handover .lang-row{margin-top:10px;font-size:.85rem}
 .ld-block+.ld-block{border-top:2px dashed #999;margin-top:8px;padding-top:6px}
@@ -263,6 +264,7 @@ html:lang(th) .storycard .body{text-align:left}
     <span class="spacer"></span>
     <span class="cash" id="my-cash"></span>
     <select id="lang-switch" class="lang-sel" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option></select>
+    <button id="btn-sound" aria-label="Sound"></button>
     <button id="btn-full" data-t="btn.full"></button>
     <button id="btn-rules2" data-t="btn.rules2"></button>
     <button id="btn-quit" data-t="btn.quit"></button>
@@ -345,7 +347,9 @@ const NEWSPAPERS = [
   {name:"The Evening Pennant",   tag:"Flying the flag"},
   {name:"The Brackenford Bugle", tag:"County & country"},
   {name:"The Daily Dispatch-Box",tag:"Straight from the House"},
-  {name:"The Coastal Clarion",   tag:"From cliff-top to quay"}
+  {name:"The Coastal Clarion",   tag:"From cliff-top to quay"},
+  {name:"The Bangkok Provincial",tag:"From the Chao Phraya to every province"},
+  {name:"Siam Independent",      tag:"The free voice of Siam"}
 ];
 // The Editor's answers (w = relative chance)
 const OUTCOMES = {
@@ -519,7 +523,9 @@ const NEWSPAPER_TH = [
   ["ธงข่าวยามเย็น","โบกธงอย่างภาคภูมิ"],
   ["แตรข่าวแบร็กเคนฟอร์ด","ข่าวท้องถิ่นและชนบท"],
   ["หีบรายงานรายวัน","ตรงจากรัฐสภา"],
-  ["เสียงชายฝั่ง","จากหน้าผาถึงท่าเรือ"]
+  ["เสียงชายฝั่ง","จากหน้าผาถึงท่าเรือ"],
+  ["บางกอกโพรวินเชียล","จากเจ้าพระยาสู่ทุกจังหวัด"],
+  ["สยามอินดิเพนเดนท์","เสียงอิสระแห่งสยาม"]
 ];
 
 const I18N = {
@@ -541,7 +547,7 @@ en:{
   "setup.editorN":"Editor {n}",
   "setup.dupNames":"Please give each editor a different name.",
   "btn.rules":"How to play", "btn.install":"⬇ Install app", "btn.redeal":"Re-deal newspapers", "btn.start":"Start the presses!",
-  "btn.full":"⛶ Full screen", "btn.rules2":"Rules", "btn.quit":"Quit", "btn.close":"Close", "btn.cancel":"Cancel", "btn.yes":"Yes",
+  "btn.full":"⛶ Full screen", "btn.soundOn":"🔊 Sound", "btn.soundOff":"🔇 Muted", "btn.rules2":"Rules", "btn.quit":"Quit", "btn.close":"Close", "btn.cancel":"Cancel", "btn.yes":"Yes",
   "top.turn":"Turn {n}", "top.desk":"At the desk: <b>{name}</b>", "top.waiting":"Waiting for <b>{name}</b>…", "top.cash":"Cash: {amt}",
   "help.closed":"Desk closed.",
   "help.over":"The papers have gone to press. Here is your finished page.",
@@ -666,7 +672,7 @@ th:{
   "setup.editorN":"บรรณาธิการ {n}",
   "setup.dupNames":"กรุณาตั้งชื่อบรรณาธิการแต่ละคนไม่ให้ซ้ำกัน",
   "btn.rules":"วิธีเล่น", "btn.install":"⬇ ติดตั้งแอป", "btn.redeal":"แจกหนังสือพิมพ์ใหม่", "btn.start":"เดินแท่นพิมพ์!",
-  "btn.full":"⛶ เต็มจอ", "btn.rules2":"กติกา", "btn.quit":"ออก", "btn.close":"ปิด", "btn.cancel":"ยกเลิก", "btn.yes":"ตกลง",
+  "btn.full":"⛶ เต็มจอ", "btn.soundOn":"🔊 เสียง", "btn.soundOff":"🔇 ปิดเสียง", "btn.rules2":"กติกา", "btn.quit":"ออก", "btn.close":"ปิด", "btn.cancel":"ยกเลิก", "btn.yes":"ตกลง",
   "top.turn":"ตาที่ {n}", "top.desk":"ที่โต๊ะ: <b>{name}</b>", "top.waiting":"กำลังรอ <b>{name}</b>…", "top.cash":"เงินสด: {amt}",
   "help.closed":"ปิดโต๊ะแล้ว",
   "help.over":"หนังสือพิมพ์เข้าแท่นพิมพ์แล้ว นี่คือหน้าหนังสือพิมพ์ฉบับสมบูรณ์ของคุณ",
@@ -876,6 +882,7 @@ function applyStatic(){
   document.title=t("doc.title");
   document.querySelectorAll("[data-t]").forEach(e=>{ e.innerHTML=t(e.dataset.t, {amt:START_MONEY}); });
   const sw=$("#lang-switch"); if(sw) sw.value=L;
+  renderSoundBtn();
   const ss=$("#setup-lang"); if(ss) ss.value=setupLang;
 }
 function langOptions(sel){ return Object.entries(LANGS).map(([k,v])=>`<option value="${k}"${k===sel?" selected":""}>${v}</option>`).join(""); }
@@ -989,6 +996,11 @@ $("#btn-resume").onclick=()=>{
   G.over ? showFinal() : startTurn(true);
 };
 $("#btn-discard-save").onclick=()=>{ clearSave(); $("#resume-box").classList.add("hidden"); };
+$("#btn-sound").onclick=()=>{
+  soundOn=!soundOn; localStorage.setItem(SOUND_KEY, soundOn?"on":"off");
+  if(!soundOn) stopDialTone(); else { const ac=audio(); if(ac) click(ac, ac.currentTime, 0.3); }
+  renderSoundBtn();
+};
 // In-game language switch: changes the current editor's language (or the results screen's).
 $("#lang-switch").onchange=()=>{
   const v=$("#lang-switch").value;
@@ -1301,6 +1313,54 @@ function showFinal(){
   $("#fin-lang").onchange=()=>{ G.viewLang=$("#fin-lang").value; save(); showFinal(); };
 }
 
+// ---------------------------------------------------------------- SOUND
+// Telephone sounds made with the Web Audio API (no audio files needed).
+// When an editor picks up the phone, everyone hears the receiver click and
+// the dial tone, so the table knows a call to the Editor is coming.
+const SOUND_KEY="hotpress-sound";
+let soundOn = localStorage.getItem(SOUND_KEY)!=="off";
+let actx=null, dialTone=null;
+function audio(){
+  if(!soundOn) return null;
+  try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+       if(actx.state==="suspended") actx.resume(); }catch(e){ return null; }
+  return actx;
+}
+function click(ac, at, vol=0.35){
+  // a short burst of filtered noise: a receiver lift or a dial pulse
+  const len=Math.floor(ac.sampleRate*0.025), buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  const src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+  src.buffer=buf; f.type="bandpass"; f.frequency.value=1800; f.Q.value=0.8; g.gain.value=vol;
+  src.connect(f).connect(g).connect(ac.destination); src.start(at);
+}
+function startDialTone(){
+  stopDialTone();
+  const ac=audio(); if(!ac) return;
+  const now=ac.currentTime;
+  click(ac, now, 0.5); click(ac, now+0.09, 0.3);            // receiver lifted off the cradle
+  const g=ac.createGain(); g.gain.setValueAtTime(0,now+0.25);
+  g.gain.linearRampToValueAtTime(0.12,now+0.32);
+  g.gain.setValueAtTime(0.12,now+8); g.gain.linearRampToValueAtTime(0,now+8.4); // never drone forever
+  g.connect(ac.destination);
+  const oscs=[350,450].map(fr=>{ const o=ac.createOscillator(); o.type="sine"; o.frequency.value=fr; o.connect(g); o.start(now+0.25); o.stop(now+8.5); return o; });
+  dialTone={g,oscs};
+}
+function stopDialTone(){
+  if(!dialTone||!actx) { dialTone=null; return; }
+  const now=actx.currentTime, {g,oscs}=dialTone;
+  try{ g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value,now); g.gain.linearRampToValueAtTime(0,now+0.05);
+       oscs.forEach(o=>o.stop(now+0.06)); }catch(e){}
+  dialTone=null;
+}
+function dialPulses(num){
+  // rotary dial: one click per unit of each digit (0 = ten), with a pause between digits
+  const ac=audio(); if(!ac) return;
+  let at=ac.currentTime+0.3;
+  String(num).split("").forEach(ch=>{ const n=+ch||10; for(let i=0;i<n;i++){ click(ac, at, 0.22); at+=0.1; } at+=0.35; });
+}
+function renderSoundBtn(){ const b=$("#btn-sound"); if(b){ b.textContent=t(soundOn?"btn.soundOn":"btn.soundOff"); b.setAttribute("aria-pressed", String(soundOn)); } }
+
 // ---------------------------------------------------------------- TELEPHONE
 function phoneSVG(numbers){
   const cx=220, wheelCy=300, R=150, n=numbers.length, span=150, tl=esc(t("tel"));
@@ -1339,8 +1399,10 @@ function phoneEditor(p, paperIdx, kind, tel, set){
    <p>${t("ph.filing",{name:p.name, kind, paper:pp.np, n:tel})}</p>
    <div id="phone-wrap">${legendHTML()}${phoneSVG(TEL_NUMBERS)}<div id="dial-result"></div></div>
    <div style="text-align:right" id="phone-btns"><button class="primary" id="btn-dial">${t("ph.dial",{n:tel})}</button></div>`, true);
+  startDialTone();
   $("#btn-dial").onclick=()=>{
     $("#btn-dial").disabled=true;
+    stopDialTone(); dialPulses(tel);
     $("#handset").style.transform="translateY(-18px) rotate(-8deg)";
     const idx=TEL_NUMBERS.indexOf(tel), ang=-(-75+idx*(150/(TEL_NUMBERS.length-1)));
     setTimeout(()=>{ $("#dial").style.transform="rotate(300deg)"; },300);
@@ -1519,7 +1581,7 @@ function toggleSel(id){
 // ---------------------------------------------------------------- MODALS
 let modalLocked=false;
 function openModal(html, locked, opaque){ $("#modal-body").innerHTML=html; const m=$("#modal"); m.classList.remove("hidden"); m.classList.toggle("opaque",!!opaque); modalLocked=!!locked; }
-function closeModal(silent){ $("#modal").classList.add("hidden"); $("#modal-body").innerHTML=""; modalLocked=false; if(!silent && G) save(); }
+function closeModal(silent){ stopDialTone(); $("#modal").classList.add("hidden"); $("#modal-body").innerHTML=""; modalLocked=false; if(!silent && G) save(); }
 $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal" && !modalLocked) closeModal(); });
 function flash(msg){
   const f=el("div",{style:"position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2a44;color:#fff;padding:10px 18px;border-radius:4px;font-family:Oswald,Kanit;z-index:120;box-shadow:0 4px 12px #0008;max-width:90vw"},esc(msg));
