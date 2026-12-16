@@ -440,11 +440,11 @@ advert:[
 
 // Printed values of each story card (same order as STORIES lists)
 const VALUES = {
-  gen:   [300,400,500,300,600,400,500,700,300,400,600,500,400,300],
-  crime: [500,400,600,700,400,500,800,600,500,400,700,600],
-  star:  [1000,1200,900,1100,1000,1300,900,1200,1100,1000],
-  triple:[2500,3000,2000,2500,3000,2000],
-  advert:[300,400,200,500,300,200,400,300,500,200,300,400]
+  gen:   [100,200,300,400,500,200,300,100,400,300,500,200,300,400],   // £100–£500
+  crime: [300,400,500,600,400,300,500,600,400,500,300,600],           // £300–£600
+  star:  [1400,1600,2000,1400,1800,1600,2000,1400,1600,1800],         // £1,400–£2,000
+  triple:[5000],   // every Triple Star story is worth £5,000
+  advert:[1000]    // every advertisement is worth £1,000
 };
 STORIES.triple.push(
  ["Submarine Sails Beneath The Polar Ice","A nuclear-powered submarine has sailed beneath the polar ice-cap from one ocean to another without once coming to the surface.","Her commander radioed a three-word message: \"Under the Pole.\" The voyage of 1,800 miles took four days.","Navigators had believed the passage impossible."],
@@ -792,7 +792,7 @@ th:{
 
 // Full rules, one function per language (numbers come from the game constants)
 I18N.en["rules.html"] = () => `<h2>How to Play — Hot Off The Press!</h2>
-  <p><b>Aim:</b> to own the best and richest newspaper when the papers go to press. Your final total is your cash plus the printed value of every story and advert on your page.</p>
+  <p><b>Aim:</b> to own the best and richest newspaper when the papers go to press. Your final total is your cash plus the printed value of every story and advert on your page. General, Crime and Star stories vary in value; every Triple Star story is worth ${money(VALUES.triple[0])} and every advertisement ${money(VALUES.advert[0])}.</p>
   <h3>Setup</h3><p>Each editor gets a blank newspaper page (or two, if you choose that option), ${money(START_MONEY)} in cash and ${HAND_SIZE} cards. Each editor also chooses English or Thai, and the screen switches to that language at the start of their turn. The order of play is drawn at random.</p>
   <h3>The 54 cards</h3><p>Telephone ×${DECK_MAKEUP.TEL}, Photographer ×${DECK_MAKEUP.PH}, General Reporter ×${DECK_MAKEUP.GR}, Crime Reporter ×${DECK_MAKEUP.CR}, Star Reporter ×${DECK_MAKEUP.SR}, Artist ×${DECK_MAKEUP.ART}, Space Salesman ×${DECK_MAKEUP.SS}, Advertiser's Approval ×${DECK_MAKEUP.AA}, and 3 special <b>SCOOP</b> cards.</p>
   <h3>On your turn, make ONE play</h3><ol>
@@ -811,7 +811,7 @@ I18N.en["rules.html"] = () => `<h2>How to Play — Hot Off The Press!</h2>
   <h3>Going to press</h3><p>The game ends when someone chooses GO TO PRESS after a PRESS answer, or when someone fills their whole page. That editor gets a ${money(PRESS_BONUS)} bonus. Everyone then adds their cash to the value of their printed stories, and the highest total wins. Going to press first does not guarantee a win!</p>`;
 
 I18N.th["rules.html"] = () => `<h2>วิธีเล่น — ข่าวร้อนจากแท่นพิมพ์!</h2>
-  <p><b>เป้าหมาย:</b> เป็นเจ้าของหนังสือพิมพ์ที่ดีที่สุดและร่ำรวยที่สุดเมื่อหนังสือพิมพ์เข้าแท่นพิมพ์ คะแนนสุดท้ายคือเงินสดรวมกับมูลค่าที่พิมพ์ไว้ของข่าวและโฆษณาทุกชิ้นบนหน้าหนังสือพิมพ์ของคุณ</p>
+  <p><b>เป้าหมาย:</b> เป็นเจ้าของหนังสือพิมพ์ที่ดีที่สุดและร่ำรวยที่สุดเมื่อหนังสือพิมพ์เข้าแท่นพิมพ์ คะแนนสุดท้ายคือเงินสดรวมกับมูลค่าที่พิมพ์ไว้ของข่าวและโฆษณาทุกชิ้นบนหน้าหนังสือพิมพ์ของคุณ ข่าวทั่วไป ข่าวอาชญากรรม และข่าวดาวเด่นมีมูลค่าแตกต่างกัน ส่วนข่าวสามดาวทุกชิ้นมีมูลค่า ${money(VALUES.triple[0])} และโฆษณาทุกชิ้นมีมูลค่า ${money(VALUES.advert[0])}</p>
   <h3>การเตรียมเกม</h3><p>บรรณาธิการแต่ละคนได้หน้าหนังสือพิมพ์เปล่าหนึ่งหน้า (หรือสองหน้า หากเลือกตัวเลือกนั้น) เงินสด ${money(START_MONEY)} และไพ่ ${HAND_SIZE} ใบ แต่ละคนเลือกภาษาไทยหรืออังกฤษได้ และหน้าจอจะเปลี่ยนเป็นภาษานั้นเมื่อเริ่มตาของเขา ลำดับการเล่นจะสุ่ม</p>
   <h3>ไพ่ 54 ใบ</h3><p>โทรศัพท์ ×${DECK_MAKEUP.TEL} ช่างภาพ ×${DECK_MAKEUP.PH} นักข่าวทั่วไป ×${DECK_MAKEUP.GR} นักข่าวอาชญากรรม ×${DECK_MAKEUP.CR} นักข่าวดาวเด่น ×${DECK_MAKEUP.SR} ศิลปิน ×${DECK_MAKEUP.ART} ฝ่ายขายพื้นที่ ×${DECK_MAKEUP.SS} ผู้ลงโฆษณาอนุมัติ ×${DECK_MAKEUP.AA} และไพ่พิเศษ <b>สกู๊ป</b> 3 ใบ</p>
   <h3>ในตาของคุณ ให้เล่นหนึ่งอย่าง</h3><ol>
