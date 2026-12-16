@@ -1227,7 +1227,8 @@ function linesDown(p, set, proceed){
   openModal(`${blocks}
    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${rivals.map((r,i)=>`<button class="danger" data-r="${i}">${withLang(r.lang,()=>t("ld.btn",{name:r.name}))}</button>`).join("")}</div>
    <div style="text-align:center;margin-top:14px"><button class="primary" id="ld-no">${langs.map(l=>withLang(l,()=>t("ld.no"))).join(" / ")}</button></div>`, true, true);
-  $("#ld-no").onclick=()=>{ closeModal(); proceed(); };
+  startDialTone();   // the receiver comes off the hook as soon as the call is announced
+  $("#ld-no").onclick=()=>{ toneHold=true; closeModal(); toneHold=false; proceed(); };   // tone carries on into the telephone
   document.querySelectorAll("#modal-body [data-r]").forEach(b=>b.onclick=()=>{
     const r=rivals[+b.dataset.r]; closeModal();
     addLog("block",{blocker:r.name, caller:p.name});
@@ -1344,17 +1345,21 @@ function click(ac, at, vol=0.35){
   src.buffer=buf; f.type="bandpass"; f.frequency.value=1800; f.Q.value=0.8; g.gain.value=vol;
   src.connect(f).connect(g).connect(ac.destination); src.start(at);
 }
+const TONE_SECS=15;   // fade out after this long, so it never drones forever
+let toneHold=false;   // set while one telephone dialog hands over to the next
 function startDialTone(){
+  // already sounding (e.g. carried over from the "about to ring" dialog): keep it going
+  if(dialTone && actx && actx.currentTime < dialTone.end-1) return;
   stopDialTone();
   const ac=audio(); if(!ac) return;
-  const now=ac.currentTime;
+  const now=ac.currentTime, end=now+TONE_SECS;
   click(ac, now, 0.5); click(ac, now+0.09, 0.3);            // receiver lifted off the cradle
   const g=ac.createGain(); g.gain.setValueAtTime(0,now+0.25);
   g.gain.linearRampToValueAtTime(0.12,now+0.32);
-  g.gain.setValueAtTime(0.12,now+8); g.gain.linearRampToValueAtTime(0,now+8.4); // never drone forever
+  g.gain.setValueAtTime(0.12,end); g.gain.linearRampToValueAtTime(0,end+0.4);
   g.connect(ac.destination);
-  const oscs=[350,450].map(fr=>{ const o=ac.createOscillator(); o.type="sine"; o.frequency.value=fr; o.connect(g); o.start(now+0.25); o.stop(now+8.5); return o; });
-  dialTone={g,oscs};
+  const oscs=[350,450].map(fr=>{ const o=ac.createOscillator(); o.type="sine"; o.frequency.value=fr; o.connect(g); o.start(now+0.25); o.stop(end+0.5); return o; });
+  dialTone={g,oscs,end};
 }
 function stopDialTone(){
   if(!dialTone||!actx) { dialTone=null; return; }
@@ -1591,7 +1596,7 @@ function toggleSel(id){
 // ---------------------------------------------------------------- MODALS
 let modalLocked=false;
 function openModal(html, locked, opaque){ $("#modal-body").innerHTML=html; const m=$("#modal"); m.classList.remove("hidden"); m.classList.toggle("opaque",!!opaque); modalLocked=!!locked; }
-function closeModal(silent){ stopDialTone(); $("#modal").classList.add("hidden"); $("#modal-body").innerHTML=""; modalLocked=false; if(!silent && G) save(); }
+function closeModal(silent){ if(!toneHold) stopDialTone(); $("#modal").classList.add("hidden"); $("#modal-body").innerHTML=""; modalLocked=false; if(!silent && G) save(); }
 $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal" && !modalLocked) closeModal(); });
 function flash(msg){
   const f=el("div",{style:"position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2a44;color:#fff;padding:10px 18px;border-radius:4px;font-family:Oswald,Kanit;z-index:120;box-shadow:0 4px 12px #0008;max-width:90vw"},esc(msg));
