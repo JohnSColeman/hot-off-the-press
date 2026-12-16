@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hot Off The Press! — The Fleet Street Card Game</title>
+<meta name="theme-color" content="#1f2a44">
+<meta name="description" content="A pass-and-play newspaper card game for 2 to 6 editors.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Oswald:wght@400;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4efe2; --ink:#1d1d1f; --red:#c0392b; --crime:#222; --star:#2e8b57; --advert:#2a6fdb;
+  --navy:#1f2a44; --desk:#2f3b33; --mint:#cfe3d4; --gold:#c9a227; --cheque:#e8c6c0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Old Standard TT",Georgia,serif;background:var(--desk);color:var(--ink);
+  background-image:radial-gradient(circle at 20% 10%,#3c4b41 0,#2f3b33 60%,#263028 100%);}
+button{font-family:Oswald,Arial Narrow,sans-serif;letter-spacing:.04em;cursor:pointer;border:2px solid var(--ink);
+  background:#fff8e6;color:var(--ink);padding:.45em .9em;border-radius:4px;font-size:.95rem;text-transform:uppercase}
+button:hover:not(:disabled){background:#ffe9a8}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+button.primary:hover:not(:disabled){background:#33446b}
+button.danger{background:var(--red);color:#fff;border-color:#8a2318}
+.hidden{display:none!important}
+h1,h2,h3{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.05em;margin:.2em 0}
+.masthead-font{font-family:"UnifrakturCook","Old English Text MT",Georgia,serif}
+
+/* ---------- Setup ---------- */
+#setup{max-width:900px;margin:30px auto;background:var(--paper);padding:28px 34px;border-radius:6px;box-shadow:0 10px 40px #0008}
+#setup .title{text-align:center;border-bottom:4px double var(--ink);padding-bottom:10px;margin-bottom:16px}
+#setup .title h1{font-family:"UnifrakturCook",Georgia,serif;font-size:3.2rem;letter-spacing:0;margin:0}
+#setup .title .sub{font-family:Oswald;letter-spacing:.3em;font-size:.85rem}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.player-row{display:grid;grid-template-columns:30px 1fr 1fr 1fr;gap:8px;align-items:center;margin:6px 0}
+.player-row input,.player-row select,#setup select{font-family:inherit;font-size:1rem;padding:5px;border:1px solid #888;border-radius:3px;background:#fffdf6}
+.count-btn{min-width:46px}
+.count-btn.active{background:var(--navy);color:#fff}
+
+/* ---------- Game layout ---------- */
+#game{display:grid;grid-template-columns:1fr 340px;gap:12px;padding:10px;min-height:100vh}
+#topbar{grid-column:1/3;display:flex;align-items:center;gap:14px;background:var(--paper);padding:6px 14px;border-radius:4px;flex-wrap:wrap}
+#topbar .brand{font-family:"UnifrakturCook",Georgia;font-size:1.6rem}
+#topbar .who{font-family:Oswald;font-size:1.1rem}
+#topbar .spacer{flex:1}
+.pill{font-family:Oswald;background:#fff;border:1px solid #999;border-radius:12px;padding:2px 10px;font-size:.85rem}
+#main{display:flex;flex-direction:column;gap:10px;min-width:0}
+#side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel{background:var(--paper);border-radius:4px;padding:8px 10px;box-shadow:0 3px 10px #0005}
+.panel h3{font-size:.95rem;border-bottom:2px solid var(--ink);padding-bottom:2px}
+
+#papers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:1250px){#papers{grid-template-columns:1fr}}
+@media (max-width:900px){#game{grid-template-columns:1fr}#topbar{grid-column:1}}
+
+/* newspaper board */
+.newspaper{background:#fbf8f0;border:1px solid #bbb;padding:6px;box-shadow:0 2px 6px #0004}
+.newspaper .mast{text-align:center;border-bottom:3px double #222;margin-bottom:4px;padding:2px 0 3px}
+.newspaper .mast .name{font-size:1.75rem;line-height:1.05}
+.newspaper .mast .tag{font-family:Oswald;font-size:.6rem;letter-spacing:.25em;display:flex;justify-content:space-between;border-top:1px solid #222;margin-top:2px;padding-top:1px}
+.board{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(3,minmax(104px,auto));gap:4px}
+.slot{border:1px solid #999;background:#fff;position:relative;padding:3px;min-height:92px;display:flex;flex-direction:column;cursor:default;overflow:hidden}
+.slot .req{font-family:Oswald;font-size:.55rem;line-height:1.15;color:#555;text-transform:uppercase}
+.slot .lbl{font-family:Oswald;text-align:center;margin-top:auto;font-size:.8rem;letter-spacing:.06em}
+.slot .sym{text-align:center;font-size:1.4rem;line-height:1.1;margin-bottom:auto}
+.slot.valid{outline:3px solid var(--gold);background:#fff7d6;cursor:pointer;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{outline-color:#f5d35a}}
+.slot.filled{background:#fffef8;cursor:zoom-in}
+.slot.filled .mini-head{font-family:Oswald;font-size:.6rem;letter-spacing:.1em;display:flex;align-items:center;gap:4px;border-bottom:1px solid currentColor;padding-bottom:1px}
+.slot.filled .mini-title{font-weight:700;font-size:.72rem;line-height:1.1;text-transform:uppercase;margin-top:2px}
+.slot.filled .mini-body{font-size:.55rem;line-height:1.15;color:#333;column-count:2;column-gap:5px;overflow:hidden;max-height:3.5em}
+.slot .badge{position:absolute;right:3px;bottom:2px;font-family:Oswald;font-size:.62rem;background:#fff;border:1px solid #999;padding:0 3px}
+.slot .badge.printed{background:#ddd;color:#555}
+.slot .stamp{position:absolute;top:30%;left:8%;right:8%;text-align:center;font-family:Oswald;font-weight:600;color:var(--gold);border:2px solid var(--gold);transform:rotate(-12deg);font-size:.75rem;background:#fff9;}
+.s-gen{color:var(--red)} .s-crime{color:var(--crime)} .s-star{color:var(--star)} .s-advert{color:var(--advert)} .s-triple{color:var(--navy)}
+.col-triple{border:2px solid var(--navy);background:#f3f5fb}
+.col-triple .lbl{color:var(--navy)}
+.dot{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:currentColor;vertical-align:middle}
+.tri{display:inline-block;width:0;height:0;border-left:.5em solid transparent;border-right:.5em solid transparent;border-bottom:.85em solid currentColor;vertical-align:middle}
+
+/* hand */
+#hand{display:flex;flex-wrap:wrap;gap:8px;min-height:120px;align-items:flex-start}
+.pcard{width:78px;height:112px;background:#fff;border:1px solid #888;border-radius:7px;position:relative;cursor:pointer;
+  box-shadow:0 2px 4px #0004;transition:transform .12s;user-select:none;flex:0 0 auto}
+.pcard:hover{transform:translateY(-3px)}
+.pcard.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--gold),0 6px 10px #0006}
+.pcard .corner{position:absolute;font-family:Oswald;font-size:.6rem;text-align:center;line-height:1;width:24px}
+.pcard .corner.tl{top:5px;left:4px} .pcard .corner.br{bottom:5px;right:4px;transform:rotate(180deg)}
+.pcard .corner .ic{font-size:1rem;display:block}
+.pcard .title{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Oswald;font-weight:600;
+  font-size:.68rem;text-align:center;transform:rotate(-55deg);letter-spacing:.06em;line-height:1.05;padding:0 4px}
+.pcard.scoop{background:repeating-linear-gradient(45deg,#ffd54a,#ffd54a 8px,#ffcc29 8px,#ffcc29 16px);border-color:#a37c00}
+.pcard.scoop .title{transform:rotate(-55deg);font-size:1.05rem;color:#1d1d1f;font-family:"UnifrakturCook",Georgia}
+.pcard.back{background:repeating-linear-gradient(135deg,#1f2a44,#1f2a44 6px,#2b3a5e 6px,#2b3a5e 12px);cursor:default}
+.pcard.back::after{content:"HOT\A OFF THE\A PRESS";white-space:pre;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f4efe2;font-family:Oswald;font-size:.6rem;text-align:center}
+.pcard.small{width:54px;height:78px}
+.pcard.small .title{font-size:.5rem}
+.pcard.small.scoop .title{font-size:.8rem}
+
+/* piles */
+#piles{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.pile{text-align:center;font-family:Oswald;font-size:.75rem}
+.pile .count{display:block;margin-top:3px}
+
+/* abeyance */
+.abeyance{background:#2b2b2b;color:#eee;border-radius:4px;padding:6px}
+.abeyance .ttl{font-family:Oswald;letter-spacing:.12em;font-size:.72rem;text-align:center;margin-bottom:4px}
+.formes{display:flex;gap:6px}
+.forme{flex:1;border:2px solid #777;border-radius:8px;min-height:64px;padding:3px;font-size:.62rem;background:#3a3a3a}
+.forme.has{background:#fffdf3;color:#222;border-color:#ccc;cursor:zoom-in}
+.forme .ft{font-weight:700;text-transform:uppercase;font-size:.62rem;line-height:1.1}
+.forme .fs{font-family:Oswald;font-size:.55rem}
+.scoops{display:flex;gap:4px;margin-top:5px;min-height:20px;flex-wrap:wrap;align-items:center;font-family:Oswald;font-size:.65rem}
+
+/* opponents */
+.opp{border-bottom:1px dashed #999;padding:6px 0}
+.opp:last-child{border-bottom:none}
+.opp .nm{font-family:Oswald;font-size:1rem;display:flex;justify-content:space-between}
+.opp .mini-papers{display:flex;gap:6px;margin:4px 0}
+.mini-paper{flex:1;border:1px solid #aaa;background:#fff;padding:2px}
+.mini-paper .mn{font-family:"UnifrakturCook",Georgia;font-size:.8rem;text-align:center;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:2px}
+.mini-grid div{height:9px;background:#eee;border:1px solid #ddd}
+.mini-grid div.f-gen{background:var(--red)} .mini-grid div.f-crime{background:var(--crime)}
+.mini-grid div.f-star{background:var(--star)} .mini-grid div.f-advert{background:var(--advert)} .mini-grid div.f-triple{background:var(--navy)}
+.cash{font-family:Oswald;background:var(--cheque);border:1px dashed #a3423a;color:#7a1f16;padding:1px 6px;border-radius:2px}
+
+#log{max-height:240px;overflow:auto;font-size:.8rem;line-height:1.3}
+#log div{border-bottom:1px dotted #ccc;padding:2px 0}
+#log div b{font-family:Oswald;font-weight:400}
+
+#help-line{font-family:Oswald;font-size:.9rem;background:#fff7d6;border-left:5px solid var(--gold);padding:6px 10px}
+#actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- Overlays ---------- */
+.overlay{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:var(--paper);border-radius:6px;padding:18px 22px;max-width:760px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 40px #000}
+#handover{background:#11161c;z-index:80}
+#handover .modal{text-align:center;max-width:520px;background:#f4efe2}
+#handover .big{font-family:"UnifrakturCook",Georgia;font-size:2.6rem;margin:8px 0}
+#handover .stopp{font-family:Oswald;letter-spacing:.35em;color:var(--red)}
+
+/* story card full view */
+.storycard{background:#fffdf5;border:1px solid #aaa;padding:12px 16px;box-shadow:0 3px 10px #0005;margin:0 auto;max-width:520px}
+.storycard .hdr{display:flex;align-items:center;gap:12px;border-bottom:3px solid currentColor;padding-bottom:4px}
+.storycard .hdr .big-dot{width:42px;height:42px;border-radius:50%;background:currentColor}
+.storycard .hdr .big-tri{width:0;height:0;border-left:24px solid transparent;border-right:24px solid transparent;border-bottom:40px solid currentColor}
+.storycard .hdr .kind{font-family:Oswald;font-size:1.6rem;letter-spacing:.2em;flex:1;text-align:center}
+.storycard .head{text-align:center;font-family:Oswald;font-weight:600;font-size:1.35rem;text-transform:uppercase;line-height:1.15;margin:10px 0 6px;color:#111}
+.storycard .body{column-count:2;column-gap:16px;text-align:justify;font-size:.92rem;line-height:1.35;color:#111}
+.storycard .body p{margin:0 0 .5em;text-indent:1em}
+.storycard.triple .hdr{background:var(--navy);color:#fff;margin:-12px -16px 0;padding:8px 16px;border:none;justify-content:center;flex-direction:column}
+.storycard.triple .stars{font-size:2rem;letter-spacing:.4em}
+.storycard.advert .slogan{font-family:"UnifrakturCook",Georgia;font-size:2.4rem;text-align:center;color:#111;line-height:1.1;margin:14px 0 6px}
+.storycard.advert .tagline{text-align:center;font-family:Oswald;letter-spacing:.2em;font-size:.9rem;color:#111;border-top:1px solid #111;padding-top:4px}
+.storycard.advert .copy{text-align:center;font-style:italic;color:#222;margin:8px 0}
+.storycard .val{text-align:right;font-family:Oswald;font-size:.8rem;color:#555;margin-top:6px}
+
+/* telephone */
+#phone-wrap{display:grid;grid-template-columns:1fr;gap:10px}
+.legend{background:#e9f1e2;border:2px solid #2f3b33;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;padding:8px;font-family:Oswald;font-size:.72rem;line-height:1.15}
+.legend div{display:flex;gap:6px;align-items:center}
+.legend .k{min-width:44px;height:30px;border:2px solid #222;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.7rem;text-align:center;line-height:1}
+.legend div.hit{background:#ffe27a;outline:2px solid var(--red)}
+#phone-svg{display:block;margin:0 auto;max-width:440px;width:100%}
+#dial-result{text-align:center;font-family:Oswald;font-size:1.3rem;min-height:2em}
+
+.cheque{display:inline-block;background:repeating-linear-gradient(0deg,#f6dcd6,#f6dcd6 3px,#f0cfc8 3px,#f0cfc8 6px);border:1px solid #a3423a;color:#7a1f16;padding:6px 12px;font-family:Oswald}
+table.score{width:100%;border-collapse:collapse;font-size:.9rem}
+table.score td,table.score th{border-bottom:1px solid #bbb;padding:4px;text-align:left}
+table.score th{font-family:Oswald}
+.rules{font-size:.92rem;line-height:1.4}
+.rules h3{margin-top:12px}
+.rules table{border-collapse:collapse;font-size:.85rem}
+.rules td{border:1px solid #bbb;padding:3px 6px}
+.overlay.opaque{background:#11161c}
+.forme{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;min-height:90px}
+.forme .res-btn{font-size:.6rem;padding:2px 5px;width:100%}
+.pick .pcard{cursor:pointer;outline:2px dashed #ffd54a}
+.abeyance .pcard.small{cursor:pointer}
+#my-abeyance{width:340px}
+/* ---- single-device / tablet friendliness ---- */
+html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none}
+input,select{-webkit-user-select:text;user-select:text}
+#hand{padding-top:14px}
+#actions{margin-top:10px;padding-top:8px;border-top:1px dashed #bbb}
+#table-panel{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
+.newspaper{max-width:820px}
+#opponents .forme{min-height:54px}
+#opponents .pcard.small{width:40px;height:58px}
+#opponents .pcard.small .title{font-size:.42rem}
+#opponents .opp .abeyance .ttl{font-size:.62rem}
+@media (hover:none){ .pcard:hover{transform:none} .pcard.sel{transform:translateY(-10px)} button{min-height:44px} .forme .res-btn{min-height:36px} }
+@media (max-width:1100px){
+  #game{grid-template-columns:1fr} #topbar{grid-column:1}
+  #papers{grid-template-columns:1fr!important}
+  .newspaper{max-width:none}
+  #opponents{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 14px}
+  .opp{border-bottom:1px dashed #999}
+  #side{display:grid;grid-template-columns:1fr 1fr;gap:10px} #side>.panel:first-child{grid-column:1/3}
+}
+@media (max-width:640px){ #side{grid-template-columns:1fr} #side>.panel:first-child{grid-column:1} #my-abeyance{width:100%!important} .pcard{width:68px;height:98px} }
+</style>
+</head>
+<body>
+
+<!-- ======================= SETUP ======================= -->
+<div id="setup">
+  <div class="title">
+    <div class="sub">THE FLEET STREET CARD GAME</div>
+    <h1>Hot Off The Press!</h1>
+    <div class="sub">FOR 2 TO 6 EDITORS · AN ORIGINAL GAME</div>
+  </div>
+  <div id="resume-box" class="row hidden" style="background:#fff7d6;padding:8px;border:1px solid var(--gold)">
+    <span>A game in progress was found on this browser.</span>
+    <button class="primary" id="btn-resume">Resume game</button>
+    <button id="btn-discard-save">Discard it</button>
+  </div>
+  <h3>Number of players</h3>
+  <div class="row" id="count-row"></div>
+  <h3>Editors &amp; their newspapers</h3>
+  <div style="font-size:.85rem;color:#555">Type each editor's name and pick their newspaper. Seating order is drawn at random when the game starts.</div>
+  <div id="player-rows"></div>
+  <div class="row">
+    <label>Newspapers per editor:
+      <select id="papers-per">
+        <option value="1" selected>One page each (standard rules)</option>
+        <option value="2">Two pages each (house rule)</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="opt-lines" checked> Allow “Lines Down!” blocking</label>
+  </div>
+  <div style="font-size:.85rem;color:#555">Every editor starts with £3,000 and a hand of 3 cards.</div>
+  <div class="row" style="justify-content:space-between;margin-top:16px">
+    <button id="btn-rules">How to play</button>
+    <button id="btn-install" class="hidden" title="Install as a desktop app">⬇ Install app</button>
+    <button id="btn-shuffle-papers">Re-deal newspapers</button>
+    <button class="primary" id="btn-start">Start the presses!</button>
+  </div>
+</div>
+
+<!-- ======================= GAME ======================= -->
+<div id="game" class="hidden">
+  <div id="topbar">
+    <span class="brand">Hot Off The Press!</span>
+    <span class="pill" id="round-pill"></span>
+    <span class="who" id="who"></span>
+    <span class="spacer"></span>
+    <span class="cash" id="my-cash"></span>
+    <button id="btn-full" title="Full screen">⛶ Full screen</button>
+    <button id="btn-rules2">Rules</button>
+    <button id="btn-quit">Quit</button>
+  </div>
+  <div id="main">
+    <div id="help-line"></div>
+    <div id="papers"></div>
+    <div class="panel">
+      <h3>Your hand <span style="font-weight:400;font-size:.75rem">(click cards to select them, then click a gold slot on your paper)</span></h3>
+      <div id="hand"></div>
+      <div id="actions"></div>
+    </div>
+    <div class="panel" id="table-panel">
+      <div id="piles"></div>
+      <div id="my-abeyance"></div>
+    </div>
+  </div>
+  <div id="side">
+    <div class="panel"><h3>Rival Editors</h3><div id="opponents"></div></div>
+    <div class="panel"><h3>Cashier's Office</h3><div id="cashier"></div></div>
+    <div class="panel"><h3>News Wire</h3><div id="log"></div></div>
+  </div>
+</div>
+
+<!-- ======================= OVERLAYS ======================= -->
+<div id="handover" class="overlay hidden">
+  <div class="modal">
+    <div class="stopp">★ STOP PRESS ★</div>
+    <div id="handover-msg"></div>
+    <div class="big" id="handover-name"></div>
+    <p id="handover-sub" style="font-family:Oswald"></p>
+    <button class="primary" id="btn-reveal" disabled>Open my desk</button>
+    <p style="font-size:.8rem;color:#666;margin-top:12px">Pass the device. The button unlocks after a moment, so nobody opens it by accident.</p>
+  </div>
+</div>
+
+<div id="modal" class="overlay hidden"><div class="modal" id="modal-body"></div></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   HOT OFF THE PRESS!  — an original Fleet-Street newspaper card game
+   Plays to the classic 1950s newspaper-game mechanics.
+   Pure JavaScript, single file. No dependencies.
+   ===================================================================== */
+const START_MONEY=3000, HAND_SIZE=3, CARD_PRICE=100, PRESS_BONUS=1500;
+const CARD_TYPES = {
+  GR:   {name:"General Reporter", short:"GR",  color:"#c0392b", icon:"●"},
+  CR:   {name:"Crime Reporter",   short:"CR",  color:"#222222", icon:"●"},
+  SR:   {name:"Star Reporter",    short:"SR",  color:"#2e8b57", icon:"★"},
+  PH:   {name:"Photographer",     short:"PH",  color:"#6b4f2a", icon:"📷"},
+  TEL:  {name:"Telephone",        short:"TEL", color:"#111111", icon:"☎"},
+  ART:  {name:"Artist",           short:"ART", color:"#1f3f9a", icon:"🎨"},
+  SS:   {name:"Space Salesman",   short:"SS",  color:"#1f3f9a", icon:"▭"},
+  AA:   {name:"Advertiser's Approval", short:"AA", color:"#2a6fdb", icon:"✔"},
+  SCOOP:{name:"SCOOP",            short:"SCOOP", color:"#111", icon:"!"}
+};
+// 54 cards: 51 staff & telephone cards + 3 special SCOOP cards
+const DECK_MAKEUP = {TEL:12, PH:12, GR:6, CR:6, SR:5, ART:4, SS:3, AA:3, SCOOP:3};
+const TEL_NUMBERS = [117,362,405,589,640,731,824,958];
+const SLOT_DEFS = {
+  gen:    {label:"General Story",     req:["GR","PH","TEL"], base:400,  cls:"s-gen"},
+  crime:  {label:"Crime Story",       req:["CR","PH","TEL"], base:500,  cls:"s-crime"},
+  star:   {label:"Star Story",        req:["SR","PH","TEL"], base:1000, cls:"s-star"},
+  advert: {label:"Advert",            req:["ART","SS","AA"], base:300,  cls:"s-advert"},
+  triple: {label:"Triple Star Story", req:[],                base:2500, cls:"s-triple"}
+};
+const SLOT_IDS=["g1","t","g2","c1","s1","c2","a1","s2","a2"];
+const SLOT_KIND={g1:"gen",g2:"gen",c1:"crime",c2:"crime",a1:"advert",a2:"advert",s1:"star",s2:"star",t:"triple"};
+const NEWSPAPERS = [
+  {name:"The Daily Lamplighter", tag:"Lighting the way since 1888"},
+  {name:"The Morning Kestrel",   tag:"First with the news"},
+  {name:"The Evening Bugle",     tag:"Sounding the alarm nightly"},
+  {name:"The Weekly Wireless",   tag:"All the news that crackles"},
+  {name:"The Northern Lantern",  tag:"A light in every home"},
+  {name:"The Sunday Semaphore",  tag:"Signalling the truth"},
+  {name:"The Daily Quill",       tag:"Mightier than the sword"},
+  {name:"The Morning Meridian",  tag:"News at its zenith"},
+  {name:"The Evening Pennant",   tag:"Flying the flag"},
+  {name:"The Brackenford Bugle", tag:"County & country"},
+  {name:"The Daily Dispatch-Box",tag:"Straight from the House"},
+  {name:"The Coastal Clarion",   tag:"From cliff-top to quay"}
+];
+// The Editor's answers (w = relative chance)
+const OUTCOMES = {
+  TRIPLE: {key:"★★★",  text:"Splendid! Take a Triple Star Story, or the story you dialled for.", w:9,  good:true},
+  EXTRA:  {key:"EXTRA", text:"First-rate copy, special edition! Take your story and collect £200 from every editor.", w:9, good:true},
+  PRESS:  {key:"PRESS", text:"Your call: take your story, or send every paper to press and end the game.", w:8, good:true},
+  SYND:   {key:"SYND",  text:"Syndicated! Take your story and collect £500 from every editor.", w:6, good:true},
+  OK:     {key:"OK",    text:"Passed for publication. Take your story.", w:30, good:true},
+  SCRAP:  {key:"SCRAP", text:"The Editor doesn't care for it. No story.", w:14},
+  LIBEL:  {key:"✗",     text:"Libellous! It can't be printed. No story.", w:12},
+  SEE:    {key:"!!!",   text:"Rubbish, and the Editor wants a word with you. No story.", w:12}
+};
+
+// ---- Story texts (all original, fictional places & people)
+const STORIES = {
+gen:[
+ ["Village Pump Runs With Lemonade","Residents of Little Hamwick queued with jugs yesterday after the ancient pump on the green began to gush fizzy lemonade.","A mix-up at the nearby Corbridge bottling works had connected the water main to a storage tank. \"Best water we've had in years,\" said one pensioner."],
+ ["Town Clock Strikes Thirteen — Twice","The Victorian clock above Oldmere Market Hall startled shoppers by striking thirteen at noon and again at midnight.","The borough engineer blames a loose cog and a cold snap. The council has voted £40 for repairs, but traders want it left as it is: \"It brings the visitors in.\""],
+ ["Pigeon Delivers Wedding Ring Fifty Miles","A racing pigeon named Captain carried a forgotten wedding ring fifty miles from Fernley to Saltcombe Abbey just minutes before the vows.","The best man had left the ring on the mantelpiece. \"Captain has never been late for anything,\" said his owner, Mr. A. Pargeter."],
+ ["Giant Marrow Halts Harvest Show","Judging at the Wexley Harvest Show stopped for an hour while six men and a cart moved a marrow weighing 98 lb into the tent.","Its grower, Mrs. Ivy Thorne, 71, credits weak tea and \"a good talking-to every morning\". The marrow took first prize and has been offered to the zoo."],
+ ["Singing Conductor Charms Bus Passengers","Conductor Bert Huxtable announces every stop on the No. 14 route in song, and passengers are now taking the bus just to hear him.","The bus company first sent a warning letter, then a raise in wages. \"He fills the top deck at midnight,\" a spokesman admitted."],
+ ["Seaside Pier Sold For One Shilling","The crumbling pier at Pebblesea was sold yesterday for one shilling to a retired sea captain who promises to restore it within the year.","Captain R. Mallory, 66, plans a tea room, a band-stand and a lighthouse lamp \"for old times' sake.\""],
+ ["Schoolboy Builds Television From Biscuit Tins","Twelve-year-old Peter Gorringe of Ashby Vale has built a working television set out of biscuit tins, wireless valves and a mirror.","The picture is the size of a postage stamp, but the whole street now gathers in his front parlour on Saturday nights."],
+ ["Fog So Thick Lamplighters Lose Their Way","The worst fog for thirty years blanketed Grimstead last night. Lamplighters lost their way and two buses ended up in the same garage.","A milkman guided forty people home by rattling his bottles. The fog is expected to clear by Thursday."],
+ ["Brass Band Plays On Through Flood","The Hollins Colliery Band kept playing at the Riverside Gala yesterday as the river burst its banks and water rose to their knees.","Bandmaster T. Rudge said: \"We had eight bars to go. You don't stop with eight bars to go.\""],
+ ["Lost Cat Returns After Seven Years — With Kittens","Tibbles, a tabby who vanished from Rowan Terrace in 1949, walked back through her cat-flap yesterday followed by four kittens.","Her owner, Mrs. D. Pike, said she had kept the saucer out every night. \"I always knew she'd come home.\""],
+ ["Postman Walks His 100,000th Mile","Postman Harold Briggs of Upper Dunsmore completed his 100,000th mile on his round yesterday. That is four times round the world.","He has worn out 61 pairs of boots and been bitten by dogs 212 times. He retires next spring \"to have a sit-down.\""],
+ ["Tea Shortage Panic Proves False Alarm","Shoppers in Kellbridge stripped the grocers' shelves of tea yesterday after a rumour that supplies had run out.","The rumour began when a lorry broke down outside the Co-op. \"There is plenty of tea,\" said the Ministry. \"Please go home.\""],
+ ["Vicar's Bicycle Found Up Church Spire","The Rev. Hugh Lassiter of St. Botolph's, Crayfield, found his missing bicycle yesterday, chained to the weathercock 120 ft up the spire.","Students from the agricultural college are suspected. The steeplejack charged £3 to bring it down, and the vicar has forgiven everyone."],
+ ["Snow In June Surprises Holidaymakers","Holidaymakers at Sandholm Bay built snowmen on the beach yesterday after a freak flurry of June snow.","Deck-chair attendants did a brisk trade in blankets. The Met Office calls it \"most unusual\" and promises sunshine by the weekend."]
+],
+crime:[
+ ["Jewels Vanish From Locked Railway Carriage","Diamonds worth £40,000 disappeared from a locked first-class compartment on the night express from Harrowgate to the capital.","The carriage door was sealed and the guard swears nobody entered. Detectives have taken up the floorboards of every carriage on the train."],
+ ["Masked Raider Takes Only Teapots","A masked burglar who broke into four houses in Elmbury on Saturday night left cash and jewellery untouched. He took every teapot.","Police believe the thief is a collector of rare Victorian china. Householders are urged to hide their best brown Betty."],
+ ["Forger's Banknotes Spelt 'Pund'","A gang that flooded the Midlands with forged notes was caught when a sharp-eyed barmaid noticed the word \"POUND\" was misspelt.","Three men are helping police with their enquiries. \"Everything else was perfect,\" a detective admitted."],
+ ["Night Watchman Bound In Museum Raid","Raiders tied up the night watchman at the Corland Museum and escaped with a jewelled Saxon crown valued at £100,000.","The watchman, Mr. Eli Crabbe, 70, said the men were \"very polite and wore evening dress.\" Ports and airports are being watched."],
+ ["Racing Tipster Held Over Doped Greyhound","A well-known racing tipster has been arrested after Lucky Lad, the 20-to-1 outsider, won the Wetherham Stakes by eleven lengths.","Laboratory tests on the dog are under way. Bookmakers have refused to pay out until the results are known."],
+ ["Smugglers' Cave Yields Nylon Haul","Customs officers searching a sea-cave near Penhallow found 9,000 pairs of nylon stockings and 400 bottles of French brandy.","A rowing boat with muffled oars was seen leaving the cove at dawn. Two fishermen are being questioned."],
+ ["Payroll Van Hijacked On Moor Road","Four men in a stolen lorry forced a payroll van off the lonely Blackmoor road yesterday and escaped with £18,000 in wages.","The driver was unhurt. Roadblocks were set up across three counties within the hour."],
+ ["Art Thief Leaves Better Painting Behind","A thief who stole a minor landscape from the Fennick Gallery left in its place a painting that experts say is worth ten times as much.","The gallery's curator is baffled. \"We would rather like the thief to call again,\" he joked."],
+ ["Safe-Breaker Caught By His Own Alarm Clock","A safe-breaker who fell asleep during a raid on a Dunmore bank was woken by his own alarm clock, by which time police were waiting.","He had set the clock to time the explosive charge. He told the magistrates: \"It's always been a reliable clock.\""],
+ ["Poison-Pen Letters Plague Quiet Suburb","Forty households in leafy Linden Park have received anonymous letters in green ink, accusing neighbours of all kinds of mischief.","A handwriting expert has been called in. Residents are said to be \"no longer on speaking terms.\""],
+ ["Mystery Of The Missing Mayor's Chain","The gold chain of office of the Mayor of Thornbury vanished from the Town Hall during a civic luncheon attended by 200 guests.","Every guest has been interviewed. The mayor wore a borrowed brass curtain-chain at last night's council meeting."],
+ ["Detective Solves Case From Hospital Bed","Det.-Inspector Lionel Gray, laid up with a broken leg, has solved the Hartwell warehouse fire case without leaving his hospital bed.","He studied photographs brought by a constable each morning. Two men have been charged with arson."]
+],
+star:[
+ ["Jet Airliner Crosses Ocean In Six Hours","A new jet airliner has crossed the Atlantic in just under six hours, cutting the journey time in half.","Passengers were served a four-course luncheon on the way. The makers say regular services could begin within two years."],
+ ["New Wonder Drug Ends The Common Cold?","Doctors at the Edgewood Research Institute report that a new drug cured the common cold in 90 out of 100 volunteers within a day.","Larger trials begin next month. \"We must not get too excited,\" said the director, \"but we are very excited.\""],
+ ["Channel Tunnel Plan Approved In Principle","Engineers have been given approval in principle to bore a railway tunnel beneath the sea, linking the coast with the Continent.","Passengers could travel to Paris in under four hours. Work could begin within ten years, if the money can be found."],
+ ["Radio Telescope Hears Signal From Deep Space","A giant radio telescope at Kelmscar Fell has picked up a regular signal from far beyond the solar system.","Scientists believe it is a natural star-pulse, but say they \"cannot rule anything out.\" The signal repeats every 1.3 seconds."],
+ ["Climbers Conquer Unnamed Himalayan Peak","A four-man expedition has reached the summit of a 26,000 ft Himalayan peak that has never been climbed or named.","The climbers planted a flag and a tin of shortbread. They have asked that the mountain be named after their cook."],
+ ["Electric Car Runs 300 Miles On One Charge","A prototype electric motor-car has driven 300 miles from Coldharbour to the Scottish border on a single charge.","Its inventor says the car is silent, cheap to run and \"needs no garage mechanic.\" Motor firms are said to be watching closely."],
+ ["Volcano Rises From The Sea","A new volcanic island has risen from the sea off the Azores, belching steam and ash hundreds of feet into the sky.","Fishermen watched it grow to the height of a church tower in three days. Scientists are on their way."],
+ ["New Water Speed Record: 220 m.p.h.","Speed ace Donald Crewe set a new world water speed record of 220 m.p.h. on Lake Morrin yesterday in his jet hydroplane Comet Gull.","He made two runs through the measured mile. \"She handled beautifully,\" he said, before going off for a cup of tea."],
+ ["Lost City Found In Desert Sands","Archaeologists have uncovered the walls, temples and streets of a lost city buried beneath the desert for 3,000 years.","Golden ornaments and clay tablets have been found. The expedition leader called it \"the find of the century.\""],
+ ["Atomic Clock Keeps Perfect Time","Scientists have built an atomic clock that will lose no more than one second in three hundred years.","It will be used to check the time signals broadcast on the wireless. \"Now nobody has an excuse for being late,\" said its designer."]
+],
+triple:[
+ ["Man-Made Moon Launched Into Orbit","An artificial moon the size of a beach-ball has been launched into orbit and is circling the Earth every 96 minutes.","Its radio bleeps can be heard on ordinary wireless sets. Experts say it marks the dawn of the Space Age, and that men may follow within ten years.","Astronomers across the country sat up all night to watch it cross the sky."],
+ ["Wonder Vaccine Wins War On Fever","A new vaccine has been declared safe and effective, and mass inoculation of schoolchildren begins next month.","Doctors say the disease, which has crippled thousands, could be all but wiped out within a generation.","Church bells were rung in several towns when the news was announced."],
+ ["Telephone With Television Demonstrated","Engineers yesterday demonstrated a \"seeing telephone\". Both callers can see each other's faces on a small screen as they talk.","A grandmother in Selby waved to her grandson in Southgate. \"It was like he was in the room,\" she said.","The Post Office says every home could have one by 1980."],
+ ["Atomic Power Station Lights A City","For the first time, electricity from an atomic power station has lit the streets and homes of an entire city.","The station at Calderbrook uses less fuel in a year than a coal station burns in a single day.","\"This is a new industrial revolution,\" said the Minister of Fuel and Power."]
+],
+advert:[
+ ["Sunbeam Golden Toffee","Chew the Sunshine!","Rich, buttery, golden — made in the Dales since 1902.","2d a bar · at all good sweet-shops"],
+ ["Kestrel Motor Spirit","Flies You Further","More miles to every gallon, more smiles to every mile.","Look for the green pump"],
+ ["Dobbin's Dandelion Shampoo","For Hair That Shines","Gentle as a summer meadow. Ask for Dobbin's — the family shampoo.","1/6 a bottle"],
+ ["Fly Albion Skyways","Breakfast in London, Luncheon in Rome","Luxury four-engine airliners to 40 cities.","Book at your travel agent"],
+ ["Thrushwell Wireless","Hear the World Tonight","Crystal-clear reception from Hilversum to Luxembourg.","From 14 gns. · easy terms"],
+ ["Puffin Safety Matches","Strike Lucky Every Time","Never a dud, never a damp one. Britain's brightest match.","1d a box"],
+ ["Mother Mabel's Treacle Tart","Just Like Mother Used To Bake","Ready to heat and serve — and nobody need know!","From your grocer"],
+ ["Ironside Tyres","Built To Go The Distance","Tested on the toughest roads in the Empire.","Ironside — the tyre that lasts"],
+ ["Featherlite Cleaner","Housework In Half The Time","It beats, it sweeps, it cleans — and it's light as a feather.","See it demonstrated in your town"],
+ ["Brightwave Tooth Paste","The Smile That Says Good Morning","With added Freshlin for whiter, brighter teeth.","1/3 the large tube"],
+ ["Bramble & Byrne","Tailors To The Discerning Gentleman","Made-to-measure suits from 8 gns. Fit guaranteed.","Branches in 60 towns"],
+ ["Glowcoal Smokeless Fuel","Warmth Without The Grime","Clean, bright and cheerful. Keeps the fire in all night.","Order from your coal-man"]
+]};
+
+// Printed values of each story card (same order as STORIES lists)
+const VALUES = {
+  gen:   [300,400,500,300,600,400,500,700,300,400,600,500,400,300],
+  crime: [500,400,600,700,400,500,800,600,500,400,700,600],
+  star:  [1000,1200,900,1100,1000,1300,900,1200,1100,1000],
+  triple:[2500,3000,2000,2500,3000,2000],
+  advert:[300,400,200,500,300,200,400,300,500,200,300,400]
+};
+STORIES.triple.push(
+ ["Submarine Sails Beneath The Polar Ice","A nuclear-powered submarine has sailed beneath the polar ice-cap from one ocean to another without once coming to the surface.","Her commander radioed a three-word message: \"Under the Pole.\" The voyage of 1,800 miles took four days.","Navigators had believed the passage impossible."],
+ ["Pictures Flashed Across Ocean By Wireless","Live television pictures were beamed across the ocean last night, bounced off a metal balloon floating high above the Earth.","Viewers in their own parlours watched a brass band playing 3,000 miles away.","\"The world has become a village,\" said the chief engineer."]
+);
+
+// ---------------------------------------------------------------- UTIL
+const $ = s => document.querySelector(s);
+const el = (tag, attrs={}, html="") => { const e=document.createElement(tag); for(const k in attrs){ if(k==="class") e.className=attrs[k]; else if(k.startsWith("on")) e.addEventListener(k.slice(2),attrs[k]); else e.setAttribute(k,attrs[k]); } if(html) e.innerHTML=html; return e; };
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const money = n => "£" + n.toLocaleString("en-GB");
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const weighted = obj => { const keys=Object.keys(obj); const tot=keys.reduce((s,k)=>s+obj[k].w,0); let r=Math.random()*tot; for(const k of keys){ r-=obj[k].w; if(r<0) return k;} return keys[0]; };
+
+// ---------------------------------------------------------------- STATE
+let G = null;              // whole game state (saved to localStorage)
+let selected = new Set();  // selected card ids
+let revealed = false;      // is the current editor's desk showing?
+let uid = 1;
+
+function buildDeck(){
+  const d=[]; let t=0;
+  for(const type in DECK_MAKEUP) for(let i=0;i<DECK_MAKEUP[type];i++){
+    const c={id:"c"+(uid++), type}; if(type==="TEL") c.num=TEL_NUMBERS[(t++)%TEL_NUMBERS.length]; d.push(c);
+  }
+  return shuffle(d);
+}
+function buildStories(){
+  const decks={};
+  for(const k in STORIES) decks[k]=shuffle(STORIES[k].map((s,i)=>({id:k+i, kind:k, head:s[0], body:s.slice(1), value:VALUES[k][i%VALUES[k].length]})));
+  return decks;
+}
+function emptySlots(){ const s={}; SLOT_IDS.forEach(id=>s[id]=null); return s; }
+
+function newGame(players, opts){
+  uid=1;
+  G={
+    players: players.map(p=>({name:p.name, money:START_MONEY, hand:[], reserve:[[],[]], spares:[], out:false,
+      papers:p.papers.map(np=>({np, slots:emptySlots()}))})),
+    order:[], turnIdx:0, turnNo:1, opts,
+    deck:buildDeck(), discard:[], stories:buildStories(),
+    played:false, log:[], over:false, pressBy:null
+  };
+  G.order = shuffle(G.players.map((_,i)=>i));
+  for(let r=0;r<HAND_SIZE;r++) for(const pi of G.order) G.players[pi].hand.push(drawCard());
+  addLog(`Seats drawn at random. Order of play: ${G.order.map(i=>esc(G.players[i].name)).join(" → ")}.`);
+}
+function drawCard(){
+  if(!G.deck.length){
+    if(!G.discard.length) return null;
+    G.deck=shuffle(G.discard); G.discard=[];
+    addLog("The draw pile ran out — the discards have been shuffled into a new draw pile.");
+  }
+  return G.deck.pop();
+}
+const cur = () => G.players[G.order[G.turnIdx]];
+const pIndex = p => G.players.indexOf(p);
+function addLog(msg){ if(G){ G.log.unshift(msg); if(G.log.length>250) G.log.pop(); } }
+function save(){ try{ localStorage.setItem("hotpress-save2", JSON.stringify({G,uid})); }catch(e){} }
+function clearSave(){ try{ localStorage.removeItem("hotpress-save2"); }catch(e){} }
+// rivals in seat order, starting with the player to the left of p
+function rivalsInOrder(p){
+  const seat=G.order.indexOf(pIndex(p)); const out=[];
+  for(let k=1;k<G.order.length;k++){ const o=G.players[G.order[(seat+k)%G.order.length]]; if(!o.out) out.push(o); }
+  return out;
+}
+
+// ---------------------------------------------------------------- SETUP UI
+let setupCount=3, setupPapers=[], nameCache=[];
+function dealPapers(){ setupPapers = shuffle(NEWSPAPERS.map((_,i)=>i)); }
+function papersPer(){ return +$("#papers-per").value; }
+function renderSetup(){
+  const cr=$("#count-row"); cr.innerHTML="";
+  for(let n=2;n<=6;n++) cr.appendChild(el("button",{class:"count-btn"+(n===setupCount?" active":""), onclick:()=>{ captureNames(); setupCount=n; renderSetup(); }}, n));
+  const per=papersPer();
+  const rows=$("#player-rows"); const names=captureNames(); rows.innerHTML="";
+  for(let i=0;i<setupCount;i++){
+    const r=el("div",{class:"player-row"});
+    r.style.gridTemplateColumns = per===2 ? "30px 1fr 1fr 1fr" : "30px 1fr 2fr";
+    r.appendChild(el("span",{},`<b>${i+1}.</b>`));
+    const inp=el("input",{type:"text",maxlength:"16",placeholder:`Editor ${i+1}`,id:"pname"+i}); inp.value=names[i]||""; r.appendChild(inp);
+    for(let k=0;k<per;k++){
+      const idx=i*per+k;
+      const sel=el("select",{});
+      NEWSPAPERS.forEach((np,ni)=>{ const o=el("option",{value:ni},np.name); if(setupPapers[idx]===ni) o.selected=true; sel.appendChild(o); });
+      sel.addEventListener("change",()=>{ const v=+sel.value, other=setupPapers.indexOf(v); setupPapers[other]=setupPapers[idx]; setupPapers[idx]=v; captureNames(); renderSetup(); });
+      r.appendChild(sel);
+    }
+    rows.appendChild(r);
+  }
+}
+function captureNames(){ for(let i=0;i<6;i++){ const e=$("#pname"+i); if(e) nameCache[i]=e.value.trim(); } return nameCache; }
+$("#papers-per").onchange=()=>{ captureNames(); renderSetup(); };
+$("#btn-shuffle-papers").onclick=()=>{ captureNames(); dealPapers(); renderSetup(); };
+$("#btn-start").onclick=()=>{
+  const names=captureNames(), per=papersPer(), players=[];
+  for(let i=0;i<setupCount;i++) players.push({name:(names[i]||"").trim()||`Editor ${i+1}`, papers:setupPapers.slice(i*per,i*per+per)});
+  const lower=players.map(p=>p.name.toLowerCase()); if(new Set(lower).size!==lower.length){ alert("Please give each editor a different name."); return; }
+  newGame(players, {linesDown:$("#opt-lines").checked});
+  $("#setup").classList.add("hidden"); $("#game").classList.remove("hidden");
+  startTurn();
+};
+$("#btn-rules").onclick=showRules; $("#btn-rules2").onclick=showRules;
+$("#btn-quit").onclick=()=>confirmBox("Quit this game? The saved game will be deleted.", ()=>{ clearSave(); location.reload(); });
+$("#btn-resume").onclick=()=>{
+  const s=JSON.parse(localStorage.getItem("hotpress-save2")); G=s.G; uid=s.uid;
+  $("#setup").classList.add("hidden"); $("#game").classList.remove("hidden");
+  G.over ? showFinal() : startTurn(true);
+};
+$("#btn-discard-save").onclick=()=>{ clearSave(); $("#resume-box").classList.add("hidden"); };
+
+// ---------------------------------------------------------------- TURN FLOW
+function startTurn(resumed){
+  revealed=false; selected.clear(); G.played=false;
+  closeModal(true); render();
+  const p=cur();
+  $("#handover-name").textContent=p.name;
+  $("#handover-msg").textContent = resumed ? "Resuming — it is the turn of" : "Pass the newspaper office to";
+  $("#handover-sub").textContent = `Turn ${G.turnNo}. Everyone else, look away from the screen!`;
+  const btn=$("#btn-reveal"); btn.disabled=true; btn.textContent=`I am ${p.name} — open my desk`;
+  $("#handover").classList.remove("hidden");
+  setTimeout(()=>btn.disabled=false, 1500);
+  save();
+}
+$("#btn-reveal").onclick=()=>{ $("#handover").classList.add("hidden"); revealed=true; render(); };
+function endTurn(){
+  if(G.over) return;
+  revealed=false; selected.clear(); $("#hand").innerHTML="";
+  const active=G.players.filter(p=>!p.out);
+  if(active.length<2){ goToPress(active[0]||null, "only one editor is left in business"); return; }
+  do { G.turnIdx=(G.turnIdx+1)%G.order.length; } while(cur().out);
+  G.turnNo++;
+  startTurn();
+}
+function markPlayed(){
+  G.played=true; selected.clear();
+  if(!G.over){
+    const p=cur();
+    if(!p.out){ const full=p.papers.find(pageFull); if(full){ goToPress(p, `${p.name} has filled ${NEWSPAPERS[full.np].name} from top to bottom`); return; } }
+    if(p.out){ render();
+      openModal(`<h2>💀 ${esc(p.name)} is bankrupt!</h2><p>${esc(p.name)} could not pay for new cards and no other editor would buy their stories, so they are out of the game.</p><div style="text-align:right"><button class="primary" id="bk-ok">Pass to the next editor</button></div>`, true, true);
+      $("#bk-ok").onclick=()=>{ closeModal(); endTurn(); }; return; }
+  }
+  render();
+}
+
+// ---------------------------------------------------------------- CARD LOOKUP & RULE CHECKS
+function findCard(id){
+  for(const p of G.players){
+    let c=p.hand.find(c=>c.id===id); if(c) return {card:c, loc:"hand", owner:p};
+    for(let s=0;s<2;s++){ c=p.reserve[s].find(c=>c.id===id); if(c) return {card:c, loc:"res", owner:p, space:s}; }
+  }
+  return null;
+}
+function selInfo(){ return [...selected].map(findCard).filter(Boolean); }
+function removeCard(info){
+  const o=info.owner;
+  if(info.loc==="hand") o.hand=o.hand.filter(c=>c.id!==info.card.id);
+  else o.reserve[info.space]=o.reserve[info.space].filter(c=>c.id!==info.card.id);
+}
+function isSubset(types, req){ const need={}; req.forEach(r=>need[r]=(need[r]||0)+1); for(const t of types){ if(!need[t]) return false; need[t]--; } return true; }
+function matchKind(types){
+  if(types.length!==3) return null;
+  for(const k of ["gen","crime","star","advert"]) if(isSubset(types, SLOT_DEFS[k].req)) return k;
+  return null;
+}
+// Analyse current selection for a claim. Returns {kind, scoop, captured} or {error}
+function analyseClaim(){
+  const p=cur(); const sel=selInfo(); if(!sel.length) return {error:""};
+  const scoops=sel.filter(s=>s.card.type==="SCOOP");
+  const others=sel.filter(s=>s.card.type!=="SCOOP");
+  const captured=others.filter(s=>s.owner!==p);
+  if(scoops.length>1) return {error:"Only one SCOOP card can be used at a time."};
+  if(captured.length && !scoops.length) return {error:"You need a SCOOP card to capture a rival's reserve cards."};
+  if(scoops.length && !captured.length) return {error:"A SCOOP card cannot be part of a story — select a rival's reserve card(s) to capture."};
+  const kind=matchKind(others.map(s=>s.card.type));
+  if(!kind) return {error: others.length===3 ? "Those three cards don't make up any story or advert." : `A story needs exactly three staff cards (${others.length} selected).`};
+  return {kind, scoop:scoops[0]||null, captured, set:others};
+}
+function slotsFor(kind, pp){
+  if(kind==="star"){ const c=pp.slots.s1; if(c && c.triple) return []; return ["s1","s2"]; }
+  return {gen:["g1","g2"], crime:["c1","c2"], advert:["a1","a2"]}[kind]||[];
+}
+function canClaimOn(pp, kind){ return slotsFor(kind,pp).length>0; }
+function pageFull(pp){
+  const s=pp.slots;
+  const core=["g1","g2","c1","c2","a1","a2","t"].every(id=>s[id]);
+  return core && s.s1 && s.s2;
+}
+function reserveOk(space, newCards){
+  const types=[...space, ...newCards].map(c=>c.type);
+  if(types.length>2 || types.includes("SCOOP")) return false;
+  return ["gen","crime","star","advert"].some(k=>isSubset(types, SLOT_DEFS[k].req));
+}
+function drawStory(kind){
+  const d=G.stories[kind];
+  return d.pop() || {id:kind+"x"+(uid++), kind, head:"Late News In Brief", body:["Further details will follow in our later editions."], value:Math.round(SLOT_DEFS[kind].base/2)};
+}
+function returnStory(s){ G.stories[s.kind].unshift(s); } // to the bottom of its pile
+
+// ---------------------------------------------------------------- MONEY & BANKRUPTCY
+function collectFromAll(p, amt, why){
+  let tot=0; G.players.forEach(o=>{ if(o!==p && !o.out){ const a=Math.min(o.money,amt); o.money-=a; p.money+=a; tot+=a; } });
+  addLog(`<b>${esc(p.name)}</b> collects ${money(tot)} from the other editors (${why}).`);
+}
+// Refill p's hand to HAND_SIZE. paid=true costs £100 per card. then(ok) - ok=false if p went bankrupt.
+function refill(p, paid, then){
+  const need=Math.max(0, HAND_SIZE-p.hand.length);
+  const doDraw=()=>{ let n=0; for(let i=0;i<need;i++){ const c=drawCard(); if(c){ p.hand.push(c); n++; } } return n; };
+  if(!paid || need===0){ doDraw(); then(true); return; }
+  ensureFunds(p, need*CARD_PRICE, ()=>{ const n=doDraw(); p.money+= (need-n)*CARD_PRICE; addLog(`<b>${esc(p.name)}</b> buys ${n} card(s) from the draw pile at ${money(CARD_PRICE)} each.`); then(true); }, ()=>then(false));
+}
+function ensureFunds(p, cost, ok, out){
+  if(p.money>=cost){ p.money-=cost; ok(); return; }
+  bankruptcySale(p, cost, ok, out, new Set());
+}
+function placedItems(p){
+  const items=[];
+  p.papers.forEach((pp,pi)=>{ for(const id in pp.slots){ const e=pp.slots[id]; if(e && !e.ref) items.push({pp,pi,id,story:e.story}); } });
+  return items;
+}
+function freeSlotFor(buyer, kind){
+  for(const pp of buyer.papers){
+    if(kind==="triple"){ if(!pp.slots.t) return {pp,id:"t"}; if(!pp.slots.s1 && !pp.slots.s2) return {pp,id:"col"}; continue; }
+    for(const id of slotsFor(kind,pp)) if(!pp.slots[id]) return {pp,id};
+  }
+  return null;
+}
+function putIn(pp, id, story){
+  if(id==="col"){ pp.slots.s1={story, triple:true}; pp.slots.s2={ref:"s1"}; }
+  else pp.slots[id]={story};
+}
+function clearSlot(pp, id){ const e=pp.slots[id]; if(e && e.triple && id==="s1"){ pp.slots.s1=null; pp.slots.s2=null; } else pp.slots[id]=null; }
+function bankruptcySale(p, cost, ok, out, tried){
+  const items=placedItems(p).filter(it=>!tried.has(it.story.id));
+  if(!items.length){ eliminate(p); out(); return; }
+  openModal(`<h2>⚠ ${esc(p.name)} cannot pay!</h2>
+   <p>${esc(p.name)} needs ${money(cost)} but has only ${money(p.money)}. Under the bankruptcy rule they must sell a published story or advert to another editor at its printed value. The editors are asked in seat order.</p>
+   <p><b>${esc(p.name)}, choose an item to offer:</b></p>
+   <div style="display:flex;flex-direction:column;gap:6px">${items.map((it,i)=>`<button data-i="${i}">${esc(it.story.head)} — ${SLOT_DEFS[it.story.kind].label} — ${money(it.story.value)}</button>`).join("")}</div>`, true, true);
+  document.querySelectorAll("#modal-body [data-i]").forEach(b=>b.onclick=()=>{
+    const it=items[+b.dataset.i];
+    offerSale(p, it.story, buyer=>{
+      const spot=freeSlotFor(buyer, it.story.kind);
+      buyer.money-=it.story.value; p.money+=it.story.value;
+      clearSlot(it.pp, it.id); putIn(spot.pp, spot.id, it.story);
+      addLog(`<b>${esc(buyer.name)}</b> buys “${esc(it.story.head)}” from <b>${esc(p.name)}</b> for ${money(it.story.value)}.`);
+      closeModal(); ensureFunds(p, cost, ok, out);
+    }, ()=>{ tried.add(it.story.id); closeModal(); bankruptcySale(p, cost, ok, out, tried); }, "bankruptcy");
+  });
+}
+// Ask rivals in seat order whether they will buy `story`. Buyer needs the money and a free space for it.
+function offerSale(seller, story, onBuy, onNone, why){
+  const rivals=rivalsInOrder(seller);
+  let i=0;
+  const next=()=>{
+    while(i<rivals.length && !(rivals[i].money>=story.value && freeSlotFor(rivals[i], story.kind))) i++;
+    if(i>=rivals.length){ onNone(); return; }
+    const r=rivals[i++];
+    openModal(`<h2>For sale: ${money(story.value)}</h2>${storyCardHTML(story)}
+      <p style="text-align:center;font-family:Oswald;font-size:1.1rem"><b>${esc(r.name)}</b>, will you buy this ${SLOT_DEFS[story.kind].label} from ${esc(seller.name)} for ${money(story.value)}? (${why})</p>
+      <div style="text-align:center"><button id="sale-no">No thank you</button> <button class="primary" id="sale-yes">${esc(r.name)} buys it</button></div>`, true, true);
+    $("#sale-yes").onclick=()=>onBuy(r);
+    $("#sale-no").onclick=next;
+  };
+  next();
+}
+function eliminate(p){
+  p.out=true;
+  placedItems(p).forEach(it=>{ clearSlot(it.pp,it.id); returnStory(it.story); });
+  p.spares.forEach(returnStory); p.spares=[];
+  G.discard.push(...p.hand, ...p.reserve[0], ...p.reserve[1]); p.hand=[]; p.reserve=[[],[]];
+  addLog(`💀 <b>${esc(p.name)}</b> is bankrupt and drops out of the game. Their stories go back to the piles.`);
+}
+
+// ---------------------------------------------------------------- PLAYS (one per turn)
+function needTurn(){ if(G.played){ flash("You have already made your play this turn — press End turn."); return false; } return true; }
+
+// (a) Claim a story or advert
+function claim(paperIdx){
+  if(!needTurn()) return;
+  const a=analyseClaim(); if(a.error!==undefined){ flash(a.error||"Select cards first."); return; }
+  const p=cur(); const pp=p.papers[paperIdx];
+  if(!canClaimOn(pp, a.kind)){ flash("There is no space for that kind of story on this paper."); return; }
+  const set=a.set.map(s=>s.card);
+  // take the cards off the table
+  a.set.forEach(removeCard);
+  if(a.scoop){ removeCard(a.scoop); G.discard.push(a.scoop.card);
+    const victims=[...new Set(a.captured.map(c=>c.owner.name))];
+    addLog(`📣 <b>${esc(p.name)}</b> shouts “SCOOP!” and captures ${a.captured.length} card(s) from ${victims.map(esc).join(" & ")}'s reserve.`); }
+  G.played=true; selected.clear(); render();
+  if(a.kind==="advert"){
+    G.discard.push(...set);
+    const story=drawStory("advert");
+    placeStory(p, paperIdx, story, ()=>{
+      refill(p,false,()=>{ markPlayed(); showStory(story, `Advertisement placed in ${NEWSPAPERS[pp.np].name}. No telephone call needed.`); });
+    });
+    return;
+  }
+  const tel=set.find(c=>c.type==="TEL").num;
+  const goDial=()=>phoneEditor(p, paperIdx, a.kind, tel, set);
+  if(G.opts.linesDown) linesDown(p, set, goDial); else goDial();
+}
+
+// Blocking: any rival may discard their whole hand to stop the call.
+function linesDown(p, set, proceed){
+  const rivals=rivalsInOrder(p).filter(r=>r.hand.length>0);
+  if(!rivals.length){ proceed(); return; }
+  openModal(`<h2>☎ ${esc(p.name)} is about to ring the Editor…</h2>
+   <p>${esc(p.name)} has laid down a <b>${SLOT_DEFS[matchKind(set.map(c=>c.type))].label}</b>: ${set.map(c=>CARD_TYPES[c.type].name+(c.num?" "+c.num:"")).join(", ")}.</p>
+   <p>Any rival may shout <b>“LINES DOWN!”</b> to block the call. The blocker throws away their whole hand. The caller loses these three cards. <i>Both</i> then have to buy new cards at ${money(CARD_PRICE)} each.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${rivals.map((r,i)=>`<button class="danger" data-r="${i}">${esc(r.name)}: LINES DOWN!</button>`).join("")}</div>
+   <div style="text-align:center;margin-top:14px"><button class="primary" id="ld-no">No objection — put the call through</button></div>`, true, true);
+  $("#ld-no").onclick=()=>{ closeModal(); proceed(); };
+  document.querySelectorAll("#modal-body [data-r]").forEach(b=>b.onclick=()=>{
+    const r=rivals[+b.dataset.r]; closeModal();
+    addLog(`✂ <b>${esc(r.name)}</b> shouts “LINES DOWN!” and blocks <b>${esc(p.name)}</b>'s call.`);
+    G.discard.push(...set, ...r.hand); r.hand=[];
+    refill(r, true, ()=>{ refill(p, true, ()=>{ markPlayed(); }); });
+  });
+}
+
+// (b) Put 1-2 cards into a reserve space and buy replacements
+function toReserve(space){
+  if(!needTurn()) return;
+  const p=cur(); const sel=selInfo();
+  if(!sel.length || sel.length>2 || sel.some(s=>s.loc!=="hand"||s.owner!==p)){ flash("Select one or two cards from your hand."); return; }
+  const cards=sel.map(s=>s.card);
+  if(!reserveOk(p.reserve[space], cards)){ flash("A reserve space holds at most two cards, and they must all belong to one kind of story or advert."); return; }
+  cards.forEach(c=>{ p.hand=p.hand.filter(h=>h.id!==c.id); p.reserve[space].push(c); });
+  addLog(`<b>${esc(p.name)}</b> places ${cards.length} card(s) in reserve.`);
+  G.played=true; selected.clear(); render();
+  refill(p, true, ()=>markPlayed());
+}
+
+// (c) Exchange one card free of charge
+function exchange(){
+  if(!needTurn()) return;
+  const p=cur(); const sel=selInfo();
+  if(sel.length!==1 || sel[0].loc!=="hand" || sel[0].owner!==p){ flash("Select exactly one card from your hand to exchange."); return; }
+  p.hand=p.hand.filter(c=>c.id!==sel[0].card.id); G.discard.push(sel[0].card);
+  const c=drawCard(); if(c) p.hand.push(c);
+  addLog(`<b>${esc(p.name)}</b> exchanges a card.`);
+  markPlayed();
+}
+function passTurn(){ if(!needTurn()) return; addLog(`<b>${esc(cur().name)}</b> passes.`); markPlayed(); }
+
+// ---------------------------------------------------------------- PLACING STORIES
+// Puts story on p's paper, handling substitution of copy and Triple Star rules. then() when done.
+function placeStory(p, paperIdx, story, then){
+  const pp=p.papers[paperIdx]; const paperName=NEWSPAPERS[pp.np].name;
+  if(story.kind==="triple") return placeTriple(p, pp, story, then);
+  const ids=slotsFor(story.kind, pp);
+  const free=ids.find(id=>!pp.slots[id]);
+  if(free){ pp.slots[free]={story}; addLog(`<b>${esc(p.name)}</b> prints “${esc(story.head)}” in <i>${esc(paperName)}</i>.`); then(); return; }
+  // substitution of copy - keep the two most valuable
+  const low=ids.reduce((m,id)=>pp.slots[id].story.value<pp.slots[m].story.value?id:m, ids[0]);
+  if(pp.slots[low].story.value < story.value){
+    const old=pp.slots[low].story; pp.slots[low]={story}; returnStory(old);
+    addLog(`<b>${esc(p.name)}</b> substitutes copy: “${esc(story.head)}” (${money(story.value)}) replaces “${esc(old.head)}” (${money(old.value)}).`);
+  } else { returnStory(story); addLog(`<b>${esc(p.name)}</b>'s new story is worth less than those already printed, so it goes back to the pile.`); }
+  then();
+}
+function placeTriple(p, pp, story, then){
+  const s=pp.slots; const name=NEWSPAPERS[pp.np].name;
+  if(!s.t){ s.t={story}; addLog(`★★★ <b>${esc(p.name)}</b> prints the Triple Star Story “${esc(story.head)}” in <i>${esc(name)}</i>.`); then(); return; }
+  if(!s.s1 && !s.s2){ putIn(pp,"col",story); addLog(`★★★ <b>${esc(p.name)}</b> prints a second Triple Star Story across the star column of <i>${esc(name)}</i>.`); then(); return; }
+  if(s.s1 && s.s1.triple){ // both triple spaces taken - substitution
+    const cands=[["t",s.t.story],["s1",s.s1.story]]; cands.sort((a,b)=>a[1].value-b[1].value);
+    if(cands[0][1].value<story.value){ const id=cands[0][0]; returnStory(cands[0][1]); if(id==="t") s.t={story}; else putIn(pp,"col",story);
+      addLog(`★★★ <b>${esc(p.name)}</b> substitutes a more valuable Triple Star Story.`); }
+    else { returnStory(story); addLog(`The new Triple Star Story is worth less than ${esc(p.name)}'s, so it goes back.`); }
+    then(); return;
+  }
+  // star stories occupy the column: remove them, offer for sale, then print triple across the column
+  const removed=[s.s1,s.s2].filter(Boolean).map(e=>e.story); s.s1=null; s.s2=null; putIn(pp,"col",story);
+  addLog(`★★★ <b>${esc(p.name)}</b> clears the star column of <i>${esc(name)}</i> for a second Triple Star Story.`);
+  const sellNext=()=>{
+    const st=removed.shift(); if(!st){ closeModal(); then(); return; }
+    offerSale(p, st, buyer=>{
+      const spot=freeSlotFor(buyer,"star"); buyer.money-=st.value; p.money+=st.value; putIn(spot.pp,spot.id,st);
+      addLog(`<b>${esc(buyer.name)}</b> buys the Star Story “${esc(st.head)}” from <b>${esc(p.name)}</b> for ${money(st.value)}.`); sellNext();
+    }, ()=>{ p.spares.push(st); addLog(`Nobody buys “${esc(st.head)}”. ${esc(p.name)} keeps it at half value.`); sellNext(); }, "displaced Star Story");
+  };
+  sellNext();
+}
+
+// ---------------------------------------------------------------- GO TO PRESS / END
+function goToPress(p, reason){
+  if(G.over) return;
+  G.over=true; G.pressBy=p?pIndex(p):null; revealed=false; $("#handover").classList.add("hidden");
+  if(p){ p.money+=PRESS_BONUS; addLog(`📰 <b>${esc(p.name)}</b> GOES TO PRESS and collects the ${money(PRESS_BONUS)} first-edition bonus!`); }
+  save(); showFinal(reason);
+}
+function totals(p){
+  const stories=placedItems(p).reduce((s,it)=>s+it.story.value,0);
+  const spares=p.spares.reduce((s,st)=>s+Math.floor(st.value/2),0);
+  return {stories, spares, total:p.money+stories+spares};
+}
+function showFinal(reason){
+  revealed=true; render();
+  const ranked=G.players.map(p=>({p,...totals(p)})).sort((a,b)=>(a.p.out-b.p.out)||(b.total-a.total));
+  const win=ranked[0];
+  openModal(`<div style="text-align:center"><div style="font-family:Oswald;letter-spacing:.3em;color:var(--red)">★ STOP PRESS ★</div>
+   ${reason?`<p style="font-family:Oswald">${esc(reason)} — every paper goes to press!</p>`:""}
+   <h1 class="masthead-font" style="font-size:2.4rem;letter-spacing:0">${win.p.out?"Every paper has folded — nobody wins!":esc(win.p.name)+" is Press Baron!"}</h1></div>
+   <table class="score"><tr><th>#</th><th>Editor</th><th>Cash</th><th>Stories on page</th><th>Kept (½)</th><th>Total</th></tr>
+   ${ranked.map((r,i)=>`<tr><td>${r.p.out?"—":i+1}</td><td>${esc(r.p.name)}${G.pressBy===pIndex(r.p)?" 📰":""}${r.p.out?" (bankrupt)":""}</td><td>${money(r.p.money)}</td><td>${money(r.stories)}</td><td>${money(r.spares)}</td><td><b>${money(r.p.out?0:r.total)}</b></td></tr>`).join("")}</table>
+   <p style="font-size:.8rem">📰 = went to press first (includes the ${money(PRESS_BONUS)} bonus).</p>
+   <div style="text-align:right;margin-top:10px"><button id="fin-view">View the papers</button> <button class="primary" id="fin-new">New game</button></div>`, true);
+  $("#fin-new").onclick=()=>{ clearSave(); location.reload(); };
+  $("#fin-view").onclick=()=>closeModal();
+}
+
+// ---------------------------------------------------------------- TELEPHONE
+function phoneSVG(numbers){
+  const cx=220, wheelCy=300, R=150, n=numbers.length, span=150;
+  let wheel="";
+  numbers.forEach((num,i)=>{ const ang=-span/2+i*(span/(n-1));
+    wheel+=`<g transform="rotate(${ang} ${cx} ${wheelCy})"><rect x="${cx-24}" y="${wheelCy+R-44}" width="48" height="40" rx="5" fill="#fbf6e8" stroke="#2f3b33" stroke-width="2"/>
+      <text x="${cx}" y="${wheelCy+R-31}" font-size="8" text-anchor="middle" font-family="Oswald" fill="#2f3b33">TEL</text>
+      <text x="${cx}" y="${wheelCy+R-13}" font-size="17" text-anchor="middle" font-family="Oswald" font-weight="600" fill="#1d1d1f">${num}</text></g>`; });
+  let holes=""; const letters=["H","O","T","P","R","E","S","S","!"," "];
+  for(let i=0;i<10;i++){ const a=(-60+i*28)*Math.PI/180, x=220+Math.cos(a)*42, y=140+Math.sin(a)*42;
+    holes+=`<circle cx="${x}" cy="${y}" r="11" fill="#f4efe2" stroke="#111" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-family="Oswald" font-weight="600">${letters[i]}</text>`; }
+  return `<svg id="phone-svg" viewBox="0 0 440 470" xmlns="http://www.w3.org/2000/svg">
+   <defs><linearGradient id="bk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a4a4a"/><stop offset="1" stop-color="#0e0e0e"/></linearGradient>
+     <clipPath id="wclip"><rect x="0" y="300" width="440" height="170"/></clipPath></defs>
+   <rect x="0" y="300" width="440" height="170" fill="#2f6b55"/>
+   <g id="wheel" clip-path="url(#wclip)" style="transform-origin:${cx}px ${wheelCy}px;transition:transform 1.6s cubic-bezier(.2,.8,.2,1)">${wheel}</g>
+   <path d="M210 448 l10 -18 l10 18z" fill="#ffd54a" stroke="#111"/>
+   <g id="handset" style="transform-origin:220px 60px;transition:transform .5s">
+     <path d="M60 70 Q70 30 130 34 L310 34 Q370 30 380 70 L350 88 Q340 60 300 62 L140 62 Q100 60 90 88 Z" fill="url(#bk)" stroke="#000"/>
+     <ellipse cx="78" cy="88" rx="34" ry="22" fill="url(#bk)" stroke="#000"/><ellipse cx="362" cy="88" rx="34" ry="22" fill="url(#bk)" stroke="#000"/></g>
+   <path d="M120 96 L320 96 L380 300 L60 300 Z" fill="url(#bk)" stroke="#000"/>
+   <rect x="150" y="80" width="140" height="24" rx="8" fill="#222"/>
+   <g id="dial" style="transform-origin:220px 140px;transition:transform .9s ease-in-out">
+     <circle cx="220" cy="140" r="64" fill="#222" stroke="#888" stroke-width="3"/>${holes}
+     <circle cx="220" cy="140" r="22" fill="#f4efe2" stroke="#111"/><text x="220" y="145" text-anchor="middle" font-size="12" font-family="Oswald" font-weight="600">PRESS</text></g>
+   <path d="M268 182 l22 14" stroke="#ccc" stroke-width="6" stroke-linecap="round"/>
+   <rect x="110" y="232" width="220" height="44" rx="6" fill="#f4efe2" stroke="#ffd54a" stroke-width="3"/>
+   <text id="win" x="220" y="263" text-anchor="middle" font-family="Oswald" font-size="22" font-weight="600" fill="#1d1d1f">— — —</text>
+  </svg>`;
+}
+function legendHTML(){ return `<div class="legend">${Object.entries(OUTCOMES).map(([k,o])=>`<div data-k="${k}"><span class="k">${o.key}</span><span>${esc(o.text)}</span></div>`).join("")}</div>`; }
+
+function phoneEditor(p, paperIdx, kind, tel, set){
+  const pp=p.papers[paperIdx];
+  openModal(`<h2>☎ Ring the Editor</h2>
+   <p><b>${esc(p.name)}</b> is filing a <b>${SLOT_DEFS[kind].label}</b> for <i>${esc(NEWSPAPERS[pp.np].name)}</i>. Dial <b>TEL ${tel}</b>.</p>
+   <div id="phone-wrap">${legendHTML()}${phoneSVG(TEL_NUMBERS)}<div id="dial-result"></div></div>
+   <div style="text-align:right" id="phone-btns"><button class="primary" id="btn-dial">Lift the receiver &amp; dial ${tel}</button></div>`, true);
+  $("#btn-dial").onclick=()=>{
+    $("#btn-dial").disabled=true;
+    $("#handset").style.transform="translateY(-18px) rotate(-8deg)";
+    const idx=TEL_NUMBERS.indexOf(tel), ang=-(-75+idx*(150/(TEL_NUMBERS.length-1)));
+    setTimeout(()=>{ $("#dial").style.transform="rotate(300deg)"; },300);
+    setTimeout(()=>{ $("#dial").style.transform="rotate(0deg)"; $("#wheel").style.transform=`rotate(${ang+720}deg)`; },1200);
+    const out=weighted(OUTCOMES);
+    setTimeout(()=>{
+      $("#win").textContent=OUTCOMES[out].key; $("#handset").style.transform="";
+      document.querySelectorAll(".legend div").forEach(d=>d.classList.toggle("hit", d.dataset.k===out));
+      $("#dial-result").textContent=`TEL ${tel}: ${OUTCOMES[out].text}`;
+      const btns=$("#phone-btns");
+      const take=(k, after)=>{ const st=drawStory(k); closeModal(); placeStory(p,paperIdx,st,()=>{ after&&after(); refill(p,false,()=>{ markPlayed(); if(!G.over) showStory(st, OUTCOMES[out].text); }); }); };
+      G.discard.push(...set);
+      if(out==="TRIPLE"){
+        btns.innerHTML=`<button id="b-own">Take the ${SLOT_DEFS[kind].label}</button> <button class="primary" id="b-tri">Take a ★★★ Triple Star Story</button>`;
+        $("#b-own").onclick=()=>take(kind); $("#b-tri").onclick=()=>take("triple");
+      } else if(out==="PRESS"){
+        btns.innerHTML=`<button id="b-own">Take my story</button> <button class="danger" id="b-go">GO TO PRESS — end the game!</button>`;
+        $("#b-own").onclick=()=>take(kind);
+        $("#b-go").onclick=()=>{ closeModal(); goToPress(p, `${p.name} orders every paper to press`); };
+      } else if(["OK","EXTRA","SYND"].includes(out)){
+        btns.innerHTML=`<button class="primary" id="b-c">Take the story</button>`;
+        $("#b-c").onclick=()=>take(kind, ()=>{ if(out==="EXTRA") collectFromAll(p,200,"special edition"); if(out==="SYND") collectFromAll(p,500,"story syndicated"); });
+      } else {
+        btns.innerHTML=`<button class="primary" id="b-c">Hang up</button>`;
+        $("#b-c").onclick=()=>{ closeModal(); addLog(`<b>${esc(p.name)}</b>'s call: ${esc(OUTCOMES[out].text)} No story.`); refill(p,true,()=>markPlayed()); };
+      }
+    },3000);
+  };
+}
+
+// ---------------------------------------------------------------- RENDER
+function storyCardHTML(s){
+  if(!s) return "";
+  if(s.kind==="advert"){
+    return `<div class="storycard advert s-advert"><div class="hdr"><span class="big-tri"></span><span class="kind">ADVERTISER'S ANNOUNCEMENT</span></div>
+     <div class="slogan">${esc(s.head)}</div><div class="tagline">${esc(s.body[0])}</div><div class="copy">${esc(s.body[1]||"")}</div>
+     <div style="text-align:center;font-family:Oswald;font-weight:600;letter-spacing:.15em;color:#111">${esc(s.body[2]||"")}</div>
+     <div class="val">Value ${money(s.value)}</div></div>`;
+  }
+  const d=SLOT_DEFS[s.kind];
+  const hdr = s.kind==="triple" ? `<div class="hdr"><span class="stars">★★★</span><span class="kind">TRIPLE STAR STORY</span></div>`
+    : `<div class="hdr">${s.kind==="star"?'<span style="font-size:2.6rem;line-height:1">★</span>':'<span class="big-dot"></span>'}<span class="kind">${s.kind==="gen"?"STORY":s.kind==="crime"?"CRIME STORY":"STAR STORY"}</span></div>`;
+  return `<div class="storycard ${s.kind==="triple"?"triple":""} ${d.cls}">${hdr}<div class="head">${esc(s.head)}</div>
+   <div class="body">${s.body.map(b=>`<p>${esc(b)}</p>`).join("")}</div><div class="val">Value ${money(s.value)}</div></div>`;
+}
+function showStory(s, note){
+  openModal(`${note?`<p style="font-family:Oswald;text-align:center">${esc(note)}</p>`:""}${storyCardHTML(s)}<div style="text-align:right;margin-top:10px"><button class="primary" id="st-ok">Close</button></div>`);
+  $("#st-ok").onclick=()=>closeModal();
+}
+function pcardHTML(c, small){
+  const t=CARD_TYPES[c.type];
+  if(c.type==="SCOOP") return `<div class="pcard scoop ${small?"small":""}" data-id="${c.id}" title="SCOOP — captures cards from a rival's reserve"><div class="title">Scoop!</div></div>`;
+  const corner = c.type==="TEL" ? `<span class="ic">☎</span>${c.num}` : `<span class="ic" style="color:${t.color}">${t.icon}</span>${t.short}`;
+  return `<div class="pcard ${small?"small":""}" data-id="${c.id}" title="${t.name}">
+   <div class="corner tl" style="color:${t.color}">${corner}</div><div class="title" style="color:${t.color}">${t.name.toUpperCase()}</div>
+   <div class="corner br" style="color:${t.color}">${corner}</div></div>`;
+}
+const POS={g1:[1,1],t:[2,1],g2:[3,1],c1:[1,2],s1:[2,2],c2:[3,2],a1:[1,3],s2:[2,3],a2:[3,3]};
+function slotHTML(pp, pIdx, id, claimKind){
+  const e=pp.slots[id]; const kind=SLOT_KIND[id]; const d=SLOT_DEFS[kind];
+  if(e && e.ref) return "";
+  const [c,r]=POS[id]; let pos=`grid-column:${c};grid-row:${r}`;
+  const valid = claimKind && claimKind===kind && slotsFor(claimKind,pp).includes(id) && (!e || slotsFor(claimKind,pp).every(x=>pp.slots[x]));
+  if(e){
+    const s=e.story; const k=e.triple?"triple":s.kind; const dd=SLOT_DEFS[k];
+    if(e.triple) pos=`grid-column:2;grid-row:2 / span 2`;
+    return `<div class="slot filled ${dd.cls} ${k==="triple"?"col-triple":""} ${valid?"valid":""}" style="${pos}" data-paper="${pIdx}" data-slot="${id}">
+      <div class="mini-head">${k==="triple"?"★★★ TRIPLE STAR STORY":k==="advert"?'<span class="tri"></span> ADVERT':(k==="star"?"★ STAR STORY":'<span class="dot"></span> '+(k==="crime"?"CRIME STORY":"STORY"))}</div>
+      <div class="mini-title" style="color:#111">${esc(s.head)}</div><div class="mini-body">${esc(s.body.join(" "))}</div>
+      <span class="badge">${money(s.value)}</span>${valid?'<div class="stamp">SUBSTITUTE?</div>':""}</div>`;
+  }
+  const reqTxt = kind==="triple" ? "Only by the Editor's<br>★★★ decision" : d.req.map(r=>CARD_TYPES[r].name).join("<br>");
+  const sym = kind==="star"||kind==="triple" ? (kind==="triple"?"★★★":"★") : kind==="advert" ? '<span class="tri"></span>' : '<span class="dot"></span>';
+  const colHint = kind==="star" ? `<div class="req" style="color:var(--navy)">— or a 2nd ★★★ across both —</div>` : "";
+  return `<div class="slot ${valid?"valid":""} ${kind==="star"||kind==="triple"?"col-triple":""}" style="${pos}" data-paper="${pIdx}" data-slot="${id}">
+    <div class="req">${reqTxt}</div>${colHint}<div class="sym ${d.cls}">${sym}</div><div class="lbl ${d.cls}">${d.label.toUpperCase()}</div></div>`;
+}
+function paperHTML(pp, pIdx, claimKind){
+  const np=NEWSPAPERS[pp.np];
+  const cells=SLOT_IDS.map(id=>slotHTML(pp,pIdx,id,claimKind)).join("");
+  const filled=SLOT_IDS.filter(id=>pp.slots[id]).length;
+  const val=SLOT_IDS.reduce((s,id)=>s+(pp.slots[id]&&!pp.slots[id].ref?pp.slots[id].story.value:0),0);
+  return `<div class="newspaper"><div class="mast"><div class="name masthead-font">${esc(np.name)}</div>
+    <div class="tag"><span>${filled}/9 SPACES</span><span>${esc(np.tag.toUpperCase())}</span><span>${money(val)}</span></div></div>
+    <div class="board">${cells}</div></div>`;
+}
+function reserveHTML(p, mine){
+  const canScoop = !mine && revealed && !G.played && !G.over && cur().hand.some(c=>c.type==="SCOOP");
+  return `<div class="abeyance"><div class="ttl">TYPE FORME IN ABEYANCE · RESERVE</div><div class="formes">${[0,1].map(s=>`
+    <div class="forme ${p.reserve[s].length?"":"empty"}" data-space="${s}">${p.reserve[s].map(c=>`<span class="${canScoop||mine?"pick":""}">${pcardHTML(c,true)}</span>`).join("")||`<span style="opacity:.5;font-family:Oswald">Space ${"AB"[s]} — empty</span>`}
+    ${mine && revealed && !G.played && !G.over?`<button class="res-btn" data-res="${s}">Put selected here</button>`:""}</div>`).join("")}</div>
+    ${canScoop&&(p.reserve[0].length||p.reserve[1].length)?'<div class="scoops">You hold a SCOOP card: click these cards to capture them.</div>':""}</div>`;
+}
+function render(){
+  if(!G) return;
+  const p=cur();
+  $("#round-pill").textContent=`Turn ${G.turnNo}`;
+  $("#who").innerHTML = revealed ? `At the desk: <b>${esc(p.name)}</b>` : `Waiting for <b>${esc(p.name)}</b>…`;
+  $("#my-cash").textContent = revealed ? `Cash: ${money(p.money)}` : "";
+  const claimA = revealed && !G.played && !G.over ? analyseClaim() : {error:""};
+  let help;
+  if(!revealed) help="Desk closed.";
+  else if(G.over) help="The papers have gone to press. Here is your finished page.";
+  else if(G.played) help="Your play is complete. Press END TURN to hide your desk and pass to the next editor.";
+  else help="Make ONE play: (a) select 3 cards that make up a story or advert, then click a gold space; (b) select 1–2 cards and put them in reserve (replacements cost £100 each); or (c) select 1 card and exchange it free of charge.";
+  $("#help-line").textContent=help;
+
+  const papers=$("#papers");
+  papers.innerHTML = revealed ? p.papers.map((pp,i)=>paperHTML(pp,i,claimA.kind)).join("") : `<div class="panel" style="text-align:center;padding:40px;font-family:Oswald">Desk closed — pass to ${esc(p.name)}</div>`;
+  papers.style.gridTemplateColumns = p.papers.length===1 ? "minmax(0,1fr)" : "";
+  papers.querySelectorAll(".slot").forEach(s=>s.onclick=()=>{
+    const pi=+s.dataset.paper, id=s.dataset.slot;
+    if(s.classList.contains("valid")){ claim(pi); return; }
+    const e=p.papers[pi].slots[id]; if(e && !e.ref){ showStory(e.story); return; }
+    if(selected.size && claimA.error) flash(claimA.error);
+  });
+
+  const hand=$("#hand");
+  if(revealed){
+    const order=Object.keys(CARD_TYPES);
+    hand.innerHTML=[...p.hand].sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type)).map(c=>pcardHTML(c)).join("") || "<i>No cards in hand.</i>";
+  } else hand.innerHTML=p.hand.map(()=>`<div class="pcard back"></div>`).join("");
+  hand.querySelectorAll(".pcard[data-id]").forEach(c=>{ c.onclick=()=>toggleSel(c.dataset.id); if(selected.has(c.dataset.id)) c.classList.add("sel"); });
+
+  const top=G.discard[G.discard.length-1];
+  $("#piles").innerHTML=`<div class="pile"><div class="pcard back"></div><span class="count">Draw pile (${G.deck.length})</span></div>
+    <div class="pile">${top?pcardHTML(top):'<div class="pcard" style="opacity:.3"></div>'}<span class="count">Discards (${G.discard.length})</span></div>
+    <div class="pile" style="font-size:.7rem;text-align:left">Story piles:<br>● ${G.stories.gen.length} general<br>● ${G.stories.crime.length} crime<br>★ ${G.stories.star.length} star<br>★★★ ${G.stories.triple.length} triple<br>▲ ${G.stories.advert.length} adverts</div>`;
+
+  const a=$("#actions"); a.innerHTML="";
+  if(revealed && !G.over){
+    if(!G.played){
+      if(claimA.kind){ p.papers.forEach((pp,i)=>{ if(canClaimOn(pp,claimA.kind)) a.appendChild(el("button",{class:"primary",onclick:()=>claim(i)},`Call “Story!” — ${SLOT_DEFS[claimA.kind].label}${p.papers.length>1?" in "+esc(NEWSPAPERS[pp.np].name):""}`)); }); }
+      a.appendChild(el("button",{onclick:exchange},"Exchange 1 card (free)"));
+      a.appendChild(el("button",{onclick:()=>{selected.clear();render();}},"Clear selection"));
+      if(!p.hand.length) a.appendChild(el("button",{onclick:passTurn},"Pass"));
+    } else a.appendChild(el("button",{class:"danger",onclick:endTurn},"End turn & hide my desk"));
+    const sel=selInfo();
+    a.appendChild(el("div",{style:"width:100%;font-size:.8rem;color:#555"},
+      `Selected: ${sel.map(s=>CARD_TYPES[s.card.type].name+(s.owner!==p?` (${esc(s.owner.name)}'s reserve)`:s.loc==="res"?" (reserve)":"")).join(", ")||"none"}${sel.length&&claimA.error?` — <span style="color:var(--red)">${esc(claimA.error)}</span>`:""}`));
+  }
+  const myRes=$("#my-abeyance");
+  myRes.innerHTML = revealed ? reserveHTML(p,true)+(p.spares.length?`<div style="font-size:.75rem;margin-top:4px">Kept star stories (½ value): ${p.spares.map(s=>esc(s.head)+" "+money(s.value/2)).join("; ")}</div>`:"") : "";
+  myRes.querySelectorAll(".pcard[data-id]").forEach(c=>{ c.onclick=()=>toggleSel(c.dataset.id); if(selected.has(c.dataset.id)) c.classList.add("sel"); });
+  myRes.querySelectorAll("[data-res]").forEach(b=>b.onclick=()=>toReserve(+b.dataset.res));
+
+  const opp=$("#opponents");
+  const others=G.order.map(i=>G.players[i]).filter(o=>!(revealed && o===p));
+  opp.innerHTML=others.map(o=>`<div class="opp" data-op="${pIndex(o)}"><div class="nm"><span>${esc(o.name)}${o.out?" · BANKRUPT":""}</span><span class="cash">${money(o.money)}</span></div>
+    <div style="font-size:.72rem;font-family:Oswald">${o.hand.length} cards in hand</div>
+    <div class="mini-papers">${o.papers.map((pp,i)=>`<div class="mini-paper" data-pp="${i}"><div class="mn">${esc(NEWSPAPERS[pp.np].name)}</div><div class="mini-grid">${
+      ["g1","t","g2","c1","s1","c2","a1","s2","a2"].map(id=>{ const e=pp.slots[id]; let c=""; if(e) c=(e.ref||e.triple||id==="t")?"f-triple":"f-"+e.story.kind; return `<div class="${c}"></div>`; }).join("")}</div></div>`).join("")}</div>
+    ${reserveHTML(o,false)}</div>`).join("");
+  opp.querySelectorAll(".opp").forEach(box=>{
+    const o=G.players[+box.dataset.op];
+    box.querySelectorAll(".mini-paper").forEach(m=>m.onclick=()=>{ openModal(paperHTML(o.papers[+m.dataset.pp],-1,null)+`<div style="text-align:right;margin-top:8px"><button class="primary" id="mp-ok">Close</button></div>`); $("#mp-ok").onclick=()=>closeModal(); });
+    box.querySelectorAll(".pick .pcard[data-id]").forEach(c=>{ c.onclick=()=>toggleSel(c.dataset.id); if(selected.has(c.dataset.id)) c.classList.add("sel"); });
+  });
+
+  $("#cashier").innerHTML=`<div style="font-size:.8rem">Cards bought from the draw pile cost ${money(CARD_PRICE)} each. Going to press first earns a ${money(PRESS_BONUS)} bonus. At the end, each editor's total = cash + printed value of the stories on their page.</div>
+    <div style="margin-top:6px">${G.order.map(i=>G.players[i]).map(o=>`<div style="display:flex;justify-content:space-between;font-family:Oswald;font-size:.85rem"><span>${esc(o.name)}${o.out?" (out)":""}</span><span>${money(o.money)} cash</span></div>`).join("")}</div>`;
+  $("#log").innerHTML=G.log.slice(0,90).map(l=>`<div>${l}</div>`).join("");
+}
+function toggleSel(id){
+  if(!revealed || G.played || G.over) return;
+  selected.has(id)?selected.delete(id):selected.add(id); render();
+}
+
+// ---------------------------------------------------------------- MODALS
+let modalLocked=false;
+function openModal(html, locked, opaque){ $("#modal-body").innerHTML=html; const m=$("#modal"); m.classList.remove("hidden"); m.classList.toggle("opaque",!!opaque); modalLocked=!!locked; }
+function closeModal(silent){ $("#modal").classList.add("hidden"); $("#modal-body").innerHTML=""; modalLocked=false; if(!silent && G) save(); }
+$("#modal").addEventListener("click",e=>{ if(e.target.id==="modal" && !modalLocked) closeModal(); });
+function flash(msg){
+  const f=el("div",{style:"position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2a44;color:#fff;padding:10px 18px;border-radius:4px;font-family:Oswald;z-index:120;box-shadow:0 4px 12px #0008;max-width:90vw"},esc(msg));
+  document.body.appendChild(f); setTimeout(()=>f.remove(),3000);
+}
+function confirmBox(msg, yes){
+  openModal(`<p>${esc(msg)}</p><div style="text-align:right"><button id="cb-no">Cancel</button> <button class="danger" id="cb-yes">Yes</button></div>`);
+  $("#cb-no").onclick=()=>closeModal(); $("#cb-yes").onclick=()=>{ closeModal(); yes(); };
+}
+function showRules(){
+  openModal(`<div class="rules"><h2>How to Play — Hot Off The Press!</h2>
+  <p><b>Aim:</b> to own the best and richest newspaper when the papers go to press. Your final total is your cash plus the printed value of every story and advert on your page.</p>
+  <h3>Setup</h3><p>Each editor gets a blank newspaper page (or two, if you choose that option), ${money(START_MONEY)} in cash and ${HAND_SIZE} cards. The order of play is drawn at random.</p>
+  <h3>The 54 cards</h3><p>Telephone ×${DECK_MAKEUP.TEL}, Photographer ×${DECK_MAKEUP.PH}, General Reporter ×${DECK_MAKEUP.GR}, Crime Reporter ×${DECK_MAKEUP.CR}, Star Reporter ×${DECK_MAKEUP.SR}, Artist ×${DECK_MAKEUP.ART}, Space Salesman ×${DECK_MAKEUP.SS}, Advertiser's Approval ×${DECK_MAKEUP.AA}, and 3 special <b>SCOOP</b> cards.</p>
+  <h3>On your turn, make ONE play</h3><ol>
+  <li><b>Claim a story.</b> Lay down the three cards shown on your page for that kind of story. They can come from your hand and your reserve.
+    <ul><li>● General — General Reporter + Photographer + Telephone</li><li>● Crime — Crime Reporter + Photographer + Telephone</li>
+    <li>★ Star — Star Reporter + Photographer + Telephone</li><li>▲ Advert — Artist + Space Salesman + Advertiser's Approval</li></ul>
+    For a story you ring the Editor on the number of your Telephone card. A favourable answer lets you take the top story of that pile and print it, then refill your hand to ${HAND_SIZE} for free. An unfavourable answer gets you no story: the three cards are still discarded, and you must <b>buy</b> replacements at ${money(CARD_PRICE)} each. Adverts need no call: take the top advert and refill for free.</li>
+  <li><b>Reserve.</b> Put one or two cards in your <i>Type Forme in Abeyance</i>. There are two reserve spaces, each holding up to two cards, and each space must be building towards one kind of story or advert. Then buy replacements at ${money(CARD_PRICE)} each. Reserve cards lie face up, stay there until they are used in a story, and can be stolen with a SCOOP.</li>
+  <li><b>Exchange.</b> Discard one card and draw one, free of charge.</li></ol>
+  <h3>SCOOP cards</h3><p>A SCOOP can never be part of a story. Hold a SCOOP plus the right cards, and on your turn you can capture card(s) from a rival's reserve to finish a story or advert. You must play the set at once (ringing the Editor if it is a story). The SCOOP is then discarded and you refill to ${HAND_SIZE}.</p>
+  <h3>The Editor's telephone</h3>${legendHTML()}
+  <h3>Triple Star stories</h3><p>You can only get these from a ★★★ answer on the phone. You may take one instead of the story you dialled for. The first goes in the Triple Star space. A second can go across the two Star spaces. If Star stories are already there, they are offered for sale at their printed value, starting with the editor on your left. An unsold one is kept and counts half its value at the end.</p>
+  <h3>Substitution of copy</h3><p>If both spaces for a kind of story are full, you may still claim another. Keep the two most valuable, and the cheapest goes back under its pile.</p>
+  <h3>Lines Down! (blocking)</h3><p>When a rival is about to ring the Editor, any other editor may throw away their whole hand to cut the lines. The caller loses their set, and both editors must buy new hands at ${money(CARD_PRICE)} a card.</p>
+  <h3>Bankruptcy</h3><p>If you cannot afford the cards you must buy, you have to sell published stories to other editors at their printed value, with the editor on your left asked first. If nobody buys, you are out of the game.</p>
+  <h3>Going to press</h3><p>The game ends when someone chooses GO TO PRESS after a PRESS answer, or when someone fills their whole page. That editor gets a ${money(PRESS_BONUS)} bonus. Everyone then adds their cash to the value of their printed stories, and the highest total wins. Going to press first does not guarantee a win!</p></div>
+  <div style="text-align:right"><button class="primary" id="r-ok">Close</button></div>`);
+  $("#r-ok").onclick=()=>closeModal();
+}
+
+// ---------------------------------------------------------------- PWA (install & offline)
+let installPrompt=null;
+if("serviceWorker" in navigator && location.protocol!=="file:"){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(e=>console.warn("Service worker not registered",e)));
+}
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installPrompt=e; $("#btn-install").classList.remove("hidden"); });
+window.addEventListener("appinstalled",()=>{ installPrompt=null; $("#btn-install").classList.add("hidden"); });
+$("#btn-install").onclick=async()=>{ if(!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt=null; $("#btn-install").classList.add("hidden"); };
+
+// ---------------------------------------------------------------- ONE-DEVICE HELPERS
+// Full screen (hides browser bars on tablets) and a screen wake-lock so the
+// shared device doesn't dim or lock while it is passed between players.
+$("#btn-full").onclick=()=>{
+  const d=document, e=d.documentElement;
+  if(d.fullscreenElement||d.webkitFullscreenElement) (d.exitFullscreen||d.webkitExitFullscreen).call(d);
+  else (e.requestFullscreen||e.webkitRequestFullscreen||(()=>flash("Full screen isn't available in this browser."))).call(e);
+};
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)) $("#btn-full").classList.add("hidden");
+let wakeLock=null;
+async function keepAwake(){ try{ if("wakeLock" in navigator && !wakeLock && document.visibilityState==="visible"){ wakeLock=await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release",()=>wakeLock=null); } }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(G && !G.over) keepAwake(); });
+document.addEventListener("click",()=>{ if(G && !G.over) keepAwake(); });
+
+// ---------------------------------------------------------------- BOOT
+dealPapers(); renderSetup();
+try{ if(localStorage.getItem("hotpress-save2")) $("#resume-box").classList.remove("hidden"); }catch(e){}
+
+</script>
+</body>
+</html>
