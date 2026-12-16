@@ -39,7 +39,17 @@ h1,h2,h3{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.05em;marg
 #setup .title h1{font-family:"UnifrakturCook",Chonburi,Georgia,serif;font-size:3.2rem;letter-spacing:0;margin:0}
 #setup .title .sub{font-family:Oswald,Kanit;letter-spacing:.3em;font-size:.85rem}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
-.player-row{display:grid;grid-template-columns:30px 1fr 1fr 1fr;gap:8px;align-items:center;margin:6px 0}
+.player-row{display:grid;grid-template-columns:30px minmax(0,1fr) 110px minmax(0,2fr);gap:8px;align-items:center;margin:6px 0}
+.player-row.two{grid-template-columns:30px minmax(0,1fr) 110px minmax(0,1fr) minmax(0,1fr)}
+.player-row input,.player-row select{width:100%;min-width:0;box-sizing:border-box}
+/* Narrow screens (phones): name and language on one line, newspaper(s) underneath */
+@media (max-width:700px){
+  .player-row,.player-row.two{grid-template-columns:26px minmax(0,1fr) 104px;row-gap:6px;margin:10px 0}
+  .player-row select.paper-sel{grid-column:2 / -1}
+  #setup{margin:0 auto;padding:18px 14px;border-radius:0}
+  #setup .title h1{font-size:2.4rem}
+  #setup .title .sub{letter-spacing:.18em}
+}
 .player-row input,.player-row select,#setup select{font-family:inherit;font-size:1rem;padding:5px;border:1px solid #888;border-radius:3px;background:#fffdf6}
 .count-btn{min-width:46px}
 .count-btn.active{background:var(--navy);color:#fff}
@@ -207,7 +217,7 @@ input,select{-webkit-user-select:text;user-select:text}
   .opp{border-bottom:1px dashed #999}
   #side{display:grid;grid-template-columns:1fr 1fr;gap:10px} #side>.panel:first-child{grid-column:1/3}
 }
-@media (max-width:640px){ #side{grid-template-columns:1fr} #side>.panel:first-child{grid-column:1} #my-abeyance{width:100%!important} .pcard{width:68px;height:98px} }
+@media (max-width:640px){ #game{grid-template-columns:minmax(0,1fr);padding:6px} #side{grid-template-columns:minmax(0,1fr)} #side>.panel:first-child{grid-column:1} #my-abeyance{width:100%!important} .pcard{width:68px;height:98px} }
 /* ---- Thai text: no letter-spacing (it breaks vowel and tone marks) ---- */
 html:lang(th) *{letter-spacing:0!important}
 html:lang(th) .storycard .body{text-align:left}
@@ -946,7 +956,7 @@ function renderSetup(){
   const rows=$("#player-rows"); captureRows(); rows.innerHTML="";
   for(let i=0;i<setupCount;i++){
     const r=el("div",{class:"player-row"});
-    r.style.gridTemplateColumns = per===2 ? "30px 1fr 110px 1fr 1fr" : "30px 1fr 110px 2fr";
+    if(per===2) r.classList.add("two");
     r.appendChild(el("span",{},`<b>${i+1}.</b>`));
     const myLang=langCache[i]||setupLang;
     const inp=el("input",{type:"text",maxlength:"16",placeholder:withLang(myLang,()=>t("setup.editorN",{n:i+1})),id:"pname"+i}); inp.value=nameCache[i]||""; r.appendChild(inp);
@@ -955,7 +965,7 @@ function renderSetup(){
     r.appendChild(ls);
     for(let k=0;k<per;k++){
       const idx=i*per+k;
-      const sel=el("select",{});
+      const sel=el("select",{class:"paper-sel"});
       NEWSPAPERS.forEach((np,ni)=>{ const o=el("option",{value:ni}, withLang(myLang,()=>esc(paperName(ni)))); if(setupPapers[idx]===ni) o.selected=true; sel.appendChild(o); });
       sel.addEventListener("change",()=>{ const v=+sel.value, other=setupPapers.indexOf(v); setupPapers[other]=setupPapers[idx]; setupPapers[idx]=v; captureRows(); renderSetup(); });
       r.appendChild(sel);
