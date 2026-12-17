@@ -71,9 +71,29 @@ function candKinds(sdp){
   return c;
 }
 N.candKinds = candKinds;
-function diagOf(pc, theirSdp){
-  return {mine:candKinds(pc.localDescription && pc.localDescription.sdp), theirs:theirSdp?candKinds(theirSdp):null,
+function diagOf(pc, theirSdp, checks){
+  return {checks, mine:candKinds(pc.localDescription && pc.localDescription.sdp), theirs:theirSdp?candKinds(theirSdp):null,
     ice:pc.iceConnectionState, conn:pc.connectionState};
+}
+// How far the connection checks got (from the browser's own statistics): how many checks this phone
+// sent and received, and replies to them. Checks received but no replies = traffic gets through one way.
+// Browsers drop these figures once the attempt fails, so trackChecks samples them while it runs.
+N.checkStats = async function(pc){
+  const s={sent:0, got:0, repliesSent:0, repliesGot:0, pairs:0, inAddr:0};
+  try{ (await pc.getStats()).forEach(r=>{
+    if(r.type==="candidate-pair"){ s.pairs++; s.sent+=r.requestsSent||0; s.got+=r.requestsReceived||0; s.repliesSent+=r.responsesSent||0; s.repliesGot+=r.responsesReceived||0; }
+    if(r.type==="remote-candidate" && r.candidateType==="prflx") s.inAddr++;   // an address learnt from an incoming check
+  }); }catch(e){ return null; }
+  return s;
+};
+function trackChecks(pc){
+  const best={sent:0, got:0, repliesSent:0, repliesGot:0, pairs:0, inAddr:0};
+  const timer=setInterval(async()=>{
+    if(["connected","closed","failed"].includes(pc.connectionState) || ["failed","closed"].includes(pc.iceConnectionState)){ clearInterval(timer); return; }
+    const s=await N.checkStats(pc); if(s) for(const k in best) best[k]=Math.max(best[k], s[k]);
+  }, 1000);
+  setTimeout(()=>clearInterval(timer), 180000);
+  return best;
 }
 function openPromise(dc){
   return new Promise((res, rej)=>{
@@ -91,11 +111,11 @@ N.hostOffer = async function(extra){
   await pc.setLocalDescription(await pc.createOffer());
   await gathered(pc);
   const code=await N.encode(Object.assign({k:"o", p:N.PROTOCOL, sdp:trimSdp(pc.localDescription.sdp)}, extra||{}));
-  let opened=false, theirs=null;
+  let opened=false, theirs=null; const checks=trackChecks(pc);
   const link=openPromise(dc).then(()=>{ opened=true; return new Link(pc, dc); });
   return {
     code, link, pc,
-    diag: ()=>diagOf(pc, theirs),
+    diag: ()=>diagOf(pc, theirs, checks),
     accept: async function(answerCode){
       const a=await N.decode(answerCode);
       if(a.k!=="a") throw new Error("notAnswer");
@@ -118,9 +138,9 @@ N.guestAnswer = async function(offerCode){
   await pc.setLocalDescription(await pc.createAnswer());
   await gathered(pc);
   const code=await N.encode({k:"a", p:N.PROTOCOL, sdp:trimSdp(pc.localDescription.sdp)});
-  let opened=false;
+  let opened=false; const checks=trackChecks(pc);
   const link=chan.then(dc=>openPromise(dc).then(()=>{ opened=true; return new Link(pc, dc); }));
-  return {offer:o, code, link, pc, diag: ()=>diagOf(pc, o.sdp), cancel: ()=>{ if(!opened) try{ pc.close(); }catch(e){} }};
+  return {offer:o, code, link, pc, diag: ()=>diagOf(pc, o.sdp, checks), cancel: ()=>{ if(!opened) try{ pc.close(); }catch(e){} }};
 };
 
 // ---------------------------------------------------------------- LINK

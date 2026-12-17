@@ -1568,9 +1568,12 @@ async function hostPair(box, seat){
   const useReply=async code=>{
     try{ await pairing.accept(code); }catch(e){ flash(netErr(e)); return; }
     box.innerHTML=`<p class="pair-note">${t("pair.connecting")}</p>`;
-    const fail=()=>{
-      if(net.pairing!==pairing) return;
-      clearTimeout(timer); const d=pairing.diag(); pairing.cancel(); done();
+    let failing=false;
+    const fail=async()=>{
+      if(net.pairing!==pairing || failing) return;
+      failing=true; clearTimeout(timer);
+      const d=pairing.diag();
+      pairing.cancel(); done();
       box.innerHTML=pairFailHTML(d, true);
       box.querySelector(".pf-retry").onclick=()=>hostPair(box, seat);
     };
@@ -1721,7 +1724,10 @@ function guestPair(box, introKey){
     wireCopy("answer-text");
     q("#btn-join-again").onclick=()=>{ ans.cancel(); net.joining=null; again(); };
     // No connection a minute after showing the reply (or the phones gave up trying): say so, and why it may be.
-    const failNote=()=>{ if(net.joining!==ans || q(".pair-fail")) return; const d=document.createElement("div"); d.innerHTML=pairFailHTML(ans.diag(), false); box.querySelector(".pair").appendChild(d.firstElementChild); };
+    let noted=false;
+    const failNote=async()=>{ if(net.joining!==ans || noted) return; noted=true;
+      const dg=ans.diag();
+      const d=document.createElement("div"); d.innerHTML=pairFailHTML(dg, false); box.querySelector(".pair").appendChild(d.firstElementChild); };
     const slow=setTimeout(failNote, 60000);
     ans.pc.addEventListener("iceconnectionstatechange", ()=>{ if(ans.pc.iceConnectionState==="failed") failNote(); });
     ans.link.then(()=>clearTimeout(slow), ()=>clearTimeout(slow));
@@ -1805,7 +1811,7 @@ async function cameraOn(){
 function pairFailHTML(d, retry){
   const k=c=>c?`${c.ip} IP${c.addrs&&c.addrs.length?" ("+c.addrs.map(esc).join(", ")+")":""}, ${c.mdns} .local${c.relay?", "+c.relay+" other":""}`:"?";
   return `<div class="pair pair-fail"><p><b>${t("net.err.connect")}</b></p><p>${t("pair.failTips")}</p>
-    <p class="pair-diag">${t("pair.details")}: ${t("pair.thisPhone")} ${k(d.mine)} · ${t("pair.otherPhone")} ${k(d.theirs)} · ${esc(d.ice)}/${esc(d.conn||"")}</p>
+    <p class="pair-diag">${t("pair.details")}: ${t("pair.thisPhone")} ${k(d.mine)} · ${t("pair.otherPhone")} ${k(d.theirs)} · ${esc(d.ice)}/${esc(d.conn||"")}${d.checks?` · checks sent ${d.checks.sent}, received ${d.checks.got}; replies sent ${d.checks.repliesSent}, received ${d.checks.repliesGot}; pairs ${d.checks.pairs}, learnt ${d.checks.inAddr}`:""}</p>
     ${retry?`<div class="row"><button class="primary pf-retry">${t("pair.retry")}</button></div>`:""}</div>`;
 }
 function codeTextHTML(id, code){
