@@ -1350,7 +1350,7 @@ function eliminate(p){
 // ---------------------------------------------------------------- PLAYS (one per turn)
 function needTurn(){ if(G.played){ flash(t("err.alreadyPlayed")); return false; } return true; }
 
-function claim(paperIdx){
+function claim(paperIdx, slotId){
   if(!needTurn()) return;
   const a=analyseClaim(); if(a.error!==undefined){ flash(a.error||t("err.selectFirst")); return; }
   const p=cur(); const pp=p.papers[paperIdx];
@@ -1366,11 +1366,11 @@ function claim(paperIdx){
     placeStory(p, paperIdx, story, ()=>{
       playOutcome("FANFARE");   // fanfare as the advert goes on the page
       refill(p,false,()=>{ markPlayed(); showStory(story, t("note.advert",{paper:pp.np})); });
-    });
+    }, slotId);
     return;
   }
   const tel=set.find(c=>c.type==="TEL").num;
-  const goDial=()=>phoneEditor(p, paperIdx, a.kind, tel, set);
+  const goDial=()=>phoneEditor(p, paperIdx, a.kind, tel, set, slotId);
   if(G.opts.linesDown) linesDown(p, set, goDial); else goDial();
 }
 
@@ -1420,10 +1420,13 @@ function exchange(){
 function passTurn(){ if(!needTurn()) return; addLog("pass",{name:cur().name}); markPlayed(); }
 
 // ---------------------------------------------------------------- PLACING STORIES
-function placeStory(p, paperIdx, story, then){
+// `want` is the gold space the editor tapped, if any: the story goes there (or, when that
+// space is already filled, is weighed against the story in that space for substitution).
+function placeStory(p, paperIdx, story, then, want){
   const pp=p.papers[paperIdx];
   if(story.kind==="triple") return placeTriple(p, pp, story, then);
-  const ids=slotsFor(story.kind, pp);
+  let ids=slotsFor(story.kind, pp);
+  if(want && ids.includes(want) && (!pp.slots[want] || ids.every(id=>pp.slots[id]))) ids=[want];
   const free=ids.find(id=>!pp.slots[id]);
   if(free){ pp.slots[free]={story}; addLog(story.kind==="advert"?"advert":"print",{name:p.name, story, paper:pp.np}); then(); return; }
   const low=ids.reduce((m,id)=>pp.slots[id].story.value<pp.slots[m].story.value?id:m, ids[0]);
@@ -1691,7 +1694,7 @@ function phoneSVG(){
 }
 function legendHTML(){ return `<div class="legend">${Object.keys(OUTCOMES).map(k=>`<div data-k="${k}"><span class="k">${t("outk."+k)}</span><span>${t("out."+k)}</span></div>`).join("")}</div>`; }
 
-function phoneEditor(p, paperIdx, kind, tel, set){
+function phoneEditor(p, paperIdx, kind, tel, set, slotId){
   const pp=p.papers[paperIdx];
   openModal(`<h2>${t("ph.title")}</h2>
    <p>${t("ph.filing",{name:p.name, kind, paper:pp.np, n:tel})}</p>
@@ -1711,7 +1714,7 @@ function phoneEditor(p, paperIdx, kind, tel, set){
       document.querySelectorAll(".legend div").forEach(d=>d.classList.toggle("hit", d.dataset.k===out));
       $("#dial-result").textContent=t("ph.result",{n:tel, outcome:out}).replace(/<[^>]+>/g,"");
       const btns=$("#phone-btns");
-      const take=(k, after)=>{ const st=drawStory(k); closeModal(); placeStory(p,paperIdx,st,()=>{ after&&after(); refill(p,false,()=>{ markPlayed(); if(!G.over) showStory(st, t("out."+out)); }); }); };
+      const take=(k, after)=>{ const st=drawStory(k); closeModal(); placeStory(p,paperIdx,st,()=>{ after&&after(); refill(p,false,()=>{ markPlayed(); if(!G.over) showStory(st, t("out."+out)); }); }, k===kind?slotId:undefined); };
       G.discard.push(...set);
       if(out==="TRIPLE"){
         // Waddington rule 9: the first Triple Star is compulsory (top centre); a second is
@@ -1835,7 +1838,7 @@ function render(){
   papers.style.gridTemplateColumns = p.papers.length===1 ? "minmax(0,1fr)" : "";
   papers.querySelectorAll(".slot").forEach(s=>s.onclick=()=>{
     const pi=+s.dataset.paper, id=s.dataset.slot;
-    if(s.classList.contains("valid")){ claim(pi); return; }
+    if(s.classList.contains("valid")){ claim(pi, id); return; }
     const e=p.papers[pi].slots[id]; if(e && !e.ref){ showStory(e.story); return; }
     if(selected.size && claimA.error) flash(claimA.error);
   });
