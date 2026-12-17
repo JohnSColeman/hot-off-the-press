@@ -255,7 +255,11 @@ html:lang(th) .mini-paper .mn{line-height:1.45}
 .code-text summary{cursor:pointer;font-size:.85rem;margin:4px 0}
 .paste{margin:8px 0}.paste label{display:block;font-size:.85rem;margin-bottom:2px}
 .scan-video{width:100%;max-height:60vh;background:#000;border-radius:4px}
-#net-status{background:#fff7d6;border-bottom:2px solid var(--gold);font-family:Oswald,Kanit;text-align:center;padding:5px 8px}
+#net-status{grid-column:1/-1;position:sticky;top:0;z-index:30;box-shadow:0 2px 6px #0004;background:#fff7d6;border-bottom:2px solid var(--gold);font-family:Oswald,Kanit;text-align:center;padding:5px 8px}
+.ld-timer{height:10px;background:#ddd;border-radius:5px;overflow:hidden;margin:8px 0 2px}
+.ld-fill{height:100%;background:var(--red);width:100%;transition:width .1s linear}
+.ld-secs{font-family:Oswald,Kanit;font-weight:600;color:var(--red)}
+.watch-note{font-family:Oswald,Kanit;text-align:center;margin-top:8px}
 #net-status.mine{background:#d9f5dd;border-color:#1a7f37}
 .ld-block+.ld-block{border-top:2px dashed #999;margin-top:8px;padding-top:6px}
 </style>
@@ -291,6 +295,7 @@ html:lang(th) .mini-paper .mn{line-height:1.45}
     </div>
     <div id="join-box" class="hidden"></div>
     <div id="pair-box"></div>
+    <p style="font-size:.85rem;color:#555" data-t="lob.keepOpen"></p>
     <h3 data-t="lob.players"></h3>
     <div id="lobby-list"></div>
     <div class="row" style="justify-content:space-between;margin-top:14px">
@@ -725,6 +730,16 @@ en:{
   "wait.sellChoice":"{name} is choosing which offers to accept…",
   "ld.letThrough":"Let the call through",
   "help.notTurn":"It's {name}'s turn. Your newspapers, hand and the rivals' reserves stay on show while you wait.",
+  "err.bad":"That move isn't possible.", "err.cannotBuy":"You can't buy a card now.",
+  "err.notYourTurn":"It isn't your turn.", "err.notYours":"That isn't yours to answer.",
+  "err.over":"The game is over.", "err.playFirst":"Make your play first (or pass).",
+  "err.waiting":"The game is waiting for a decision first.",
+  "err.ldTooLate":"Too late: the line is no longer open.",
+  "ld.secs":"{n} s", "ld.window":"Cut the line before the time runs out!",
+  "ph.watching":"Waiting for {name} to decide…",
+  "net.blocked":"☎ {name} cut {name2}'s line!",
+  "net.scooped":"SCOOP! {name} took your {raw} from your reserve.",
+  "lob.keepOpen":"Keep this page open and the screen on until the game ends: a phone that locks may drop out.",
   "ld.title":"☎ {name} is about to ring the Editor…",
   "ld.laid":"{name} has laid down a <b>{kind}</b>: {raw}.",
   "ld.explain":"Any rival may shout <b>“LINES DOWN!”</b> to block the call. The blocker throws away their whole hand. The caller loses these three cards. Both may buy new cards at {amt} each on their own turns. Only an editor holding a full hand of 3 can block.",
@@ -906,6 +921,16 @@ th:{
   "wait.sellChoice":"{name} กำลังเลือกข้อเสนอที่จะรับ…",
   "ld.letThrough":"ปล่อยให้ต่อสาย",
   "help.notTurn":"ตอนนี้เป็นตาของ {name} ระหว่างรอ คุณยังดูหนังสือพิมพ์ ไพ่ในมือ และไพ่สำรองของคู่แข่งได้",
+  "err.bad":"เดินแบบนั้นไม่ได้", "err.cannotBuy":"ตอนนี้ซื้อไพ่ไม่ได้",
+  "err.notYourTurn":"ยังไม่ถึงตาของคุณ", "err.notYours":"เรื่องนี้ไม่ใช่ของคุณที่จะตอบ",
+  "err.over":"เกมจบแล้ว", "err.playFirst":"เล่นก่อน (หรือผ่าน)",
+  "err.waiting":"เกมกำลังรอการตัดสินใจอยู่",
+  "err.ldTooLate":"ช้าไป: สายนั้นไม่เปิดให้ตัดแล้ว",
+  "ld.secs":"{n} วินาที", "ld.window":"ตัดสายก่อนหมดเวลา!",
+  "ph.watching":"รอ {name} ตัดสินใจ…",
+  "net.blocked":"☎ {name} ตัดสายของ {name2}!",
+  "net.scooped":"สกู๊ป! {name} เอา {raw} ไปจากไพ่สำรองของคุณ",
+  "lob.keepOpen":"เปิดหน้านี้ไว้และอย่าให้จอดับจนกว่าเกมจะจบ โทรศัพท์ที่ล็อกจออาจหลุดจากเกม",
   "ld.title":"☎ {name} กำลังจะโทรหาบรรณาธิการ…",
   "ld.laid":"{name} วางไพ่<b>{kind}</b>: {raw}",
   "ld.explain":"คู่แข่งคนใดก็ได้ตะโกน <b>“สายขาด!”</b> เพื่อตัดสายได้ ผู้ตัดสายต้องทิ้งไพ่ในมือทั้งหมด ผู้โทรเสียไพ่สามใบนี้ ทั้งสองคนซื้อไพ่ใหม่ได้ใบละ {amt} ในตาของตนเอง เฉพาะบรรณาธิการที่ถือไพ่ครบ 3 ใบเท่านั้นที่ตัดสายได้",
@@ -1225,19 +1250,28 @@ function afterChange(fx, a){
     else if(f.k==="flash") flash(withLang(W.players[f.seat].lang, ()=>t(f.key)));
     else if(f.k==="story") story=f;
     else if(f.k==="dialled") dialled=f;
+    else if(f.k==="scooped" && mode!=="local") flash(t("net.scooped",{name:W.players[f.by].name, raw:f.types.map(cardName).join(", ")}));
+    else if(f.k==="blocked" && mode!=="local") flash(t("net.blocked",{name:W.players[f.seat].name, name2:W.players[f.caller].name}));
   }
   if(W.over){ stopDialTone(); showFinal(); return; }
   if(fx.some(f=>f.k==="turn")){ if(mode==="local"){ startTurn(); return; } selected.clear(); }
   render();
+  if(mode!=="local"){
+    if(E.cur(W)===mySeat && W.turnNo!==chimedTurn && !W.pending){ chimedTurn=W.turnNo; playOutcome("TURN"); buzz(200); }
+    if(W.pending && W.pending.kind==="linesDown") ldClock();
+  }
   // the same decision can move to the next person (e.g. the next bidder), so always redraw it
   if(W.pending){ if(dialled) onDialled(dialled); else syncPending(true); return; }
   closePrompt();
   if(myTurn() && desk().out){ showOut(); return; }
   if(story && (mode==="local" || story.seat===mySeat)) showStory(story.story, t(story.note.key, story.note.p||{}));
 }
+let chimedTurn=null;   // own phones: the turn we last chimed for
+const buzz = ms => { try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };
 // The Editor has answered: show it once the dial has run down.
 function onDialled(f){
   const o=viewOf(-1).pending;
+  if(o && o.kind==="outcome" && mode!=="local" && o.seat!==mySeat){ watchCall(o, f); return; }   // the call plays on every phone
   if(!o || o.kind!=="outcome" || (mode!=="local" && o.seat!==mySeat)){ syncPending(true); return; }
   promptId=o.id;
   const wait=Math.max(3000, Math.round(dialSecs(f.tel)*1000)+500)-(Date.now()-dialAt);
@@ -1286,8 +1320,12 @@ function closePrompt(){ if(promptId!=null){ promptId=null; closeModal(true); } }
 function syncPending(force){
   const W=viewOf(-1), pd=W && W.pending;   // each prompt then draws from the view of the seat that must answer
   if(!pd){ closePrompt(); return; }
-  if(mode!=="local" && !answerers(pd).includes(mySeat)){ closePrompt(); return; }   // someone else's decision: the status line says so
+  if(mode!=="local" && !answerers(pd).includes(mySeat)){   // someone else's decision: the status line says so
+    if(!(pd.kind==="outcome" && promptId===pd.id)) closePrompt();   // (but keep watching the call to the Editor)
+    return;
+  }
   if(!force && promptId===pd.id) return;
+  if(mode!=="local" && promptId!==pd.id && ["linesDown","starOffer","bkBid","sellChoice"].includes(pd.kind)) buzz(120);
   promptId=pd.id;
   ({linesDown:promptLinesDown, dial:promptPhone, outcome:promptPhone, starOffer:promptStarOffer, bkBid:promptBid, sellChoice:promptSell})[pd.kind](pd);
 }
@@ -1302,10 +1340,44 @@ function promptLinesDown(pd){
      <p>${t("ld.explain",{amt:CARD_PRICE})}</p></div>`)).join("");
   openModal(`${blocks}
    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${rivals.map((r,i)=>`<button class="danger" data-r="${seats[i]}">${withLang(r.lang,()=>t("ld.btn",{name:r.name}))}</button>`).join("")}</div>
+   ${mode==="local"?"":`<div class="ld-timer"><div class="ld-fill"></div></div><div style="text-align:center">${t("ld.window")} <span class="ld-secs"></span></div>`}
    <div style="text-align:center;margin-top:14px"><button class="primary" id="ld-no">${mode==="local" ? langs.map(l=>withLang(l,()=>t("ld.no"))).join(" / ") : t("ld.letThrough")}</button></div>`, true, true);
   startDialTone();   // the receiver comes off the hook as soon as the call is announced
   $("#ld-no").onclick=()=>{ if(mode==="local") act(-1, {type:"ldTimeout"}); else { promptId=null; closeModal(true); act(mySeat, {type:"noBlock"}); } };   // tone carries on into the telephone
   document.querySelectorAll("#modal-body [data-r]").forEach(b=>b.onclick=()=>{ promptId=null; closeModal(); act(+b.dataset.r, {type:"block"}); });
+  if(mode!=="local") ldClock();
+}
+// The Lines Down window's clock. The host says how long is left with every update, so each
+// phone counts down on its own clock; the host's own timer decides when the window closes.
+let ldEnd=0, ldTicker=null;
+function ldClock(){ if(!ldTicker) ldTicker=setInterval(ldTick, 100); ldTick(); }
+function ldTick(){
+  const open=V && V.pending && V.pending.kind==="linesDown", left=open ? Math.max(0, ldEnd-Date.now()) : 0;
+  document.querySelectorAll(".ld-secs").forEach(e=>e.textContent=t("ld.secs",{n:Math.ceil(left/1000)}));
+  document.querySelectorAll(".ld-fill").forEach(e=>e.style.width=(100*left/LD_WINDOW_MS).toFixed(1)+"%");
+  if(!open){ clearInterval(ldTicker); ldTicker=null; }
+}
+// The dial turning, its clicks and the receiver lifting: the same on the caller's phone and everyone else's.
+function animateDial(tel){
+  stopDialTone(); dialPulses(tel);
+  $("#handset").style.transform="translateY(-18px) rotate(-8deg)";
+  setTimeout(()=>{ const d=$("#dial"); if(d) d.style.transform="rotate(300deg)"; },300);
+  setTimeout(()=>{ const d=$("#dial"); if(d) d.style.transform="rotate(0deg)"; },1200);
+}
+// Own phones: the rest of the table watches (and hears) the call; only the caller has buttons.
+function watchCall(o, f){
+  const W=viewOf(-1), p=W.players[o.seat], pp=p.papers[o.paper];
+  promptId=o.id;
+  openModal(`<div class="watching"><h2>${t("ph.title")}</h2>
+   <p>${t("ph.filing",{name:p.name, kind:o.storyKind, paper:pp.np, n:o.tel})}</p>
+   <div id="phone-wrap">${legendHTML()}${phoneSVG()}<div id="dial-result"></div></div>
+   <div id="phone-btns"></div></div>`, true);
+  animateDial(o.tel);
+  setTimeout(()=>{
+    if(promptId!==o.id || !$("#win")) return;   // the caller has already moved on
+    showAnswer(o, true, true);
+    $("#phone-btns").innerHTML=`<div class="watch-note">${t("ph.watching",{name:p.name})}</div>`;
+  }, Math.max(3000, Math.round(dialSecs(f.tel)*1000)+500));
 }
 function promptPhone(pd){
   const W=viewOf(pd.seat), p=W.players[pd.seat], pp=p.papers[pd.paper];
@@ -1318,15 +1390,12 @@ function promptPhone(pd){
   startDialTone();
   $("#btn-dial").onclick=()=>{
     $("#btn-dial").disabled=true;
-    stopDialTone(); dialPulses(pd.tel);
-    $("#handset").style.transform="translateY(-18px) rotate(-8deg)";
-    setTimeout(()=>{ $("#dial").style.transform="rotate(300deg)"; },300);
-    setTimeout(()=>{ $("#dial").style.transform="rotate(0deg)"; },1200);
+    animateDial(pd.tel);
     dialAt=Date.now();   // the answer (and its sound) comes once dialling has finished: see onDialled
     act(pd.seat, {type:"dial"});
   };
 }
-function showAnswer(o, sound){
+function showAnswer(o, sound, watching){
   const out=o.outcome;
   $("#win").textContent=t("outk."+out); $("#handset").style.transform="";
   if(sound) playOutcome(out);
@@ -1335,6 +1404,7 @@ function showAnswer(o, sound){
   if(out==="TRIPLE" && o.choices.length===1 && o.choices[0]==="own") $("#dial-result").textContent+=" "+t("ph.tripleFull");
   const label={own: out==="PRESS"?t("ph.takeMine"):out==="TRIPLE"&&o.choices.includes("triple")?t("ph.takeKind",{kind:o.storyKind}):t("ph.take"),
     triple: o.choices.includes("own")?t("ph.tripleCol"):t("ph.takeTriple"), press:t("ph.goPress"), hangup:t("ph.hangup")};
+  if(watching) return;   // the buttons are the caller's
   const cls={own:o.choices.length>1?"":"primary", triple:"primary", press:"danger", hangup:"primary"};
   $("#phone-btns").innerHTML=o.choices.map(c=>`<button class="${cls[c]}" id="b-${c==="own"?(o.choices.length>1?"own":"c"):c==="triple"?"tri":c==="press"?"go":"c"}" data-c="${c}">${label[c]}</button>`).join(" ");
   document.querySelectorAll("#phone-btns [data-c]").forEach(b=>b.onclick=()=>{ promptId=null; closeModal(); act(o.seat, {type:"take", choice:b.dataset.c}); });
@@ -1396,6 +1466,7 @@ const myName = () => ($("#my-name").value||"").trim();
 const netErr = e => t("net.err."+(["code","notOffer","notAnswer","version"].includes(e&&e.message)?e.message:"connect"));
 
 function showLobby(kind){
+  keepAwake();
   $("#mode-box").classList.add("hidden"); $("#local-setup").classList.add("hidden");
   $("#lobby").classList.remove("hidden");
   $("#lobby-title").textContent=t(kind==="host"?"lob.hostTitle":"lob.joinTitle");
@@ -1496,8 +1567,9 @@ function hostApply(seat, a, seq){
 }
 // Send every guest its view and its effects, then bring the host's own screen up to date.
 function hostSend(fx, by, seq, a){
-  net.lobby.forEach((p,i)=>{ if(p.link && !p.link.closed) p.link.send({t:"up", rev:net.rev, v:E.viewFor(G,i), fx:E.fxFor(fx,i), by, seq, a:a&&a.type}); });
   hostTimers();
+  const ld = net.ldFor!=null ? Math.max(0, net.ldEnd-Date.now()) : null;   // time left to cut the line
+  net.lobby.forEach((p,i)=>{ if(p.link && !p.link.closed) p.link.send({t:"up", rev:net.rev, v:E.viewFor(G,i), fx:E.fxFor(fx,i), by, seq, a:a&&a.type, ld}); });
   afterChange(E.fxFor(fx, mySeat), by===mySeat ? a : null);
 }
 // The Lines Down window: when it closes with nobody cutting the line, the call goes through.
@@ -1505,7 +1577,7 @@ function hostTimers(){
   const pd=G && G.pending;
   if(pd && pd.kind==="linesDown"){
     if(net.ldFor===pd.id) return;
-    clearTimeout(net.ldTimer); net.ldFor=pd.id;
+    clearTimeout(net.ldTimer); net.ldFor=pd.id; net.ldEnd=Date.now()+LD_WINDOW_MS; ldEnd=net.ldEnd;
     net.ldTimer=setTimeout(()=>{ if(G.pending && G.pending.id===net.ldFor){ net.ldFor=null; hostApply(-1, {type:"ldTimeout"}); } }, LD_WINDOW_MS);
   } else { clearTimeout(net.ldTimer); net.ldFor=null; }
 }
@@ -1551,12 +1623,14 @@ function guestMessage(m){
   if(m.t==="up"){
     if(m.rev<=net.rev) return;   // an out-of-date view
     net.rev=m.rev; lastView=m.v;
+    if(m.ld!=null) ldEnd=Date.now()+m.ld;
     if($("#game").classList.contains("hidden")){ revealed=true; finalLang=null; enterGame(); }
     afterChange(m.fx||[], m.by===mySeat && m.a ? {type:m.a} : null);
   }
 }
 // ---- both
 function enterGame(){
+  keepAwake();
   $("#setup").classList.add("hidden"); $("#game").classList.remove("hidden");
   $("#btn-full").classList.toggle("hidden", !(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen));
 }
@@ -1604,7 +1678,7 @@ function setNetStatus(pd){
   const lost = mode==="host" ? net.lobby.filter((p,i)=>i && (!p.link || p.link.closed)).map(p=>p.name)
              : (net.link ? [] : [W.players[0].name]);
   if(lost.length) msg=t("net.lost",{list:lost});
-  else if(pd) msg=t("wait."+(pd.kind==="outcome"?"dial":pd.kind), {name: name(pd.kind==="bkBid"||pd.kind==="sellChoice" ? pd.seller : pd.seat)});
+  else if(pd) msg=t("wait."+(pd.kind==="outcome"?"dial":pd.kind), {name: name(pd.kind==="bkBid"||pd.kind==="sellChoice" ? pd.seller : pd.seat)})+(pd.kind==="linesDown"?' <span class="ld-secs"></span>':"");
   else if(!W.over) msg = E.cur(W)===mySeat ? t("net.yourTurn") : t("net.turnOf",{name:name(E.cur(W))});
   bar.innerHTML=msg; bar.classList.toggle("hidden", !msg);
   bar.classList.toggle("mine", !pd && !lost.length && !W.over && E.cur(W)===mySeat);
@@ -1786,6 +1860,11 @@ SFX.FANFARE = function(ac){ const out=sfxOut(ac,.5), t=ac.currentTime+.03, b=.13
   for(let i=0;i<14;i++) sfxBurst(ac,out,t+i*b*.5,.05,.05+i*.006,"bandpass",1500,1);
   sfxTone(ac,out,"sine",98,h,.7,.5,70); sfxBurst(ac,out,h,.35,.2,"lowpass",300,1);
 };
+// Your turn (own phones): a two-note door chime
+SFX.TURN = function(ac){ const out=sfxOut(ac,.6), t=ac.currentTime+.02;
+  sfxTone(ac,out,"sine",988,t,.7,.25); sfxTone(ac,out,"sine",1976,t,.25,.04);
+  sfxTone(ac,out,"sine",784,t+.22,.9,.25); sfxTone(ac,out,"sine",1568,t+.22,.3,.04);
+};
 // ---- SFX:END ----
 function playOutcome(k){ const ac=audio(); if(ac && SFX[k]) try{ SFX[k](ac); }catch(e){} }
 function renderSoundBtn(){ const b=$("#btn-sound"); if(b){ b.textContent=t(soundOn?"btn.soundOn":"btn.soundOff"); b.setAttribute("aria-pressed", String(soundOn)); } }
@@ -1954,7 +2033,7 @@ function render(){
     <div class="pile story-piles">${storyBars()}</div>`;
 
   const a=$("#actions"); a.innerHTML="";
-  if(acting && !V.over){
+  if(acting && !V.over && !V.pending){   // nothing else to do while a decision is awaited
     if(!V.played){
       if(claimA.kind){ p.papers.forEach((pp,i)=>{ if(E.canClaimOn(pp,claimA.kind)) a.appendChild(el("button",{class:"primary act-claim",onclick:()=>claim(i)}, p.papers.length>1 ? t("act.callIn",{kind:claimA.kind, paper:pp.np}) : t("act.call",{kind:claimA.kind}))); }); }
       a.appendChild(el("button",{id:"act-exchange",onclick:exchange},t("act.exchange")));
@@ -2033,8 +2112,9 @@ $("#btn-full").onclick=()=>{
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)) $("#btn-full").classList.add("hidden");
 let wakeLock=null;
 async function keepAwake(){ try{ if("wakeLock" in navigator && !wakeLock && document.visibilityState==="visible"){ wakeLock=await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release",()=>wakeLock=null); } }catch(e){} }
-document.addEventListener("visibilitychange",()=>{ if(V && !V.over) keepAwake(); });
-document.addEventListener("click",()=>{ if(V && !V.over) keepAwake(); });
+const awake = () => mode!=="local" ? !(V && V.over) : !!(V && !V.over);   // own phones: from the lobby to the results
+document.addEventListener("visibilitychange",()=>{ if(awake()) keepAwake(); });
+document.addEventListener("click",()=>{ if(awake()) keepAwake(); });
 
 // ---------------------------------------------------------------- BOOT
 dealPapers(); renderSetup();

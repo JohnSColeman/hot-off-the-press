@@ -156,5 +156,21 @@ const trim = G => { const total=()=>[...G.deck,...G.discard,...G.players.flatMap
   A(G,0,{type:"pass"}); A(G,0,{type:"endTurn"});
   ok(!G.over, "one editor can still afford a card: the game goes on"); }
 
+// --- a raided rival is told which reserve cards a SCOOP took (and only they are told)
+{ const G=game(); const own=give(G,0,["ART","SCOOP"]); const r1=card("SS"), r2=card("AA");
+  G.players[1].reserve[0].push(r1); G.players[2].reserve[1].push(r2); trim(G);
+  const r=A(G,0,{type:"claim", ids:[own[0].id, own[1].id, r1.id, r2.id], paper:0});
+  const sc=r.fx.filter(f=>f.k==="scooped");
+  ok(r.ok && sc.length===2 && sc.some(f=>f.seat===1 && f.types.join()==="SS") && sc.some(f=>f.seat===2 && f.types.join()==="AA"), "each raided rival gets a notice");
+  ok(E.fxFor(r.fx,1).filter(f=>f.k==="scooped").length===1 && !E.fxFor(r.fx,0).some(f=>f.k==="scooped"), "only the raided rival sees it"); }
+
+// --- Lines Down: first tap wins, a second tap is too late
+{ const G=game({linesDown:true}); const cs=give(G,0,["GR","PH","TEL"]); give(G,1,["PH","PH","PH"]); give(G,2,["CR","CR","CR"]); trim(G);
+  A(G,0,{type:"claim", ids:cs.map(c=>c.id), paper:0});
+  ok(G.pending && G.pending.kind==="linesDown" && G.pending.seats.length===2, "both rivals with full hands may cut the line");
+  ok(A(G,2,{type:"block"}).ok && !G.pending && G.players[2].hand.length===0, "the first tap cuts the line");
+  const late=A(G,1,{type:"block"});
+  ok(!late.ok && late.err==="err.ldTooLate" && G.players[1].hand.length===3, "the second tap is too late and costs nothing"); }
+
 console.log(`${passes} passed, ${fails} failed`);
 process.exit(fails?1:0);

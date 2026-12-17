@@ -400,6 +400,8 @@ E.apply = function(G, seat, a){
   if(a.type==="setLang"){ if(!G.players[seat] || !a.lang) return fail("err.bad"); G.players[seat].lang=a.lang; return OK(); }
   if(G.over) return fail("err.over");
   const pd=G.pending;
+  // first tap wins: a block (or a let-through) arriving once the line has closed is simply too late
+  if((a.type==="block" || a.type==="noBlock") && (!pd || pd.kind!=="linesDown")) return fail("err.ldTooLate");
   if(pd) return answerPending(G, seat, a, pd);
 
   const me=cur(G), p=P(G,me);
@@ -415,19 +417,22 @@ E.apply = function(G, seat, a){
       const want = a.slot && E.validSpace(pp, an.kind, a.slot) ? a.slot : undefined;
       const set=an.set.map(s=>s.card);
       an.set.forEach(s=>removeCard(G,s));
+      const told=[];   // each rival whose reserve was raided is told which cards went
       if(an.scoop){ removeCard(G,an.scoop); G.discard.push(an.scoop.card);
-        addLog(G,"scoop",{name:p.name, n:an.captured.length, list:[...new Set(an.captured.map(c=>P(G,c.owner).name))]}); }
+        addLog(G,"scoop",{name:p.name, n:an.captured.length, list:[...new Set(an.captured.map(c=>P(G,c.owner).name))]});
+        for(const o of new Set(an.captured.map(c=>c.owner)))
+          told.push({k:"scooped", seat:o, by:me, types:an.captured.filter(c=>c.owner===o).map(c=>c.card.type)}); }
       G.played=true;
       if(an.kind==="advert"){
         G.discard.push(...set);
         const story=drawStory(G,"advert");
         placeStory(G, me, a.paper, story, want);
-        const fx=[{k:"sound", s:"FANFARE"}];   // fanfare as the advert goes on the page
+        const fx=told.concat([{k:"sound", s:"FANFARE"}]);   // fanfare as the advert goes on the page
         return OK(fx.concat(finishTake(G, me, story, {key:"note.advert", p:{paper:pp.np}})));
       }
       const tel=set.find(c=>c.type==="TEL").num;
       startCall(G, me, {paper:a.paper, slot:want||null, storyKind:an.kind, tel, set});
-      return OK();
+      return OK(told);
     }
     case "reserve": {
       if(G.played) return fail("err.alreadyPlayed");
@@ -618,7 +623,7 @@ E.viewFor = function(G, seat){
 // Which of a move's effects reach a seat: a story card (with its value) and a
 // private message go only to the editor concerned; the others see the story without its value.
 E.fxFor = function(fx, seat){
-  return (fx||[]).filter(f=>f.k!=="flash" || f.seat===seat).map(f=>
+  return (fx||[]).filter(f=>(f.k!=="flash" && f.k!=="scooped") || f.seat===seat).map(f=>
     f.k==="story" && f.seat!==seat ? Object.assign({}, f, {story:noValue(f.story)}) : f);
 };
 

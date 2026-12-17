@@ -6,10 +6,11 @@
 const {chromium}=require('playwright');
 const path=require('path');
 const URL='file://'+path.resolve(__dirname,'../game.html');
-const N=+(process.argv[2]||3), GAMES=+(process.argv[3]||1);
+let N=+(process.argv[2]||3); const GAMES=+(process.argv[3]||1);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
-async function lobby(b){
+async function lobby(b, n){
+  if(n) N=n;
   const pages=[], errs=[];
   for(let i=0;i<N;i++){
     const ctx=await b.newContext({viewport:{width:900,height:1000}}); const p=await ctx.newPage();
@@ -65,7 +66,7 @@ async function play(pages, errs){
   let steps=0;
   for(; steps<3000; steps++){
     if(!(await synced(pages, errs, `step ${steps}`))) break;
-    const st=await Promise.all(pages.map(p=>p.evaluate(()=>({over:V.over, modal:!document.querySelector('#modal').classList.contains('hidden'), mine:E.cur(V)===mySeat, played:V.played, pending:!!V.pending}))));
+    const st=await Promise.all(pages.map(p=>p.evaluate(()=>({over:V.over, modal:!document.querySelector('#modal').classList.contains('hidden') && !document.querySelector('#modal-body .watching'), mine:E.cur(V)===mySeat, played:V.played, pending:!!V.pending}))));
     if(st[0].over) break;
     if(steps%25===0) for(const [i,p] of pages.entries()){
       const bad=await p.evaluate(()=>{ const m=document.body.innerText.match(/.{0,40}\b(undefined|NaN)\b.{0,20}/); return m&&m[0]; });
@@ -114,7 +115,8 @@ async function play(pages, errs){
   return {stats, steps};
 }
 
-(async()=>{
+module.exports={lobby, synced};
+if(require.main===module) (async()=>{
   const b=await chromium.launch();
   let failed=false;
   for(let g=0; g<GAMES; g++){
