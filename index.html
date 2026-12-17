@@ -647,12 +647,24 @@ en:{
   "sale.no":"No thank you", "sale.yes":"{name} buys it",
   "why.bankruptcy":"bankruptcy", "why.displaced":"displaced Star Story", "why.extra":"special edition", "why.synd":"story syndicated",
   "bk.title":"⚠ {name} cannot pay!",
-  "bk.text":"{name} needs {amt} but has only {amt2}. Under the bankruptcy rule they must sell a published story or advert to another editor at its printed value. The editors are asked in seat order.",
-  "bk.choose":"<b>{name}</b>, choose an item to offer:",
   "bk.item":"{story} — {kind} — {amt}",
   "bk.outTitle":"💀 {name} is bankrupt!",
   "bk.outText":"{name} could not pay for a new card and no other editor would buy their stories, so they are out of the game.",
   "bk.next":"Pass to the next editor",
+  "bk.bidTitle":"📰 {name} is bankrupt — offers invited",
+  "bk.bidText":"{name} needs {amt} but has only {amt2}, so their copy is turned over. Any editor may offer for ONE story at its printed value. If two editors offer for the same story, the one whose turn comes soonest has preference.",
+  "bk.bidAsk":"<b>{name}</b>, choose a story to offer for, or make no offer:",
+  "bk.noBid":"{name} makes no offer",
+  "bk.offersText":"{name} needs {amt} but has only {amt2}. Tick the offers you accept: you may sell as many or as few as you wish.",
+  "bk.offerFrom":"offer from <b>{name}</b>",
+  "bk.pref":"(also offered: {raw}; preference by turn order)",
+  "bk.sum":"Selected {amt} · cash after sale {amt2} · needed {amt3}",
+  "bk.sellSel":"Sell the ticked stories", "bk.sellNone":"Sell nothing",
+  "bk.lastChance":"You have no cards left: if you cannot pay for a card you have no means of carrying on and drop out of the game.",
+  "bk.noOffersFlash":"No editor made an offer, so the card is not bought.",
+  "bk.keptFlash":"Not enough was sold, so the card is not bought.",
+  "log.bkNoOffers":"Nobody offers for <b>{name}</b>'s stories; the card is not bought.",
+  "log.bkKept":"<b>{name}</b> keeps their stories and does not buy the card.",
   "fin.reason":"{raw} — every paper goes to press!", "fin.baron":"{name} is Press Baron!", "fin.folded":"Every paper has folded — nobody wins!",
   "fin.h.editor":"Editor", "fin.h.cash":"Cash", "fin.h.stories":"Stories on page", "fin.h.kept":"Kept (½)", "fin.h.total":"Total",
   "fin.bankrupt":" (bankrupt)", "fin.note":"📰 = went to press first (includes the {amt} bonus).",
@@ -777,12 +789,24 @@ th:{
   "sale.no":"ไม่ ขอบคุณ", "sale.yes":"{name} ซื้อ",
   "why.bankruptcy":"ล้มละลาย", "why.displaced":"ข่าวดาวเด่นที่ถูกแทนที่", "why.extra":"ฉบับพิเศษ", "why.synd":"ขายลิขสิทธิ์ข่าว",
   "bk.title":"⚠ {name} ไม่มีเงินจ่าย!",
-  "bk.text":"{name} ต้องจ่าย {amt} แต่มีเพียง {amt2} ตามกติกาการล้มละลาย ต้องขายข่าวหรือโฆษณาที่ตีพิมพ์แล้วให้บรรณาธิการคนอื่นในราคาที่พิมพ์ไว้ โดยถามตามลำดับที่นั่ง",
-  "bk.choose":"<b>{name}</b> เลือกรายการที่จะเสนอขาย:",
   "bk.item":"{story} — {kind} — {amt}",
   "bk.outTitle":"💀 {name} ล้มละลาย!",
   "bk.outText":"{name} ไม่มีเงินซื้อไพ่ใบใหม่ และไม่มีบรรณาธิการคนใดซื้อข่าวของเขา จึงต้องออกจากเกม",
   "bk.next":"ส่งให้บรรณาธิการคนถัดไป",
+  "bk.bidTitle":"📰 {name} ล้มละลาย — เชิญเสนอซื้อ",
+  "bk.bidText":"{name} ต้องจ่าย {amt} แต่มีเพียง {amt2} จึงต้องเปิดข่าวทั้งหมดบนหน้ากระดาษ บรรณาธิการแต่ละคนเสนอซื้อข่าวได้หนึ่งชิ้นในราคาที่พิมพ์ไว้ ถ้าสองคนเสนอซื้อข่าวเดียวกัน คนที่จะได้เล่นถัดไปก่อนได้สิทธิ์",
+  "bk.bidAsk":"<b>{name}</b> เลือกข่าวที่จะเสนอซื้อ หรือไม่เสนอ:",
+  "bk.noBid":"{name} ไม่เสนอซื้อ",
+  "bk.offersText":"{name} ต้องจ่าย {amt} แต่มีเพียง {amt2} เลือกข้อเสนอที่จะรับ จะขายมากหรือน้อยเท่าใดก็ได้",
+  "bk.offerFrom":"ข้อเสนอจาก <b>{name}</b>",
+  "bk.pref":"(เสนอด้วย: {raw} สิทธิ์ตามลำดับการเล่น)",
+  "bk.sum":"เลือกแล้ว {amt} · เงินหลังขาย {amt2} · ต้องจ่าย {amt3}",
+  "bk.sellSel":"ขายข่าวที่เลือก", "bk.sellNone":"ไม่ขาย",
+  "bk.lastChance":"คุณไม่มีไพ่เหลือ ถ้าจ่ายค่าไพ่ไม่ได้ จะไม่มีทางเล่นต่อและต้องออกจากเกม",
+  "bk.noOffersFlash":"ไม่มีบรรณาธิการคนใดเสนอซื้อ จึงซื้อไพ่ไม่ได้",
+  "bk.keptFlash":"ขายได้ไม่พอ จึงไม่ได้ซื้อไพ่",
+  "log.bkNoOffers":"ไม่มีใครเสนอซื้อข่าวของ <b>{name}</b> จึงไม่ได้ซื้อไพ่",
+  "log.bkKept":"<b>{name}</b> เก็บข่าวไว้และไม่ซื้อไพ่",
   "fin.reason":"{raw} — ทุกฉบับเข้าแท่นพิมพ์!", "fin.baron":"{name} คือเจ้าพ่อสื่อ!", "fin.folded":"หนังสือพิมพ์ปิดตัวหมด — ไม่มีผู้ชนะ!",
   "fin.h.editor":"บรรณาธิการ", "fin.h.cash":"เงินสด", "fin.h.stories":"ข่าวบนหน้า", "fin.h.kept":"เก็บไว้ (½)", "fin.h.total":"รวม",
   "fin.bankrupt":" (ล้มละลาย)", "fin.note":"📰 = สั่งเข้าแท่นพิมพ์ก่อน (รวมโบนัส {amt} แล้ว)",
@@ -834,7 +858,7 @@ I18N.en["rules.html"] = () => `<h2>How to Play — Hot Off The Press!</h2>
   <h3>Triple Star stories</h3><p>You can only get these from a ★★★ answer on the phone, and you take one in place of the story you dialled for. The first is compulsory and goes in the Triple Star space (top centre). A second is optional: you may put it across the two Star spaces, or take the story you dialled for instead. If you already have two, a ★★★ answer counts as a yes for your story. If Star stories are already there, they are offered for sale at their printed value, starting with the editor on your left. An unsold one is kept and counts half its value at the end.</p>
   <h3>Substitution of copy</h3><p>If both spaces for a kind of story are full, you may still claim another. Keep the two most valuable, and the cheapest goes back under its pile.</p>
   <h3>Lines Down! (blocking)</h3><p>When a rival is about to ring the Editor, any other editor holding a full hand of ${HAND_SIZE} cards may throw it all away to cut the lines. The caller loses their set, and both editors may buy new cards at ${money(CARD_PRICE)} each on their own turns.</p>
-  <h3>Bankruptcy</h3><p>If you cannot afford a card you buy, you have to sell published stories to other editors at their printed value, with the editor on your left asked first. If nobody buys, you are out of the game. An editor with no cards, no money for a card and no stories to sell also drops out.</p>
+  <h3>Bankruptcy</h3><p>If you cannot afford a card you buy, your copy is turned over and every other editor may offer for ONE of your stories at its printed value. If two editors offer for the same story, the one whose turn comes soonest has preference. You choose which offers to accept, as many or as few as you wish. If you still cannot pay, the card is not bought; with no cards left you have no means of carrying on and drop out. An editor with no cards, no money for a card and no stories to sell also drops out.</p>
   <h3>Going to press</h3><p>The game ends when an editor completely fills their page and calls "GONE TO PRESS"; that editor gets a ${money(PRESS_BONUS)} bonus. It also ends if an editor who gets the PRESS answer on the telephone chooses to send every paper to press, or if only one editor is left. Neither of those earns the bonus. Everyone then adds their cash to the value of their printed stories, and the highest total wins. Going to press first does not guarantee a win!</p>`;
 
 I18N.th["rules.html"] = () => `<h2>วิธีเล่น — ข่าวร้อนจากแท่นพิมพ์!</h2>
@@ -854,7 +878,7 @@ I18N.th["rules.html"] = () => `<h2>วิธีเล่น — ข่าวร�
   <h3>ข่าวสามดาว</h3><p>ได้จากคำตอบ ★★★ ทางโทรศัพท์เท่านั้น และรับแทนข่าวที่โทรมาส่ง ใบแรกเป็นข้อบังคับและลงในช่องข่าวสามดาว (กลางด้านบน) ใบที่สองเลือกได้: วางคร่อมช่องข่าวดาวเด่นสองช่อง หรือรับข่าวที่โทรมาส่งแทน ถ้ามีสองใบแล้ว คำตอบ ★★★ นับเป็นคำตอบรับสำหรับข่าวของคุณ ถ้ามีข่าวดาวเด่นอยู่แล้ว ต้องเสนอขายในราคาที่พิมพ์ไว้ โดยเริ่มจากบรรณาธิการทางซ้ายของคุณ ข่าวที่ขายไม่ออกเก็บไว้ได้และนับครึ่งราคาเมื่อจบเกม</p>
   <h3>การเปลี่ยนข่าว</h3><p>ถ้าช่องของข่าวประเภทหนึ่งเต็มทั้งสองช่อง คุณยังขอลงข่าวประเภทนั้นได้ เก็บสองใบที่มีมูลค่าสูงสุด ใบที่ถูกที่สุดกลับไปไว้ใต้กอง</p>
   <h3>สายขาด! (การตัดสาย)</h3><p>เมื่อคู่แข่งกำลังจะโทรหาบรรณาธิการ บรรณาธิการคนอื่นที่ถือไพ่ครบ ${HAND_SIZE} ใบสามารถทิ้งไพ่ในมือทั้งหมดเพื่อตัดสายได้ ผู้โทรเสียชุดไพ่ และทั้งสองคนซื้อไพ่ใหม่ได้ใบละ ${money(CARD_PRICE)} ในตาของตนเอง</p>
-  <h3>การล้มละลาย</h3><p>ถ้าคุณไม่มีเงินจ่ายค่าไพ่ที่ซื้อ ต้องขายข่าวที่ตีพิมพ์แล้วให้บรรณาธิการคนอื่นในราคาที่พิมพ์ไว้ โดยถามคนทางซ้ายก่อน ถ้าไม่มีใครซื้อ คุณต้องออกจากเกม บรรณาธิการที่ไม่มีไพ่ ไม่มีเงินซื้อไพ่ และไม่มีข่าวให้ขาย ก็ต้องออกจากเกมเช่นกัน</p>
+  <h3>การล้มละลาย</h3><p>ถ้าคุณไม่มีเงินจ่ายค่าไพ่ที่ซื้อ ต้องเปิดข่าวบนหน้ากระดาษ และบรรณาธิการคนอื่นแต่ละคนเสนอซื้อข่าวของคุณได้หนึ่งชิ้นในราคาที่พิมพ์ไว้ ถ้าสองคนเสนอซื้อข่าวเดียวกัน คนที่จะได้เล่นถัดไปก่อนได้สิทธิ์ คุณเลือกรับข้อเสนอได้มากหรือน้อยเท่าใดก็ได้ ถ้ายังจ่ายไม่ได้ ก็ซื้อไพ่ไม่ได้ และถ้าไม่มีไพ่เหลือ คุณไม่มีทางเล่นต่อและต้องออกจากเกม บรรณาธิการที่ไม่มีไพ่ ไม่มีเงินซื้อไพ่ และไม่มีข่าวให้ขาย ก็ต้องออกจากเกมเช่นกัน</p>
   <h3>การเข้าแท่นพิมพ์</h3><p>เกมจบเมื่อบรรณาธิการคนหนึ่งลงข่าวเต็มหน้าและประกาศ “เข้าแท่นพิมพ์แล้ว” บรรณาธิการคนนั้นได้โบนัส ${money(PRESS_BONUS)} เกมจบเช่นกันถ้าบรรณาธิการที่ได้คำตอบ “พิมพ์” ทางโทรศัพท์เลือกสั่งทุกฉบับเข้าแท่นพิมพ์ หรือถ้าเหลือบรรณาธิการเพียงคนเดียว ทั้งสองกรณีนี้ไม่มีโบนัส จากนั้นทุกคนรวมเงินสดกับมูลค่าข่าวที่ตีพิมพ์ ผู้ที่มีคะแนนรวมสูงสุดชนะ การเข้าแท่นพิมพ์ก่อนไม่ได้รับประกันว่าจะชนะ!</p>`;
 
 // ---------------------------------------------------------------- UTIL
@@ -1214,7 +1238,7 @@ function buyCard(){
 function stuck(p){ return !p.out && p.hand.length===0 && p.money<CARD_PRICE && placedItems(p).length===0; }
 function ensureFunds(p, cost, ok, out){
   if(p.money>=cost){ p.money-=cost; ok(); return; }
-  bankruptcySale(p, cost, ok, out, new Set());
+  bankruptcySale(p, cost, ok, out);
 }
 function placedItems(p){
   const items=[];
@@ -1233,24 +1257,68 @@ function putIn(pp, id, story){
   else pp.slots[id]={story};
 }
 function clearSlot(pp, id){ const e=pp.slots[id]; if(e && e.triple && id==="s1"){ pp.slots.s1=null; pp.slots.s2=null; } else pp.slots[id]=null; }
-function bankruptcySale(p, cost, ok, out, tried){
-  const items=placedItems(p).filter(it=>!tried.has(it.story.id));
-  if(!items.length){ eliminate(p); out(); return; }
-  // addressed to the editor who must sell, in their language
-  withLang(p.lang, ()=>openModal(`<h2>${t("bk.title",{name:p.name})}</h2>
-   <p>${t("bk.text",{name:p.name, amt:cost, amt2:p.money})}</p>
-   <p>${t("bk.choose",{name:p.name})}</p>
-   <div style="display:flex;flex-direction:column;gap:6px">${items.map((it,i)=>`<button data-i="${i}">${t("bk.item",{story:it.story, kind:it.story.kind, amt:it.story.value})}</button>`).join("")}</div>`, true, true));
-  document.querySelectorAll("#modal-body [data-i]").forEach(b=>b.onclick=()=>{
-    const it=items[+b.dataset.i];
-    offerSale(p, it.story, buyer=>{
-      const spot=freeSlotFor(buyer, it.story.kind);
-      buyer.money-=it.story.value; p.money+=it.story.value;
-      clearSlot(it.pp, it.id); putIn(spot.pp, spot.id, it.story);
-      addLog("sold",{buyer:buyer.name, story:it.story, seller:p.name, amt:it.story.value});
-      closeModal(); ensureFunds(p, cost, ok, out);
-    }, ()=>{ tried.add(it.story.id); closeModal(); bankruptcySale(p, cost, ok, out, tried); }, "bankruptcy");
-  });
+// Waddington rule 7 (bankruptcy). The bankrupt editor's copy is turned over and any editor may
+// offer for ONE of the stories at its printed value. If two editors offer for the same story, the one
+// whose turn would come soonest after the present player has preference. The bankrupt editor then
+// chooses which offers to accept: as many or as few as they wish.
+function canTake(buyer, story){ return buyer.money>=story.value && !!freeSlotFor(buyer, story.kind); }
+function bankruptcySale(p, cost, ok, out){
+  const items=placedItems(p);
+  const bidders=rivalsInOrder(p).filter(r=>items.some(it=>canTake(r,it.story)));
+  const bids=new Map();   // story id -> rivals who offered, in turn order
+  let bi=0;
+  const askNext=()=>{
+    if(bi>=bidders.length){ chooseOffers(); return; }
+    const r=bidders[bi++];
+    const can=items.map((it,i)=>[it,i]).filter(([it])=>canTake(r,it.story));
+    withLang(r.lang, ()=>openModal(`<h2>${t("bk.bidTitle",{name:p.name})}</h2>
+      <p>${t("bk.bidText",{name:p.name, amt:cost, amt2:p.money})}</p>
+      <p>${t("bk.bidAsk",{name:r.name})}</p>
+      <div style="display:flex;flex-direction:column;gap:6px">${can.map(([it,i])=>`<button data-i="${i}">${t("bk.item",{story:it.story, kind:it.story.kind, amt:it.story.value})}</button>`).join("")}
+      <button id="bk-pass">${t("bk.noBid",{name:r.name})}</button></div>`, true, true));
+    document.querySelectorAll("#modal-body [data-i]").forEach(b=>b.onclick=()=>{
+      const id=items[+b.dataset.i].story.id; if(!bids.has(id)) bids.set(id,[]); bids.get(id).push(r); askNext(); });
+    $("#bk-pass").onclick=askNext;
+  };
+  const chooseOffers=()=>{
+    const offers=items.filter(it=>bids.has(it.story.id)).map(it=>({it, buyer:bids.get(it.story.id)[0], others:bids.get(it.story.id).slice(1)}));
+    if(!offers.length){ closeModal(); noSale(true); return; }
+    withLang(p.lang, ()=>openModal(`<h2>${t("bk.title",{name:p.name})}</h2>
+      <p>${t("bk.offersText",{name:p.name, amt:cost, amt2:p.money})}</p>
+      ${p.hand.length?"":`<p style="color:var(--red)">${t("bk.lastChance")}</p>`}
+      <div style="display:flex;flex-direction:column;gap:6px">${offers.map((o,i)=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-o="${i}">
+        <span>${t("bk.item",{story:o.it.story, kind:o.it.story.kind, amt:o.it.story.value})} — ${t("bk.offerFrom",{name:o.buyer.name})}${o.others.length?` <small>${t("bk.pref",{raw:o.others.map(x=>esc(x.name)).join(", ")})}</small>`:""}</span></label>`).join("")}</div>
+      <p id="bk-sum" style="font-family:Oswald,Kanit"></p>
+      <div style="text-align:right"><button id="bk-none">${t("bk.sellNone")}</button> <button class="primary" id="bk-sell">${t("bk.sellSel")}</button></div>`, true, true));
+    const boxes=[...document.querySelectorAll("#modal-body [data-o]")];
+    const sum=()=>{ const tot=boxes.filter(b=>b.checked).reduce((a,b)=>a+offers[+b.dataset.o].it.story.value,0);
+      withLang(p.lang,()=>{ $("#bk-sum").innerHTML=t("bk.sum",{amt:tot, amt2:p.money+tot, amt3:cost}); }); };
+    boxes.forEach(b=>b.onchange=sum); sum();
+    $("#bk-none").onclick=()=>{ closeModal(); noSale(false); };
+    $("#bk-sell").onclick=()=>{
+      const chosen=boxes.filter(b=>b.checked).map(b=>offers[+b.dataset.o]);
+      if(!chosen.length){ closeModal(); noSale(false); return; }
+      chosen.forEach(({it,buyer})=>{
+        const spot=freeSlotFor(buyer, it.story.kind);
+        buyer.money-=it.story.value; p.money+=it.story.value;
+        clearSlot(it.pp, it.id); putIn(spot.pp, spot.id, it.story);
+        addLog("sold",{buyer:buyer.name, story:it.story, seller:p.name, amt:it.story.value});
+      });
+      closeModal(); save();
+      if(p.money>=cost){ p.money-=cost; ok(); return; }
+      if(placedItems(p).length) bankruptcySale(p, cost, ok, out);   // still short: invite offers again
+      else noSale(true);
+    };
+  };
+  // Nothing (more) sold: the card cannot be bought. With no cards left to play,
+  // the editor has no means of carrying on and drops out.
+  const noSale=(noOffers)=>{
+    if(!p.hand.length){ eliminate(p); out(); return; }
+    addLog(noOffers?"bkNoOffers":"bkKept",{name:p.name});
+    flash(t(noOffers?"bk.noOffersFlash":"bk.keptFlash")); render(); save();
+  };
+  if(!bidders.length){ noSale(true); return; }
+  askNext();
 }
 // Ask rivals in seat order whether they will buy `story` (each asked in their own language).
 function offerSale(seller, story, onBuy, onNone, why){
