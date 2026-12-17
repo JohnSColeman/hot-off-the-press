@@ -1,0 +1,19 @@
+# The site is published by the "Publish site" workflow on main (pages.yml), which builds main at the
+# root and this branch under /p2p/. A push here asks that workflow to run again, so /p2p/ updates.
+# (GitHub Pages only lets main deploy by default; workflow_dispatch from GITHUB_TOKEN is allowed.)
+name: Republish site
+
+on:
+  push:
+    branches: [p2p]
+
+permissions:
+  actions: write
+
+jobs:
+  republish:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
