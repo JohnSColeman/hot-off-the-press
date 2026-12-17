@@ -239,6 +239,24 @@ html:lang(th) .storycard .body{text-align:left}
 html:lang(th) .mini-paper .mn{line-height:1.45}
 .lang-sel{font-family:Oswald,Kanit,sans-serif;font-size:.9rem;padding:4px;border:2px solid var(--ink);border-radius:4px;background:#fff8e6}
 #handover .lang-row{margin-top:10px;font-size:.85rem}
+/* own phones: start screen, lobby, pairing */
+#mode-box .big-btns{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+#mode-box .big-btns button{font-size:1.15rem;padding:12px 18px}
+#my-name{font-size:1rem;padding:6px;width:14em;max-width:100%}
+.linkish{background:none;border:none;text-decoration:underline;color:#333;cursor:pointer;padding:4px 0;font-size:.9rem}
+.lob-row{font-family:Oswald,Kanit;padding:4px 0;border-bottom:1px dotted #bbb}
+.lob-lang{font-size:.8rem;color:#555;margin:0 6px}
+.lob-on{color:#1a7f37;font-size:.85rem}.lob-off{color:var(--red);font-size:.85rem}
+.pair{border:2px solid var(--ink);border-radius:6px;padding:10px;margin:10px 0;background:#fffdf4}
+.pair-note{font-family:Oswald,Kanit;margin:10px 0}
+.qr{background:#fff;max-width:340px;margin:8px auto;padding:4px;border:1px solid #ccc}
+.qr svg{display:block;width:100%;height:auto}
+.code-text textarea,.paste textarea{width:100%;font-family:monospace;font-size:.75rem;word-break:break-all}
+.code-text summary{cursor:pointer;font-size:.85rem;margin:4px 0}
+.paste{margin:8px 0}.paste label{display:block;font-size:.85rem;margin-bottom:2px}
+.scan-video{width:100%;max-height:60vh;background:#000;border-radius:4px}
+#net-status{background:#fff7d6;border-bottom:2px solid var(--gold);font-family:Oswald,Kanit;text-align:center;padding:5px 8px}
+#net-status.mine{background:#d9f5dd;border-color:#1a7f37}
 .ld-block+.ld-block{border-top:2px dashed #999;margin-top:8px;padding-top:6px}
 </style>
 </head>
@@ -257,6 +275,30 @@ html:lang(th) .mini-paper .mn{line-height:1.45}
     <button class="primary" id="btn-resume" data-t="setup.resume"></button>
     <button id="btn-discard-save" data-t="setup.discard"></button>
   </div>
+  <div id="mode-box">
+    <h3 data-t="setup.ownPhones"></h3>
+    <div style="font-size:.85rem;color:#555" data-t="setup.ownPhonesHint"></div>
+    <div class="row"><label><span data-t="lob.name"></span> <input type="text" id="my-name" maxlength="16" autocomplete="nickname"></label></div>
+    <div class="big-btns"><button class="primary" id="btn-host" data-t="btn.host"></button><button class="primary" id="btn-join" data-t="btn.join"></button></div>
+    <div class="row" style="justify-content:space-between"><button id="btn-rules3" data-t="btn.rules"></button><button class="linkish" id="btn-one-device" data-t="setup.oneDevice"></button></div>
+  </div>
+  <div id="lobby" class="hidden">
+    <h3 id="lobby-title"></h3>
+    <div id="host-opts" class="row hidden">
+      <label><span data-t="setup.papersPer"></span>
+        <select id="host-papers"><option value="1" selected data-t="setup.per1"></option><option value="2" data-t="setup.per2"></option></select></label>
+      <label><input type="checkbox" id="host-lines" checked> <span data-t="setup.lines"></span></label>
+    </div>
+    <div id="join-box" class="hidden"></div>
+    <div id="pair-box"></div>
+    <h3 data-t="lob.players"></h3>
+    <div id="lobby-list"></div>
+    <div class="row" style="justify-content:space-between;margin-top:14px">
+      <button id="btn-lobby-back" data-t="lob.back"></button>
+      <span><button id="btn-add" class="hidden" data-t="lob.add"></button> <button class="primary hidden" id="btn-host-start" data-t="lob.start"></button></span>
+    </div>
+  </div>
+  <div id="local-setup" class="hidden">
   <h3 data-t="setup.players"></h3>
   <div class="row" id="count-row"></div>
   <h3 data-t="setup.editors"></h3>
@@ -278,6 +320,7 @@ html:lang(th) .mini-paper .mn{line-height:1.45}
     <button id="btn-shuffle-papers" data-t="btn.redeal"></button>
     <button class="primary" id="btn-start" data-t="btn.start"></button>
   </div>
+  </div>
 </div>
 
 <!-- ======================= GAME ======================= -->
@@ -295,6 +338,7 @@ html:lang(th) .mini-paper .mn{line-height:1.45}
     <button id="btn-tip" data-t="btn.tip"></button>
     <button id="btn-quit" data-t="btn.quit"></button>
   </div>
+  <div id="net-status" class="hidden" role="status" aria-live="polite"></div>
   <div id="main">
     <div id="papers"></div>
     <div id="my-abeyance"></div>
@@ -342,10 +386,12 @@ window.addEventListener("error", function(ev){
     '<button id="bf-reset" style="font-size:1rem;padding:8px 16px;margin:4px">Clear saved game &amp; reload / ล้างเกมที่บันทึกแล้วโหลดใหม่</button></p></div>';
   document.body.appendChild(d);
   document.getElementById("bf-reload").onclick=function(){ location.reload(); };
-  document.getElementById("bf-reset").onclick=function(){ try{ ["hotpress-p2p-save1","hotpress-p2p-lang","hotpress-p2p-sound"].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){} location.reload(); };
+  document.getElementById("bf-reset").onclick=function(){ try{ ["hotpress-p2p-save1","hotpress-p2p-lang","hotpress-p2p-sound","hotpress-p2p-host"].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){} location.reload(); };
 });
 </script>
 <script src="engine.js"></script>
+<script src="qr/qrcode.js"></script>
+<script src="net.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -641,6 +687,44 @@ en:{
   "out.LIBEL":"Libellous! It can't be printed. No story.",
   "out.SEE":"Rubbish, and the Editor wants a word with you. No story.",
   "note.advert":"Advertisement placed in {paper}. No telephone call needed.",
+  "setup.ownPhones":"Play on your own phones",
+  "setup.ownPhonesHint":"Every editor uses their own phone, all on the same Wi-Fi (or one phone's hotspot). One phone hosts the game; the others join by scanning a QR code from it. No internet connection is needed once the page has loaded.",
+  "setup.oneDevice":"Or play on this one device, passing it round →",
+  "btn.host":"Host a game", "btn.join":"Join a game",
+  "lob.name":"Your name:", "lob.hostTitle":"You are hosting a game", "lob.joinTitle":"Joining a game",
+  "lob.players":"Editors at the table", "lob.host":"host", "lob.you":"(you)", "lob.on":"connected", "lob.off":"disconnected",
+  "lob.add":"Add a player", "lob.start":"Start the game", "lob.back":"← Back",
+  "lob.needTwo":"At least two editors are needed.", "lob.full":"The table is full: 6 editors.",
+  "pair.preparing":"Preparing a code…",
+  "pair.showOffer":"On the new editor's phone: open this page, type a name, tap <b>Join a game</b> and scan this code.",
+  "pair.thenReply":"Their phone then shows a code of its own. Scan it here:",
+  "pair.scanReply":"Scan their reply", "pair.pasteReply":"…or paste their reply code:",
+  "pair.use":"Use this code", "pair.text":"Can't scan? Send the code as text instead",
+  "pair.copy":"Copy", "pair.copied":"Copied.", "pair.connecting":"Connecting…", "pair.cancel":"Cancel",
+  "join.intro":"Ask the host to tap <b>Add a player</b>, then scan the code on their phone.",
+  "join.scan":"Scan the host's code", "join.paste":"…or paste the host's code:",
+  "join.preparing":"Preparing your reply…",
+  "join.showAnswer":"Now show this code to the host {name}, who taps <b>Scan their reply</b>.",
+  "join.again":"Start again", "join.connected":"Connected. Saying hello…",
+  "join.waiting":"You're at the table. Waiting for {name} to start the game…",
+  "join.needName":"Please type your name first.",
+  "scan.title":"Point the camera at the code", "scan.noCam":"The camera can't be used here. Use the code as text instead.",
+  "net.err.code":"That isn't a game code. Check it and try again.",
+  "net.err.notOffer":"That's a reply code. Scan the code on the host's phone.",
+  "net.err.notAnswer":"That's a host's code. Scan the code on the new editor's phone.",
+  "net.err.version":"The two phones have different versions of the game. Reload the page on both.",
+  "net.err.connect":"The phones couldn't connect. Are they on the same Wi-Fi? Guest and office Wi-Fi often block this: try a phone's hotspot.",
+  "net.reject.full":"That table is full.", "net.reject.started":"That game has already started.",
+  "net.lostHost":"Lost the connection to the host.", "net.lostGuest":"{name} has lost the connection.",
+  "net.lost":"Waiting for {list} to reconnect…",
+  "net.yourTurn":"★ Your turn ★", "net.turnOf":"{name}'s turn",
+  "wait.linesDown":"☎ {name} is ringing the Editor. Anyone may cut the line…",
+  "wait.dial":"☎ {name} is on the telephone to the Editor…",
+  "wait.starOffer":"{name} is deciding whether to buy a Star story…",
+  "wait.bkBid":"Offers are being made for {name}'s stories…",
+  "wait.sellChoice":"{name} is choosing which offers to accept…",
+  "ld.letThrough":"Let the call through",
+  "help.notTurn":"It's {name}'s turn. Your newspapers, hand and the rivals' reserves stay on show while you wait.",
   "ld.title":"☎ {name} is about to ring the Editor…",
   "ld.laid":"{name} has laid down a <b>{kind}</b>: {raw}.",
   "ld.explain":"Any rival may shout <b>“LINES DOWN!”</b> to block the call. The blocker throws away their whole hand. The caller loses these three cards. Both may buy new cards at {amt} each on their own turns. Only an editor holding a full hand of 3 can block.",
@@ -674,6 +758,7 @@ en:{
   "fin.view":"View the papers", "fin.new":"New game",
   "reason.full":"{name} has filled {paper} from top to bottom", "reason.press":"{name} orders every paper to press",
   "reason.last":"only one editor is left in business",
+  "reason.broke":"no editor can afford another card",
   "quit.confirm":"Quit this game? The saved game will be deleted.",
   "log.order":"Seats drawn at random. Order of play: {order}.",
   "log.dealer":"☎ Everyone rings the Editor: <b>{name}</b> gets the first ★★★ and deals.",
@@ -783,6 +868,44 @@ th:{
   "out.LIBEL":"หมิ่นประมาท! ตีพิมพ์ไม่ได้ ไม่ได้ข่าว",
   "out.SEE":"ใช้ไม่ได้ และบรรณาธิการเรียกพบ ไม่ได้ข่าว",
   "note.advert":"ลงโฆษณาใน {paper} แล้ว ไม่ต้องโทรศัพท์",
+  "setup.ownPhones":"เล่นบนโทรศัพท์ของแต่ละคน",
+  "setup.ownPhonesHint":"บรรณาธิการแต่ละคนใช้โทรศัพท์ของตัวเอง โดยต่อ Wi-Fi เดียวกัน (หรือฮอตสปอตของโทรศัพท์เครื่องหนึ่ง) โทรศัพท์เครื่องหนึ่งเป็นเจ้าภาพ เครื่องอื่นเข้าร่วมโดยสแกนคิวอาร์โค้ดจากเครื่องนั้น เมื่อโหลดหน้านี้แล้วไม่ต้องใช้อินเทอร์เน็ต",
+  "setup.oneDevice":"หรือเล่นบนเครื่องนี้เครื่องเดียว ผลัดกันส่งต่อ →",
+  "btn.host":"เป็นเจ้าภาพ", "btn.join":"เข้าร่วมเกม",
+  "lob.name":"ชื่อของคุณ:", "lob.hostTitle":"คุณเป็นเจ้าภาพเกมนี้", "lob.joinTitle":"กำลังเข้าร่วมเกม",
+  "lob.players":"บรรณาธิการที่โต๊ะ", "lob.host":"เจ้าภาพ", "lob.you":"(คุณ)", "lob.on":"เชื่อมต่อแล้ว", "lob.off":"หลุดการเชื่อมต่อ",
+  "lob.add":"เพิ่มผู้เล่น", "lob.start":"เริ่มเกม", "lob.back":"← กลับ",
+  "lob.needTwo":"ต้องมีบรรณาธิการอย่างน้อยสองคน", "lob.full":"โต๊ะเต็มแล้ว: บรรณาธิการ 6 คน",
+  "pair.preparing":"กำลังเตรียมโค้ด…",
+  "pair.showOffer":"บนโทรศัพท์ของบรรณาธิการคนใหม่: เปิดหน้านี้ พิมพ์ชื่อ แตะ <b>เข้าร่วมเกม</b> แล้วสแกนโค้ดนี้",
+  "pair.thenReply":"จากนั้นโทรศัพท์ของเขาจะแสดงโค้ดของตัวเอง สแกนโค้ดนั้นที่นี่:",
+  "pair.scanReply":"สแกนโค้ดตอบกลับ", "pair.pasteReply":"…หรือวางโค้ดตอบกลับ:",
+  "pair.use":"ใช้โค้ดนี้", "pair.text":"สแกนไม่ได้? ส่งโค้ดเป็นข้อความแทน",
+  "pair.copy":"คัดลอก", "pair.copied":"คัดลอกแล้ว", "pair.connecting":"กำลังเชื่อมต่อ…", "pair.cancel":"ยกเลิก",
+  "join.intro":"ขอให้เจ้าภาพแตะ <b>เพิ่มผู้เล่น</b> แล้วสแกนโค้ดบนโทรศัพท์ของเจ้าภาพ",
+  "join.scan":"สแกนโค้ดของเจ้าภาพ", "join.paste":"…หรือวางโค้ดของเจ้าภาพ:",
+  "join.preparing":"กำลังเตรียมโค้ดตอบกลับ…",
+  "join.showAnswer":"ให้เจ้าภาพ {name} ดูโค้ดนี้ แล้วแตะ <b>สแกนโค้ดตอบกลับ</b>",
+  "join.again":"เริ่มใหม่", "join.connected":"เชื่อมต่อแล้ว กำลังทักทาย…",
+  "join.waiting":"คุณอยู่ที่โต๊ะแล้ว รอ {name} เริ่มเกม…",
+  "join.needName":"กรุณาพิมพ์ชื่อของคุณก่อน",
+  "scan.title":"หันกล้องไปที่โค้ด", "scan.noCam":"ใช้กล้องที่นี่ไม่ได้ ใช้โค้ดแบบข้อความแทน",
+  "net.err.code":"นี่ไม่ใช่โค้ดของเกม ตรวจสอบแล้วลองอีกครั้ง",
+  "net.err.notOffer":"นี่เป็นโค้ดตอบกลับ ให้สแกนโค้ดบนโทรศัพท์ของเจ้าภาพ",
+  "net.err.notAnswer":"นี่เป็นโค้ดของเจ้าภาพ ให้สแกนโค้ดบนโทรศัพท์ของบรรณาธิการคนใหม่",
+  "net.err.version":"โทรศัพท์สองเครื่องมีเกมคนละเวอร์ชัน โหลดหน้านี้ใหม่ทั้งสองเครื่อง",
+  "net.err.connect":"โทรศัพท์เชื่อมต่อกันไม่ได้ ต่อ Wi-Fi เดียวกันหรือไม่? Wi-Fi สำหรับแขกหรือในสำนักงานมักบล็อกการเชื่อมต่อนี้ ลองใช้ฮอตสปอตของโทรศัพท์",
+  "net.reject.full":"โต๊ะนั้นเต็มแล้ว", "net.reject.started":"เกมนั้นเริ่มไปแล้ว",
+  "net.lostHost":"ขาดการเชื่อมต่อกับเจ้าภาพ", "net.lostGuest":"{name} ขาดการเชื่อมต่อ",
+  "net.lost":"กำลังรอ {list} เชื่อมต่อใหม่…",
+  "net.yourTurn":"★ ตาของคุณ ★", "net.turnOf":"ตาของ {name}",
+  "wait.linesDown":"☎ {name} กำลังโทรหาบรรณาธิการ ใครก็ตัดสายได้…",
+  "wait.dial":"☎ {name} กำลังคุยโทรศัพท์กับบรรณาธิการ…",
+  "wait.starOffer":"{name} กำลังตัดสินใจว่าจะซื้อข่าวดาราหรือไม่…",
+  "wait.bkBid":"กำลังเสนอซื้อข่าวของ {name}…",
+  "wait.sellChoice":"{name} กำลังเลือกข้อเสนอที่จะรับ…",
+  "ld.letThrough":"ปล่อยให้ต่อสาย",
+  "help.notTurn":"ตอนนี้เป็นตาของ {name} ระหว่างรอ คุณยังดูหนังสือพิมพ์ ไพ่ในมือ และไพ่สำรองของคู่แข่งได้",
   "ld.title":"☎ {name} กำลังจะโทรหาบรรณาธิการ…",
   "ld.laid":"{name} วางไพ่<b>{kind}</b>: {raw}",
   "ld.explain":"คู่แข่งคนใดก็ได้ตะโกน <b>“สายขาด!”</b> เพื่อตัดสายได้ ผู้ตัดสายต้องทิ้งไพ่ในมือทั้งหมด ผู้โทรเสียไพ่สามใบนี้ ทั้งสองคนซื้อไพ่ใหม่ได้ใบละ {amt} ในตาของตนเอง เฉพาะบรรณาธิการที่ถือไพ่ครบ 3 ใบเท่านั้นที่ตัดสายได้",
@@ -816,6 +939,7 @@ th:{
   "fin.view":"ดูหนังสือพิมพ์", "fin.new":"เกมใหม่",
   "reason.full":"{name} ลงข่าวเต็มหน้า {paper} แล้ว", "reason.press":"{name} สั่งทุกฉบับเข้าแท่นพิมพ์",
   "reason.last":"เหลือบรรณาธิการเพียงคนเดียวที่ยังไม่ล้มละลาย",
+  "reason.broke":"ไม่มีบรรณาธิการคนใดมีเงินซื้อไพ่ได้อีก",
   "quit.confirm":"ออกจากเกมนี้? เกมที่บันทึกไว้จะถูกลบ",
   "log.order":"สุ่มที่นั่งแล้ว ลำดับการเล่น: {order}",
   "log.dealer":"☎ ทุกคนโทรหาบรรณาธิการ: <b>{name}</b> ได้ ★★★ ก่อนและเป็นผู้แจกไพ่",
@@ -862,7 +986,7 @@ I18N.en["rules.html"] = () => `<h2>How to Play — Hot Off The Press!</h2>
   <h3>Substitution of copy</h3><p>If both spaces for a kind of story are full, you may still claim another. Keep the two most valuable, and the cheapest goes back under its pile.</p>
   <h3>Lines Down! (blocking)</h3><p>When a rival is about to ring the Editor, any other editor holding a full hand of ${HAND_SIZE} cards may throw it all away to cut the lines. The caller loses their set, and both editors may buy new cards at ${money(CARD_PRICE)} each on their own turns.</p>
   <h3>Bankruptcy</h3><p>If you cannot afford a card you buy, your copy is turned over and every other editor may offer for ONE of your stories at its printed value. If two editors offer for the same story, the one whose turn comes soonest has preference. You choose which offers to accept, as many or as few as you wish. If you still cannot pay, the card is not bought; with no cards left you have no means of carrying on and drop out. An editor with no cards, no money for a card and no stories to sell also drops out.</p>
-  <h3>Going to press</h3><p>The game ends when an editor completely fills their page and calls "GONE TO PRESS"; that editor gets a ${money(PRESS_BONUS)} bonus. It also ends if an editor who gets the PRESS answer on the telephone chooses to send every paper to press, or if only one editor is left. Neither of those earns the bonus. Everyone then adds their cash to the value of their printed stories, and the highest total wins. Going to press first does not guarantee a win!</p>`;
+  <h3>Going to press</h3><p>The game ends when an editor completely fills their page and calls "GONE TO PRESS"; that editor gets a ${money(PRESS_BONUS)} bonus. It also ends if an editor who gets the PRESS answer on the telephone chooses to send every paper to press, or if only one editor is left. House rule: it also ends when, at the end of a turn, no editor has the ${money(CARD_PRICE)} for another card, since then nobody could ever finish a story. None of these earns the bonus. Everyone then adds their cash to the value of their printed stories, and the highest total wins. Going to press first does not guarantee a win!</p>`;
 
 I18N.th["rules.html"] = () => `<h2>วิธีเล่น — ข่าวร้อนจากแท่นพิมพ์!</h2>
   <p><b>เป้าหมาย:</b> เป็นเจ้าของหนังสือพิมพ์ที่ดีที่สุดและร่ำรวยที่สุดเมื่อหนังสือพิมพ์เข้าแท่นพิมพ์ คะแนนสุดท้ายคือเงินสดรวมกับมูลค่าที่พิมพ์ไว้ของข่าวและโฆษณาทุกชิ้นบนหน้าหนังสือพิมพ์ของคุณ ข่าวทั่วไป ข่าวอาชญากรรม และข่าวดาวเด่นมีมูลค่าแตกต่างกัน ส่วนข่าวสามดาวทุกชิ้นมีมูลค่า ${money(VALUES.triple[0])} และโฆษณาทุกชิ้นมีมูลค่า ${money(VALUES.advert[0])}</p>
@@ -882,7 +1006,7 @@ I18N.th["rules.html"] = () => `<h2>วิธีเล่น — ข่าวร�
   <h3>การเปลี่ยนข่าว</h3><p>ถ้าช่องของข่าวประเภทหนึ่งเต็มทั้งสองช่อง คุณยังขอลงข่าวประเภทนั้นได้ เก็บสองใบที่มีมูลค่าสูงสุด ใบที่ถูกที่สุดกลับไปไว้ใต้กอง</p>
   <h3>สายขาด! (การตัดสาย)</h3><p>เมื่อคู่แข่งกำลังจะโทรหาบรรณาธิการ บรรณาธิการคนอื่นที่ถือไพ่ครบ ${HAND_SIZE} ใบสามารถทิ้งไพ่ในมือทั้งหมดเพื่อตัดสายได้ ผู้โทรเสียชุดไพ่ และทั้งสองคนซื้อไพ่ใหม่ได้ใบละ ${money(CARD_PRICE)} ในตาของตนเอง</p>
   <h3>การล้มละลาย</h3><p>ถ้าคุณไม่มีเงินจ่ายค่าไพ่ที่ซื้อ ต้องเปิดข่าวบนหน้ากระดาษ และบรรณาธิการคนอื่นแต่ละคนเสนอซื้อข่าวของคุณได้หนึ่งชิ้นในราคาที่พิมพ์ไว้ ถ้าสองคนเสนอซื้อข่าวเดียวกัน คนที่จะได้เล่นถัดไปก่อนได้สิทธิ์ คุณเลือกรับข้อเสนอได้มากหรือน้อยเท่าใดก็ได้ ถ้ายังจ่ายไม่ได้ ก็ซื้อไพ่ไม่ได้ และถ้าไม่มีไพ่เหลือ คุณไม่มีทางเล่นต่อและต้องออกจากเกม บรรณาธิการที่ไม่มีไพ่ ไม่มีเงินซื้อไพ่ และไม่มีข่าวให้ขาย ก็ต้องออกจากเกมเช่นกัน</p>
-  <h3>การเข้าแท่นพิมพ์</h3><p>เกมจบเมื่อบรรณาธิการคนหนึ่งลงข่าวเต็มหน้าและประกาศ “เข้าแท่นพิมพ์แล้ว” บรรณาธิการคนนั้นได้โบนัส ${money(PRESS_BONUS)} เกมจบเช่นกันถ้าบรรณาธิการที่ได้คำตอบ “พิมพ์” ทางโทรศัพท์เลือกสั่งทุกฉบับเข้าแท่นพิมพ์ หรือถ้าเหลือบรรณาธิการเพียงคนเดียว ทั้งสองกรณีนี้ไม่มีโบนัส จากนั้นทุกคนรวมเงินสดกับมูลค่าข่าวที่ตีพิมพ์ ผู้ที่มีคะแนนรวมสูงสุดชนะ การเข้าแท่นพิมพ์ก่อนไม่ได้รับประกันว่าจะชนะ!</p>`;
+  <h3>การเข้าแท่นพิมพ์</h3><p>เกมจบเมื่อบรรณาธิการคนหนึ่งลงข่าวเต็มหน้าและประกาศ “เข้าแท่นพิมพ์แล้ว” บรรณาธิการคนนั้นได้โบนัส ${money(PRESS_BONUS)} เกมจบเช่นกันถ้าบรรณาธิการที่ได้คำตอบ “พิมพ์” ทางโทรศัพท์เลือกสั่งทุกฉบับเข้าแท่นพิมพ์ หรือถ้าเหลือบรรณาธิการเพียงคนเดียว กติกาเสริม: เกมจบด้วยเมื่อจบตาแล้วไม่มีบรรณาธิการคนใดมีเงิน ${money(CARD_PRICE)} พอซื้อไพ่อีกใบ เพราะจะไม่มีใครทำข่าวสำเร็จได้อีกเลย ทุกกรณีเหล่านี้ไม่มีโบนัส จากนั้นทุกคนรวมเงินสดกับมูลค่าข่าวที่ตีพิมพ์ ผู้ที่มีคะแนนรวมสูงสุดชนะ การเข้าแท่นพิมพ์ก่อนไม่ได้รับประกันว่าจะชนะ!</p>`;
 
 // ---------------------------------------------------------------- UTIL
 const $ = s => document.querySelector(s);
@@ -901,22 +1025,26 @@ const store = {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 // This edition shares the site (and so the browser storage) with the pass-and-play game: own keys.
-const SAVE_KEY = "hotpress-p2p-save1", LANG_KEY = "hotpress-p2p-lang";
+const SAVE_KEY = "hotpress-p2p-save1", LANG_KEY = "hotpress-p2p-lang", NAME_KEY = "hotpress-p2p-name";
 let G = null;              // whole game state, owned by the rules engine (engine.js)
 let selected = new Set();  // selected card ids
 let revealed = false;      // is the current editor's desk showing?
+let mode = "local";        // "local": one device passed round; "host" / "guest": own phones
+let mySeat = -1;           // own phones: this phone's seat
+let lastView = null;       // guest: the latest view from the host
 let finalLang = null;      // language chosen on the results screen
 
 // ---------------------------------------------------------------- LANGUAGE
 let setupLang = store.get(LANG_KEY) || ((navigator.language||"").toLowerCase().startsWith("th")?"th":"en");
 let langOverride = null;
-const inGame = () => G && !$("#game").classList.contains("hidden");
+const inGame = () => V && !$("#game").classList.contains("hidden");
 // The language on screen: the current editor's language during play, the setup choice before it.
 function lang(){
   if(langOverride) return langOverride;
   if(!inGame()) return setupLang;
-  if(G.over && finalLang) return finalLang;
-  return cur().lang || "en";
+  if(V.over && finalLang) return finalLang;
+  const p=V.players[deskSeat()];
+  return (p && p.lang) || "en";
 }
 function withLang(l, fn){ const old=langOverride; langOverride=l; try{ return fn(); } finally{ langOverride=old; } }
 function t(key, p={}){
@@ -966,16 +1094,20 @@ function langOptions(sel){ return Object.entries(LANGS).map(([k,v])=>`<option va
 // On one shared device the view comes straight from the engine; on separate phones it will
 // arrive over the network. viewOf() is the one bridge between the two.
 let V=null;   // the view on screen now
-const viewOf = seat => G ? E.viewFor(G, seat) : null;
-const screenSeat = () => G && revealed ? E.cur(G) : -1;   // -1: the table, no hand showing
+// Own phones: a phone only ever has its own seat's view, whichever seat is asked for.
+const viewOf = seat => mode==="guest" ? lastView : !G ? null : E.viewFor(G, mode==="host" ? mySeat : seat);
+const screenSeat = () => mode!=="local" ? mySeat : G && revealed ? E.cur(G) : -1;   // -1: the table, no hand showing
+const deskSeat = () => mode==="local" ? E.cur(V) : mySeat;   // whose desk the screen shows
+const desk = () => V.players[deskSeat()];
+const myTurn = () => mode==="local" || E.cur(V)===mySeat;
 const cur = () => V.players[E.cur(V)];
 const curSeat = () => E.cur(V);
 const pIndex = p => V.players.indexOf(p);
-function save(){ try{ store.set(SAVE_KEY, JSON.stringify({G})); }catch(e){} }
-function clearSave(){ store.del(SAVE_KEY); }
+function save(){ if(mode==="guest" || !G) return; try{ store.set(mode==="host"?HOST_KEY:SAVE_KEY, JSON.stringify({G})); }catch(e){} }
+function clearSave(){ store.del(mode==="host"?HOST_KEY:SAVE_KEY); }
 // The selected cards, with their owner as a player object (for the screen)
 function selInfo(){ return [...selected].map(id=>E.findCard(V,id)).filter(Boolean).map(s=>Object.assign({}, s, {owner:V.players[s.owner]})); }
-function analyseSel(){ const seat=curSeat(), a=E.analyseClaim(V, seat, [...selected]); if(a.error) a.error=t(a.error, a.p); return a; }
+function analyseSel(){ const seat=deskSeat(), a=E.analyseClaim(V, seat, [...selected]); if(a.error) a.error=t(a.error, a.p); return a; }
 
 // ---------------------------------------------------------------- SETUP UI
 let setupCount=3, setupPapers=[], nameCache=[], langCache=[];
@@ -1060,7 +1192,8 @@ $("#btn-sound").onclick=()=>{
 // In-game language switch: changes the current editor's language (or the results screen's).
 $("#lang-switch").onchange=()=>{
   const v=$("#lang-switch").value;
-  if(G.over){ finalLang=v; if(!$("#modal").classList.contains("hidden")) showFinal(); else render(); return; }
+  if(V && V.over){ finalLang=v; if(!$("#modal").classList.contains("hidden")) showFinal(); else render(); return; }
+  if(mode!=="local"){ setupLang=v; store.set(LANG_KEY, v); act(mySeat, {type:"setLang", lang:v}); return; }
   E.apply(G, curSeat(), {type:"setLang", lang:v}); save();
   render(); if(!$("#handover").classList.contains("hidden")) showHandover(false);
   if(G.pending) syncPending(true);
@@ -1069,33 +1202,53 @@ $("#lang-switch").onchange=()=>{
 // ---------------------------------------------------------------- PLAYING A MOVE
 // Every move goes to the rules engine; the screen then follows the new state.
 function act(seat, a){
+  if(mode==="host") return hostApply(mySeat, a);
+  if(mode==="guest"){
+    if(!net.link){ flash(t("net.lostHost")); return {ok:false}; }
+    net.link.send({t:"action", seq:++net.seq, a}); return {ok:true, sent:true};
+  }
   const r=E.apply(G, seat, a);
   if(!r.ok){ if(r.err) flash(t(r.err, r.p)); return r; }
-  if(a.type==="claim"||a.type==="reserve"||a.type==="exchange"||a.type==="pass") selected.clear();
   save();
-  const W=viewOf(-1);   // what happens next on screen follows the table's view
-  let story=null;
-  for(const f of E.fxFor(r.fx, E.cur(W))){   // on one device, the screen belongs to the editor whose turn it is
+  afterChange(E.fxFor(r.fx, E.cur(G)), a);   // on one device, the screen belongs to the editor whose turn it is
+  return r;
+}
+// After any change to the game (made here, or arriving from the host): play its effects,
+// then bring the screen up to date with the new view.
+let dialAt=0;   // when this phone started dialling
+function afterChange(fx, a){
+  if(a && ["claim","reserve","exchange","pass"].includes(a.type)) selected.clear();
+  const W=viewOf(-1);
+  let story=null, dialled=null;
+  for(const f of fx){
     if(f.k==="sound") playOutcome(f.s);
     else if(f.k==="flash") flash(withLang(W.players[f.seat].lang, ()=>t(f.key)));
     else if(f.k==="story") story=f;
+    else if(f.k==="dialled") dialled=f;
   }
-  if(W.over){ stopDialTone(); showFinal(); return r; }
-  if(r.fx.some(f=>f.k==="turn")){ startTurn(); return r; }
+  if(W.over){ stopDialTone(); showFinal(); return; }
+  if(fx.some(f=>f.k==="turn")){ if(mode==="local"){ startTurn(); return; } selected.clear(); }
   render();
   // the same decision can move to the next person (e.g. the next bidder), so always redraw it
-  if(W.pending){ if(!r.fx.some(f=>f.k==="dialled")) syncPending(true); return r; }
+  if(W.pending){ if(dialled) onDialled(dialled); else syncPending(true); return; }
   closePrompt();
-  if(cur().out){ showOut(); return r; }
-  if(story) showStory(story.story, t(story.note.key, story.note.p||{}));
-  return r;
+  if(myTurn() && desk().out){ showOut(); return; }
+  if(story && (mode==="local" || story.seat===mySeat)) showStory(story.story, t(story.note.key, story.note.p||{}));
 }
-const mine = a => act(curSeat(), a);
+// The Editor has answered: show it once the dial has run down.
+function onDialled(f){
+  const o=viewOf(-1).pending;
+  if(!o || o.kind!=="outcome" || (mode!=="local" && o.seat!==mySeat)){ syncPending(true); return; }
+  promptId=o.id;
+  const wait=Math.max(3000, Math.round(dialSecs(f.tel)*1000)+500)-(Date.now()-dialAt);
+  setTimeout(()=>{ const now=viewOf(o.seat); if(now && now.pending && now.pending.id===o.id) showAnswer(now.pending, true); }, Math.max(0, wait));
+}
+const mine = a => act(deskSeat(), a);
 function claim(paperIdx, slotId){ mine({type:"claim", ids:[...selected], paper:paperIdx, slot:slotId}); }
 function toReserve(space){ mine({type:"reserve", ids:[...selected], space}); }
 function exchange(){ const s=[...selected]; if(s.length!==1){ flash(t("err.exchangeSel")); return; } mine({type:"exchange", id:s[0]}); }
 function passTurn(){ mine({type:"pass"}); }
-function buyCard(){ if(!revealed) return; mine({type:"buy"}); }
+function buyCard(){ if(!revealed || !myTurn()) return; mine({type:"buy"}); }
 function endTurn(){ mine({type:"endTurn"}); }
 
 // ---------------------------------------------------------------- TURN FLOW
@@ -1131,8 +1284,9 @@ function showOut(){
 let promptId=null;   // the pending decision currently on screen
 function closePrompt(){ if(promptId!=null){ promptId=null; closeModal(true); } }
 function syncPending(force){
-  const pd=G && viewOf(-1).pending;   // each prompt then draws from the view of the seat that must answer
+  const W=viewOf(-1), pd=W && W.pending;   // each prompt then draws from the view of the seat that must answer
   if(!pd){ closePrompt(); return; }
+  if(mode!=="local" && !answerers(pd).includes(mySeat)){ closePrompt(); return; }   // someone else's decision: the status line says so
   if(!force && promptId===pd.id) return;
   promptId=pd.id;
   ({linesDown:promptLinesDown, dial:promptPhone, outcome:promptPhone, starOffer:promptStarOffer, bkBid:promptBid, sellChoice:promptSell})[pd.kind](pd);
@@ -1140,7 +1294,7 @@ function syncPending(force){
 // Blocking: any rival with a full hand may discard it to stop the call.
 // The prompt is shown in every language used by the rivals who can answer it.
 function promptLinesDown(pd){
-  const W=viewOf(-1), p=W.players[pd.seat], seats=pd.seats.filter(s=>!pd.declined.includes(s)), rivals=seats.map(s=>W.players[s]);
+  const W=viewOf(-1), p=W.players[pd.seat], seats=mode==="local" ? pd.seats.filter(s=>!pd.declined.includes(s)) : [mySeat], rivals=seats.map(s=>W.players[s]);
   const kind=pd.storyKind, set=pd.set;
   const langs=[...new Set(rivals.map(r=>r.lang))];
   const blocks=langs.map(l=>withLang(l,()=>`<div class="ld-block"><h2>${t("ld.title",{name:p.name})}</h2>
@@ -1148,9 +1302,9 @@ function promptLinesDown(pd){
      <p>${t("ld.explain",{amt:CARD_PRICE})}</p></div>`)).join("");
   openModal(`${blocks}
    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${rivals.map((r,i)=>`<button class="danger" data-r="${seats[i]}">${withLang(r.lang,()=>t("ld.btn",{name:r.name}))}</button>`).join("")}</div>
-   <div style="text-align:center;margin-top:14px"><button class="primary" id="ld-no">${langs.map(l=>withLang(l,()=>t("ld.no"))).join(" / ")}</button></div>`, true, true);
+   <div style="text-align:center;margin-top:14px"><button class="primary" id="ld-no">${mode==="local" ? langs.map(l=>withLang(l,()=>t("ld.no"))).join(" / ") : t("ld.letThrough")}</button></div>`, true, true);
   startDialTone();   // the receiver comes off the hook as soon as the call is announced
-  $("#ld-no").onclick=()=>act(-1, {type:"ldTimeout"});   // tone carries on into the telephone
+  $("#ld-no").onclick=()=>{ if(mode==="local") act(-1, {type:"ldTimeout"}); else { promptId=null; closeModal(true); act(mySeat, {type:"noBlock"}); } };   // tone carries on into the telephone
   document.querySelectorAll("#modal-body [data-r]").forEach(b=>b.onclick=()=>{ promptId=null; closeModal(); act(+b.dataset.r, {type:"block"}); });
 }
 function promptPhone(pd){
@@ -1168,11 +1322,8 @@ function promptPhone(pd){
     $("#handset").style.transform="translateY(-18px) rotate(-8deg)";
     setTimeout(()=>{ $("#dial").style.transform="rotate(300deg)"; },300);
     setTimeout(()=>{ $("#dial").style.transform="rotate(0deg)"; },1200);
-    const r=act(pd.seat, {type:"dial"});
-    if(!r.ok) return;
-    const o=viewOf(pd.seat).pending; promptId=o.id;
-    // the answer (and its sound) comes once dialling has finished
-    setTimeout(()=>{ const now=viewOf(pd.seat); if(now && now.pending && now.pending.id===o.id) showAnswer(o, true); }, Math.max(3000, Math.round(dialSecs(pd.tel)*1000)+500));
+    dialAt=Date.now();   // the answer (and its sound) comes once dialling has finished: see onDialled
+    act(pd.seat, {type:"dial"});
   };
 }
 function showAnswer(o, sound){
@@ -1200,7 +1351,7 @@ function promptStarOffer(pd){
 // Bankruptcy (Waddington rule 7): each rival who can take a story may offer for one.
 // On one device they are asked in turn order; their offers can arrive in any order.
 function promptBid(pd){
-  const seat=pd.bidders.find(s=>pd.waiting.includes(s)), W=viewOf(seat), p=W.players[pd.seller], r=W.players[seat];
+  const seat=mode==="local" ? pd.bidders.find(s=>pd.waiting.includes(s)) : mySeat, W=viewOf(seat), p=W.players[pd.seller], r=W.players[seat];
   // the bankrupt editor's copy is turned over, so its values are in every view while offers are made
   const items=E.placedItems(W, pd.seller).filter(it=>r.money>=it.story.value && E.freeSlotFor(W, seat, it.story.kind));
   withLang(r.lang, ()=>openModal(`<h2>${t("bk.bidTitle",{name:p.name})}</h2>
@@ -1227,6 +1378,236 @@ function promptSell(pd){
   boxes.forEach(b=>b.onchange=sum); sum();
   $("#bk-none").onclick=()=>act(pd.seller, {type:"sell", stories:[]});
   $("#bk-sell").onclick=()=>act(pd.seller, {type:"sell", stories:boxes.filter(b=>b.checked).map(b=>offers[+b.dataset.o].story.id)});
+}
+
+
+// ---------------------------------------------------------------- OWN PHONES: HOST & GUEST
+// The host phone holds G and runs the engine. Every phone, the host's included, shows only its
+// own seat's view. Guests send their moves to the host; after every change the host sends each
+// guest its new view and the effects (sounds, story cards) meant for it.
+//   guest → host: hello {clientId,name,lang}, action {seq,a}
+//   host → guest: welcome {seat}, reject {why}, lobby {players}, up {rev,v,fx,by,a,seq}, err {seq,err,p}
+const NET = HotNet;
+const HOST_KEY="hotpress-p2p-host", CLIENT_KEY="hotpress-p2p-client";
+const LD_WINDOW_MS=6000;   // how long rivals have to cut the line
+const net = {lobby:[], rev:0, gid:null, seq:0, link:null, pairing:null, ldFor:null, ldTimer:null, joining:null};
+const clientId = store.get(CLIENT_KEY) || (()=>{ const id="k"+Math.random().toString(36).slice(2,10)+Date.now().toString(36); store.set(CLIENT_KEY,id); return id; })();
+const myName = () => ($("#my-name").value||"").trim();
+const netErr = e => t("net.err."+(["code","notOffer","notAnswer","version"].includes(e&&e.message)?e.message:"connect"));
+
+function showLobby(kind){
+  $("#mode-box").classList.add("hidden"); $("#local-setup").classList.add("hidden");
+  $("#lobby").classList.remove("hidden");
+  $("#lobby-title").textContent=t(kind==="host"?"lob.hostTitle":"lob.joinTitle");
+  $("#host-opts").classList.toggle("hidden", kind!=="host");
+  $("#btn-add").classList.toggle("hidden", kind!=="host");
+  $("#btn-host-start").classList.toggle("hidden", kind!=="host");
+  $("#join-box").classList.toggle("hidden", kind!=="guest");
+}
+// ---- host
+$("#btn-host").onclick=()=>{
+  if(!myName()){ flash(t("join.needName")); $("#my-name").focus(); return; }
+  store.set(NAME_KEY, myName());
+  mode="host"; mySeat=0; net.gid="g"+Math.random().toString(36).slice(2,8);
+  net.lobby=[{name:myName(), lang:setupLang, link:null, clientId}];
+  showLobby("host"); renderLobby();
+};
+function lobbyPlayers(){ return net.lobby.map((p,i)=>({name:p.name, lang:p.lang, on:i===0||!!(p.link&&!p.link.closed)})); }
+function renderLobby(list){
+  const L=list||lobbyPlayers();
+  $("#lobby-list").innerHTML=L.map((p,i)=>`<div class="lob-row"><b>${i+1}.</b> ${esc(p.name)} <span class="lob-lang">${LANGS[p.lang]||p.lang}</span>
+    <span class="${p.on?"lob-on":"lob-off"}">${i===0?t("lob.host"):p.on?t("lob.on"):t("lob.off")}</span>${mode==="guest"&&i===mySeat?` <i>${t("lob.you")}</i>`:""}</div>`).join("");
+  if(mode==="host"){ $("#btn-add").disabled=net.lobby.length>=6 || !!net.pairing; $("#btn-host-start").disabled=net.lobby.length<2 || !!net.pairing; }
+}
+function broadcastLobby(){
+  const players=lobbyPlayers();
+  net.lobby.forEach(p=>{ if(p.link) p.link.send({t:"lobby", players}); });
+  renderLobby(players);
+}
+$("#btn-add").onclick=async()=>{
+  if(net.lobby.length>=6){ flash(t("lob.full")); return; }
+  const box=$("#pair-box");
+  box.innerHTML=`<p class="pair-note">${t("pair.preparing")}</p>`;
+  let pairing;
+  try{ pairing=await NET.hostOffer({gid:net.gid, host:myName()}); }catch(e){ box.innerHTML=""; flash(netErr(e)); return; }
+  net.pairing=pairing; renderLobby();
+  box.innerHTML=`<div class="pair">
+    <p>${t("pair.showOffer")}</p>
+    <div class="qr" id="qr-offer">${NET.qrSVG(pairing.code)}</div>
+    ${codeTextHTML("offer-text", pairing.code)}
+    <p>${t("pair.thenReply")}</p>
+    <div class="row"><button class="primary" id="btn-scan-reply">${t("pair.scanReply")}</button></div>
+    ${pasteHTML("reply-paste","btn-use-reply","pair.pasteReply")}
+    <div class="row" style="justify-content:flex-end"><button id="btn-pair-cancel">${t("pair.cancel")}</button></div></div>`;
+  wireCopy("offer-text");
+  const useReply=async code=>{
+    try{ await pairing.accept(code); }catch(e){ flash(netErr(e)); return; }
+    box.innerHTML=`<p class="pair-note">${t("pair.connecting")}</p>`;
+    const timer=setTimeout(()=>{ if(net.pairing===pairing){ pairing.cancel(); net.pairing=null; box.innerHTML=""; renderLobby(); flash(t("net.err.connect")); } }, 15000);
+    pairing.link.then(link=>{ clearTimeout(timer); if(net.pairing===pairing){ net.pairing=null; box.innerHTML=""; } hostAdopt(link); renderLobby(); }, ()=>{});
+  };
+  $("#btn-scan-reply").onclick=()=>scanCode(useReply);
+  $("#btn-use-reply").onclick=()=>useReply($("#reply-paste").value);
+  $("#btn-pair-cancel").onclick=()=>{ pairing.cancel(); net.pairing=null; box.innerHTML=""; renderLobby(); };
+};
+// A guest's channel is open: wait for its hello.
+function hostAdopt(link){
+  link.onmessage=m=>{
+    if(m.t==="hello"){
+      if(G){ link.send({t:"reject", why:"started"}); setTimeout(()=>link.close(),500); return; }
+      if(net.lobby.length>=6){ link.send({t:"reject", why:"full"}); setTimeout(()=>link.close(),500); return; }
+      let name=String(m.name||"").trim().slice(0,16)||t("setup.editorN",{n:net.lobby.length+1});
+      const taken=n=>net.lobby.some(p=>p.name.toLowerCase()===n.toLowerCase());
+      for(let k=2; taken(name); k++) name=String(m.name).trim().slice(0,13)+" "+k;
+      const seat=net.lobby.length;
+      net.lobby.push({name, lang:m.lang==="th"?"th":"en", link, clientId:m.clientId});
+      link.seat=seat;
+      link.send({t:"welcome", seat, gid:net.gid});
+      broadcastLobby();
+      return;
+    }
+    if(m.t==="action" && G && link.seat!=null) hostApply(link.seat, m.a||{}, m.seq);
+  };
+  link.onclose=()=>{
+    const i=net.lobby.findIndex(p=>p.link===link); if(i<0) return;
+    if(!G){ net.lobby.splice(i,1); net.lobby.forEach((p,k)=>{ if(p.link){ p.link.seat=k; p.link.send({t:"welcome", seat:k, gid:net.gid}); } }); broadcastLobby(); }
+    else { flash(t("net.lostGuest",{name:net.lobby[i].name})); setNetStatus(); }
+  };
+}
+$("#btn-host-start").onclick=()=>{
+  if(net.lobby.length<2){ flash(t("lob.needTwo")); return; }
+  const per=+$("#host-papers").value, deal=shuffle(NEWSPAPERS.map((_,i)=>i));
+  const players=net.lobby.map((p,i)=>({name:p.name, lang:p.lang, papers:deal.slice(i*per, i*per+per)}));
+  G=E.newGame(players, {linesDown:$("#host-lines").checked});
+  finalLang=null; revealed=true; net.rev=1;
+  enterGame();
+  hostSend([], null, null, null);
+};
+function hostApply(seat, a, seq){
+  const r=E.apply(G, seat, a);
+  if(!r.ok){
+    if(seat===mySeat) flash(t(r.err, r.p));
+    else if(seat>=0){ const p=net.lobby[seat]; if(p && p.link) p.link.send({t:"err", seq, err:r.err, p:r.p}); }
+    return r;
+  }
+  save(); net.rev++;
+  hostSend(r.fx, seat, seq, a);
+  return r;
+}
+// Send every guest its view and its effects, then bring the host's own screen up to date.
+function hostSend(fx, by, seq, a){
+  net.lobby.forEach((p,i)=>{ if(p.link && !p.link.closed) p.link.send({t:"up", rev:net.rev, v:E.viewFor(G,i), fx:E.fxFor(fx,i), by, seq, a:a&&a.type}); });
+  hostTimers();
+  afterChange(E.fxFor(fx, mySeat), by===mySeat ? a : null);
+}
+// The Lines Down window: when it closes with nobody cutting the line, the call goes through.
+function hostTimers(){
+  const pd=G && G.pending;
+  if(pd && pd.kind==="linesDown"){
+    if(net.ldFor===pd.id) return;
+    clearTimeout(net.ldTimer); net.ldFor=pd.id;
+    net.ldTimer=setTimeout(()=>{ if(G.pending && G.pending.id===net.ldFor){ net.ldFor=null; hostApply(-1, {type:"ldTimeout"}); } }, LD_WINDOW_MS);
+  } else { clearTimeout(net.ldTimer); net.ldFor=null; }
+}
+// ---- guest
+$("#btn-join").onclick=()=>{
+  if(!myName()){ flash(t("join.needName")); $("#my-name").focus(); return; }
+  store.set(NAME_KEY, myName());
+  mode="guest"; showLobby("guest"); joinStep();
+};
+function joinStep(){
+  $("#lobby-list").innerHTML=""; $("#pair-box").innerHTML="";
+  $("#join-box").innerHTML=`<p>${t("join.intro")}</p>
+    <div class="row"><button class="primary" id="btn-scan-offer">${t("join.scan")}</button></div>
+    ${pasteHTML("offer-paste","btn-use-offer","join.paste")}`;
+  const useOffer=async code=>{
+    $("#join-box").innerHTML=`<p class="pair-note">${t("join.preparing")}</p>`;
+    let ans;
+    try{ ans=await NET.guestAnswer(code); }catch(e){ flash(netErr(e)); joinStep(); return; }
+    net.joining=ans;
+    $("#join-box").innerHTML=`<div class="pair"><p>${t("join.showAnswer",{name:ans.offer.host||""})}</p>
+      <div class="qr" id="qr-answer">${NET.qrSVG(ans.code)}</div>${codeTextHTML("answer-text", ans.code)}
+      <div class="row" style="justify-content:flex-end"><button id="btn-join-again">${t("join.again")}</button></div></div>`;
+    wireCopy("answer-text");
+    $("#btn-join-again").onclick=()=>{ ans.cancel(); net.joining=null; joinStep(); };
+    ans.link.then(link=>{
+      if(net.joining!==ans) { link.close(); return; }
+      net.link=link; net.joining=null;
+      $("#join-box").innerHTML=`<p class="pair-note">${t("join.connected")}</p>`;
+      link.onmessage=guestMessage;
+      link.onclose=()=>{ net.link=null; if(G===null && !V) { flash(t("net.lostHost")); joinStep(); } else { flash(t("net.lostHost")); setNetStatus(); } };
+      link.send({t:"hello", clientId, name:myName(), lang:setupLang, p:NET.PROTOCOL});
+    }, ()=>{});
+  };
+  $("#btn-scan-offer").onclick=()=>scanCode(useOffer);
+  $("#btn-use-offer").onclick=()=>useOffer($("#offer-paste").value);
+}
+
+function guestMessage(m){
+  if(m.t==="welcome"){ mySeat=m.seat; net.gid=m.gid; return; }
+  if(m.t==="reject"){ flash(t("net.reject."+(m.why==="full"?"full":"started"))); if(net.link) net.link.close(); joinStep(); return; }
+  if(m.t==="lobby"){ const host=m.players[0]; $("#join-box").innerHTML=`<p class="pair-note">${t("join.waiting",{name:host?host.name:""})}</p>`; renderLobby(m.players); return; }
+  if(m.t==="err"){ flash(t(m.err, m.p)); return; }
+  if(m.t==="up"){
+    if(m.rev<=net.rev) return;   // an out-of-date view
+    net.rev=m.rev; lastView=m.v;
+    if($("#game").classList.contains("hidden")){ revealed=true; finalLang=null; enterGame(); }
+    afterChange(m.fx||[], m.by===mySeat && m.a ? {type:m.a} : null);
+  }
+}
+// ---- both
+function enterGame(){
+  $("#setup").classList.add("hidden"); $("#game").classList.remove("hidden");
+  $("#btn-full").classList.toggle("hidden", !(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen));
+}
+function codeTextHTML(id, code){
+  return `<details class="code-text"><summary>${t("pair.text")}</summary><textarea id="${id}" readonly rows="4">${esc(code)}</textarea>
+    <button id="${id}-copy">${t("pair.copy")}</button></details>`;
+}
+function pasteHTML(id, btn, key){
+  return `<div class="paste"><label for="${id}">${t(key)}</label><textarea id="${id}" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <button id="${btn}">${t("pair.use")}</button></div>`;
+}
+function wireCopy(id){
+  $("#"+id+"-copy").onclick=async()=>{
+    const ta=$("#"+id); ta.select();
+    try{ await navigator.clipboard.writeText(ta.value); }catch(e){ try{ document.execCommand("copy"); }catch(e2){} }
+    flash(t("pair.copied"));
+  };
+}
+// The camera, in a dialog; falls back to pasting the code as text.
+function scanCode(onCode){
+  if(!NET.canScan()){ flash(t("scan.noCam")); return; }
+  openModal(`<h2>${t("scan.title")}</h2><video id="scan-video" class="scan-video" playsinline muted></video>
+    <div style="text-align:right;margin-top:8px"><button id="scan-cancel">${t("pair.cancel")}</button></div>`, true);
+  let scanner=null, done=false;
+  const finish=()=>{ done=true; if(scanner) scanner.stop(); closeModal(true); };
+  $("#scan-cancel").onclick=finish;
+  NET.scan($("#scan-video"), code=>{ if(done) return; finish(); onCode(code); })
+    .then(s=>{ scanner=s; if(done) s.stop(); }, ()=>{ finish(); flash(t("scan.noCam")); });
+}
+// Who must answer the decision the game is waiting for
+function answerers(pd){
+  switch(pd.kind){
+    case "linesDown": return pd.seats.filter(s=>!pd.declined.includes(s));
+    case "bkBid": return pd.waiting;
+    case "sellChoice": return [pd.seller];
+    default: return [pd.seat];
+  }
+}
+// The line under the top bar on a phone: whose turn it is, or who the game is waiting for.
+function setNetStatus(pd){
+  const bar=$("#net-status"); if(!bar) return;
+  if(mode==="local" || !V){ bar.classList.add("hidden"); return; }
+  const W=V, name=s=>esc(W.players[s].name);
+  let msg="";
+  const lost = mode==="host" ? net.lobby.filter((p,i)=>i && (!p.link || p.link.closed)).map(p=>p.name)
+             : (net.link ? [] : [W.players[0].name]);
+  if(lost.length) msg=t("net.lost",{list:lost});
+  else if(pd) msg=t("wait."+(pd.kind==="outcome"?"dial":pd.kind), {name: name(pd.kind==="bkBid"||pd.kind==="sellChoice" ? pd.seller : pd.seat)});
+  else if(!W.over) msg = E.cur(W)===mySeat ? t("net.yourTurn") : t("net.turnOf",{name:name(E.cur(W))});
+  bar.innerHTML=msg; bar.classList.toggle("hidden", !msg);
+  bar.classList.toggle("mine", !pd && !lost.length && !W.over && E.cur(W)===mySeat);
 }
 
 // ---------------------------------------------------------------- GO TO PRESS / END
@@ -1518,10 +1899,11 @@ function paperHTML(pp, pIdx, claimKind, hide){
     <div class="board">${cells}</div></div>`;
 }
 function reserveHTML(p, mine){
-  const canScoop = !mine && revealed && !V.played && !V.over && cur().hand.some(c=>c.type==="SCOOP");
+  const acting = revealed && myTurn();
+  const canScoop = !mine && acting && !V.played && !V.over && desk().hand.some(c=>c.type==="SCOOP");
   return `<div class="abeyance"><div class="ttl">${t("res.title")}</div><div class="formes">${[0,1].map(s=>`
     <div class="forme ${p.reserve[s].length?"":"empty"}" data-space="${s}">${p.reserve[s].map(c=>`<span class="${canScoop||mine?"pick":""}">${pcardHTML(c,true)}</span>`).join("")||`<span style="opacity:.5;font-family:Oswald,Kanit">${t("res.empty",{raw:"AB"[s]})}</span>`}
-    ${mine && revealed && !V.played && !V.over?`<button class="res-btn" data-res="${s}">${t("res.put")}</button>`:""}</div>`).join("")}</div>
+    ${mine && acting && !V.played && !V.over?`<button class="res-btn" data-res="${s}">${t("res.put")}</button>`:""}</div>`).join("")}</div>
     ${canScoop&&(p.reserve[0].length||p.reserve[1].length)?`<div class="scoops">${t("res.scoopHint")}</div>`:""}</div>`;
 }
 // The story piles as horizontal bars, all on one scale (the largest full pile),
@@ -1535,15 +1917,16 @@ function storyBars(){
 function render(){
   V=viewOf(screenSeat()); if(!V) return;
   applyStatic();
-  const p=cur();
+  const p=desk(), acting=revealed && myTurn();
   $("#round-pill").textContent=t("top.turn",{n:V.turnNo});
   $("#who").innerHTML = revealed ? t("top.desk",{name:p.name}) : t("top.waiting",{name:p.name});
   $("#my-cash").textContent = revealed ? t("top.cash",{amt:p.money}) : "";
-  const claimA = revealed && !V.played && !V.over && !V.pending ? analyseSel() : {error:""};
-  $(".hand-hint").classList.toggle("hidden", !(revealed && !V.played && !V.over && !V.pending && !p.out && E.canMakeSet(V, curSeat())));
+  const claimA = acting && !V.played && !V.over && !V.pending ? analyseSel() : {error:""};
+  $(".hand-hint").classList.toggle("hidden", !(acting && !V.played && !V.over && !V.pending && !p.out && E.canMakeSet(V, deskSeat())));
   let help;
   if(!revealed) help=t("help.closed");
   else if(V.over) help=t("help.over");
+  else if(!acting) help=t("help.notTurn",{name:cur().name});
   else if(V.played) help=t("help.played");
   else help=`${t("help.play")}<ul class="tip-list"><li>${t("help.playA")}</li><li>${t("help.playB")}</li><li>${t("help.playC")}</li></ul>${t("help.buy",{amt:CARD_PRICE})}`;
   currentHelp=help;
@@ -1571,14 +1954,14 @@ function render(){
     <div class="pile story-piles">${storyBars()}</div>`;
 
   const a=$("#actions"); a.innerHTML="";
-  if(revealed && !V.over){
+  if(acting && !V.over){
     if(!V.played){
       if(claimA.kind){ p.papers.forEach((pp,i)=>{ if(E.canClaimOn(pp,claimA.kind)) a.appendChild(el("button",{class:"primary act-claim",onclick:()=>claim(i)}, p.papers.length>1 ? t("act.callIn",{kind:claimA.kind, paper:pp.np}) : t("act.call",{kind:claimA.kind}))); }); }
       a.appendChild(el("button",{id:"act-exchange",onclick:exchange},t("act.exchange")));
       a.appendChild(el("button",{id:"act-clear",onclick:()=>{selected.clear();render();}},t("act.clear")));
       if(!p.hand.length) a.appendChild(el("button",{id:"act-pass",onclick:passTurn},t("act.pass")));
     } else a.appendChild(el("button",{id:"act-end",class:"danger",onclick:endTurn},t("act.end")));
-    if(E.canBuy(V, curSeat())) a.appendChild(el("button",{id:"act-buy",onclick:buyCard},t("act.buy",{amt:CARD_PRICE, n:HAND_SIZE-p.hand.length})));
+    if(E.canBuy(V, deskSeat())) a.appendChild(el("button",{id:"act-buy",onclick:buyCard},t("act.buy",{amt:CARD_PRICE, n:HAND_SIZE-p.hand.length})));
     const sel=selInfo();
     const selTxt=sel.map(s=>esc(cardName(s.card.type))+(s.owner!==p?" "+t("sel.rivalRes",{name:s.owner.name}):s.loc==="res"?" "+t("sel.res"):"")).join(", ")||t("act.none");
     a.appendChild(el("div",{style:"width:100%;font-size:.8rem;color:#555"},
@@ -1604,10 +1987,11 @@ function render(){
 
   $("#cashier").innerHTML=`<div style="font-size:.8rem">${t("cash.info",{amt:CARD_PRICE, amt2:PRESS_BONUS})}</div>
     <div style="margin-top:6px">${V.order.map(i=>V.players[i]).map(o=>`<div style="display:flex;justify-content:space-between;font-family:Oswald,Kanit;font-size:.85rem"><span>${esc(o.name)}${o.out?t("cash.out"):""}</span><span>${t("cash.row",{amt:o.money})}</span></div>`).join("")}</div>`;
+  setNetStatus(V.pending);
   $("#log").innerHTML=V.log.slice(0,90).map(l=>`<div>${t("log."+l.k, l.p)}</div>`).join("");
 }
 function toggleSel(id){
-  if(!revealed || V.played || V.over || V.pending) return;
+  if(!revealed || !myTurn() || V.played || V.over || V.pending) return;
   selected.has(id)?selected.delete(id):selected.add(id); render();
 }
 
@@ -1649,11 +2033,17 @@ $("#btn-full").onclick=()=>{
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)) $("#btn-full").classList.add("hidden");
 let wakeLock=null;
 async function keepAwake(){ try{ if("wakeLock" in navigator && !wakeLock && document.visibilityState==="visible"){ wakeLock=await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release",()=>wakeLock=null); } }catch(e){} }
-document.addEventListener("visibilitychange",()=>{ if(G && !G.over) keepAwake(); });
-document.addEventListener("click",()=>{ if(G && !G.over) keepAwake(); });
+document.addEventListener("visibilitychange",()=>{ if(V && !V.over) keepAwake(); });
+document.addEventListener("click",()=>{ if(V && !V.over) keepAwake(); });
 
 // ---------------------------------------------------------------- BOOT
 dealPapers(); renderSetup();
+$("#my-name").value=store.get(NAME_KEY)||"";
+const showLocal=()=>{ $("#mode-box").classList.add("hidden"); $("#local-setup").classList.remove("hidden"); };
+$("#btn-one-device").onclick=showLocal;
+$("#btn-rules3").onclick=showRules;
+$("#btn-lobby-back").onclick=()=>{ if(mode==="host" && net.lobby.length>1 && !confirm(t("quit.confirm"))) return; location.reload(); };
+if(/[?&]local\b/.test(location.search)) showLocal();
 if(store.get(SAVE_KEY)) $("#resume-box").classList.remove("hidden");
 window.__booted=true;
 

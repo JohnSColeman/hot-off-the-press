@@ -2,7 +2,7 @@
 // Usage: node tests/ui-bot.js [players=4] [2 = two papers each]
 const {chromium}=require('playwright');
 const path=require('path');
-const URL='file://'+path.resolve(__dirname,'../game.html');
+const URL='file://'+path.resolve(__dirname,'../game.html')+'?local';
 (async()=>{
  const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1400,height:1000}});
  const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error'||/Missing text/.test(m.text()))errs.push(m.text())});
@@ -65,7 +65,7 @@ const URL='file://'+path.resolve(__dirname,'../game.html');
  const fin=await p.evaluate(()=>({over:G.over,turn:G.turnNo,players:G.players.map(x=>({n:x.name,m:x.money,out:x.out,filled:x.papers.map(pp=>SLOT_IDS.filter(i=>pp.slots[i]).length),cards:x.hand.length+x.reserve[0].length+x.reserve[1].length})),deck:G.deck.length,disc:G.discard.length,pend:G.pending&&G.pending.set?G.pending.set.length:0,reason:G.reason&&G.reason.k}));
  const total=fin.players.reduce((s,x)=>s+x.cards,0)+fin.deck+fin.disc+fin.pend;
  console.log(JSON.stringify(fin),'\ncards in play',total,'stats',JSON.stringify(stats),'errs',errs);
- if(!fin.over) console.log('NOTE: no winner before the turn cap (penniless editors swapping cards; same as the hot-seat game)');
- if(total!==54 || errs.length) process.exitCode=1;
+ if(!fin.over) console.log('FAIL: the game did not end before the turn cap');
+ if(!fin.over || total!==54 || errs.length) process.exitCode=1;
  await b.close();
 })();

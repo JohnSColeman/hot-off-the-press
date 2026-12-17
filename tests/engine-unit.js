@@ -142,5 +142,19 @@ const trim = G => { const total=()=>[...G.deck,...G.discard,...G.players.flatMap
   G.players[0].money=0; A(G,2,{type:"pass"}); A(G,2,{type:"endTurn"});
   ok(G.over && G.reason.k==="reason.last", "one editor left: the game ends"); }
 
+// --- house rule: when nobody can afford a card, every paper goes to press at the end of the turn
+{ const G=game(); G.players.forEach(p=>p.money=50); G.players[0].money=100; give(G,0,["PH"]); trim(G);
+  ok(A(G,0,{type:"buy"}).ok && G.players[0].money===0 && !G.over, "the last £100 is spent: the turn carries on");
+  A(G,0,{type:"exchange", id:G.players[0].hand[0].id});
+  ok(!G.over, "still not over before the turn ends");
+  const before=G.players.map(p=>p.money);
+  A(G,0,{type:"endTurn"});
+  ok(G.over && G.reason.k==="reason.broke" && G.pressBy===null, "nobody can afford a card: the game ends");
+  ok(G.players.every((p,i)=>p.money===before[i]), "no bonus for anyone");
+  ok(!A(G,1,{type:"pass"}).ok, "no moves after the end"); }
+{ const G=game(); G.players.forEach(p=>p.money=0); G.players[2].money=100; trim(G);
+  A(G,0,{type:"pass"}); A(G,0,{type:"endTurn"});
+  ok(!G.over, "one editor can still afford a card: the game goes on"); }
+
 console.log(`${passes} passed, ${fails} failed`);
 process.exit(fails?1:0);

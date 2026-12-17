@@ -266,6 +266,9 @@ function goToPress(G, seat, reason){
 function endTurn(G){
   const active=G.players.filter(p=>!p.out);
   if(active.length<2){ goToPress(G, active.length?G.players.indexOf(active[0]):null, {k:"reason.last"}); return; }
+  // House rule: once no editor can afford a card, nobody can buy their way to a new set and nobody
+  // can pay for a story, so the game could never end: every paper goes to press (no bonus).
+  if(active.every(p=>p.money<E.CARD_PRICE)){ goToPress(G, null, {k:"reason.broke"}); return; }
   do {
     do { G.turnIdx=(G.turnIdx+1)%G.order.length; } while(P(G,cur(G)).out);
     if(stuck(G,cur(G))) eliminate(G,cur(G));
