@@ -1411,22 +1411,13 @@ function dialPulses(num){
 function renderSoundBtn(){ const b=$("#btn-sound"); if(b){ b.textContent=t(soundOn?"btn.soundOn":"btn.soundOff"); b.setAttribute("aria-pressed", String(soundOn)); } }
 
 // ---------------------------------------------------------------- TELEPHONE
-function phoneSVG(numbers){
-  const cx=220, wheelCy=300, R=150, n=numbers.length, span=150, tl=esc(t("tel"));
-  let wheel="";
-  numbers.forEach((num,i)=>{ const ang=-span/2+i*(span/(n-1));
-    wheel+=`<g transform="rotate(${ang} ${cx} ${wheelCy})"><rect x="${cx-24}" y="${wheelCy+R-44}" width="48" height="40" rx="5" fill="#fbf6e8" stroke="#2f3b33" stroke-width="2"/>
-      <text x="${cx}" y="${wheelCy+R-31}" font-size="8" text-anchor="middle" font-family="Oswald,Kanit" fill="#2f3b33">${tl}</text>
-      <text x="${cx}" y="${wheelCy+R-13}" font-size="17" text-anchor="middle" font-family="Oswald,Kanit" font-weight="600" fill="#1d1d1f">${num}</text></g>`; });
-  let holes=""; const letters=["H","O","T","P","R","E","S","S","!"," "];
-  for(let i=0;i<10;i++){ const a=(-60+i*28)*Math.PI/180, x=220+Math.cos(a)*42, y=140+Math.sin(a)*42;
-    holes+=`<circle cx="${x}" cy="${y}" r="11" fill="#f4efe2" stroke="#111" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-family="Oswald" font-weight="600">${letters[i]}</text>`; }
-  return `<svg id="phone-svg" viewBox="0 0 440 470" xmlns="http://www.w3.org/2000/svg">
-   <defs><linearGradient id="bk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a4a4a"/><stop offset="1" stop-color="#0e0e0e"/></linearGradient>
-     <clipPath id="wclip"><rect x="0" y="300" width="440" height="170"/></clipPath></defs>
-   <rect x="0" y="300" width="440" height="170" fill="#2f6b55"/>
-   <g id="wheel" clip-path="url(#wclip)" style="transform-origin:${cx}px ${wheelCy}px;transition:transform 1.6s cubic-bezier(.2,.8,.2,1)">${wheel}</g>
-   <path d="M210 448 l10 -18 l10 18z" fill="#ffd54a" stroke="#111"/>
+function phoneSVG(){
+  // Rotary dial: 1 to 9 then 0, running anticlockwise from the finger stop, like a real telephone.
+  let holes="";
+  for(let i=0;i<10;i++){ const a=(-20-i*30)*Math.PI/180, x=220+Math.cos(a)*42, y=140+Math.sin(a)*42;
+    holes+=`<circle cx="${x}" cy="${y}" r="11" fill="#f4efe2" stroke="#111" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-family="Oswald" font-weight="600">${(i+1)%10}</text>`; }
+  return `<svg id="phone-svg" viewBox="0 0 440 310" xmlns="http://www.w3.org/2000/svg">
+   <defs><linearGradient id="bk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a4a4a"/><stop offset="1" stop-color="#0e0e0e"/></linearGradient></defs>
    <g id="handset" style="transform-origin:220px 60px;transition:transform .5s">
      <path d="M60 70 Q70 30 130 34 L310 34 Q370 30 380 70 L350 88 Q340 60 300 62 L140 62 Q100 60 90 88 Z" fill="url(#bk)" stroke="#000"/>
      <ellipse cx="78" cy="88" rx="34" ry="22" fill="url(#bk)" stroke="#000"/><ellipse cx="362" cy="88" rx="34" ry="22" fill="url(#bk)" stroke="#000"/></g>
@@ -1434,8 +1425,8 @@ function phoneSVG(numbers){
    <rect x="150" y="80" width="140" height="24" rx="8" fill="#222"/>
    <g id="dial" style="transform-origin:220px 140px;transition:transform .9s ease-in-out">
      <circle cx="220" cy="140" r="64" fill="#222" stroke="#888" stroke-width="3"/>${holes}
-     <circle cx="220" cy="140" r="22" fill="#f4efe2" stroke="#111"/><text x="220" y="145" text-anchor="middle" font-size="12" font-family="Oswald" font-weight="600">PRESS</text></g>
-   <path d="M268 182 l22 14" stroke="#ccc" stroke-width="6" stroke-linecap="round"/>
+     <circle cx="220" cy="140" r="22" fill="#9a9a9a" stroke="#555" stroke-width="2"/></g>
+   <path d="M270 168 l20 11" stroke="#ccc" stroke-width="6" stroke-linecap="round"/>
    <rect x="110" y="232" width="220" height="44" rx="6" fill="#f4efe2" stroke="#ffd54a" stroke-width="3"/>
    <text id="win" x="220" y="263" text-anchor="middle" font-family="Oswald,Kanit" font-size="22" font-weight="600" fill="#1d1d1f">— — —</text>
   </svg>`;
@@ -1446,16 +1437,15 @@ function phoneEditor(p, paperIdx, kind, tel, set){
   const pp=p.papers[paperIdx];
   openModal(`<h2>${t("ph.title")}</h2>
    <p>${t("ph.filing",{name:p.name, kind, paper:pp.np, n:tel})}</p>
-   <div id="phone-wrap">${legendHTML()}${phoneSVG(TEL_NUMBERS)}<div id="dial-result"></div></div>
+   <div id="phone-wrap">${legendHTML()}${phoneSVG()}<div id="dial-result"></div></div>
    <div style="text-align:right" id="phone-btns"><button class="primary" id="btn-dial">${t("ph.dial",{n:tel})}</button></div>`, true);
   startDialTone();
   $("#btn-dial").onclick=()=>{
     $("#btn-dial").disabled=true;
     stopDialTone(); dialPulses(tel);
     $("#handset").style.transform="translateY(-18px) rotate(-8deg)";
-    const idx=TEL_NUMBERS.indexOf(tel), ang=-(-75+idx*(150/(TEL_NUMBERS.length-1)));
     setTimeout(()=>{ $("#dial").style.transform="rotate(300deg)"; },300);
-    setTimeout(()=>{ $("#dial").style.transform="rotate(0deg)"; $("#wheel").style.transform=`rotate(${ang+720}deg)`; },1200);
+    setTimeout(()=>{ $("#dial").style.transform="rotate(0deg)"; },1200);
     const out=weighted(OUTCOMES);
     setTimeout(()=>{
       $("#win").textContent=t("outk."+out); $("#handset").style.transform="";
