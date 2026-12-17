@@ -1160,6 +1160,20 @@ function slotsFor(kind, pp){
   return {gen:["g1","g2"], crime:["c1","c2"], advert:["a1","a2"]}[kind]||[];
 }
 function canClaimOn(pp, kind){ return slotsFor(kind,pp).length>0; }
+// Can p complete a story or advert right now, on a paper with room for it?
+// (1) from their own hand + own reserve, or (2) holding a SCOOP, by adding rivals' reserve cards.
+function canMakeSet(p){
+  const has=(cards,ty)=>cards.some(c=>c.type===ty);
+  const own=[...p.hand, ...p.reserve[0], ...p.reserve[1]];
+  const rival=G.players.filter(o=>o!==p && !o.out).flatMap(o=>[...o.reserve[0], ...o.reserve[1]]);
+  const scoop=has(p.hand,"SCOOP");
+  return ["gen","crime","star","advert"].some(k=>{
+    if(!p.papers.some(pp=>canClaimOn(pp,k))) return false;
+    const req=SLOT_DEFS[k].req;
+    if(req.every(ty=>has(own,ty))) return true;
+    return scoop && req.every(ty=>has(own,ty)||has(rival,ty));
+  });
+}
 function pageFull(pp){
   const s=pp.slots;
   return ["g1","g2","c1","c2","a1","a2","t"].every(id=>s[id]) && s.s1 && s.s2;
@@ -1737,6 +1751,7 @@ function render(){
   $("#who").innerHTML = revealed ? t("top.desk",{name:p.name}) : t("top.waiting",{name:p.name});
   $("#my-cash").textContent = revealed ? t("top.cash",{amt:p.money}) : "";
   const claimA = revealed && !G.played && !G.over ? analyseClaim() : {error:""};
+  $(".hand-hint").classList.toggle("hidden", !(revealed && !G.played && !G.over && !p.out && canMakeSet(p)));
   let help;
   if(!revealed) help=t("help.closed");
   else if(G.over) help=t("help.over");
