@@ -1412,23 +1412,45 @@ function renderSoundBtn(){ const b=$("#btn-sound"); if(b){ b.textContent=t(sound
 
 // ---------------------------------------------------------------- TELEPHONE
 function phoneSVG(){
-  // Rotary dial: 1 to 9 then 0, running anticlockwise from the finger stop, like a real telephone.
+  // A 1950s desk telephone after the Waddington Scoop! telephone: handset on a raised cradle,
+  // domed body with the dial on its face, and a wide flared base holding the answer window.
+  // Rotary dial: 1 to 9 then 0, running anticlockwise from the finger stop.
+  const cx=220, cy=176;
   let holes="";
-  for(let i=0;i<10;i++){ const a=(-20-i*30)*Math.PI/180, x=220+Math.cos(a)*42, y=140+Math.sin(a)*42;
-    holes+=`<circle cx="${x}" cy="${y}" r="11" fill="#f4efe2" stroke="#111" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-family="Oswald" font-weight="600">${(i+1)%10}</text>`; }
-  return `<svg id="phone-svg" viewBox="0 0 440 310" xmlns="http://www.w3.org/2000/svg">
-   <defs><linearGradient id="bk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a4a4a"/><stop offset="1" stop-color="#0e0e0e"/></linearGradient></defs>
-   <g id="handset" style="transform-origin:220px 60px;transition:transform .5s">
-     <path d="M60 70 Q70 30 130 34 L310 34 Q370 30 380 70 L350 88 Q340 60 300 62 L140 62 Q100 60 90 88 Z" fill="url(#bk)" stroke="#000"/>
-     <ellipse cx="78" cy="88" rx="34" ry="22" fill="url(#bk)" stroke="#000"/><ellipse cx="362" cy="88" rx="34" ry="22" fill="url(#bk)" stroke="#000"/></g>
-   <path d="M120 96 L320 96 L380 300 L60 300 Z" fill="url(#bk)" stroke="#000"/>
-   <rect x="150" y="80" width="140" height="24" rx="8" fill="#222"/>
-   <g id="dial" style="transform-origin:220px 140px;transition:transform .9s ease-in-out">
-     <circle cx="220" cy="140" r="64" fill="#222" stroke="#888" stroke-width="3"/>${holes}
-     <circle cx="220" cy="140" r="22" fill="#9a9a9a" stroke="#555" stroke-width="2"/></g>
-   <path d="M270 168 l20 11" stroke="#ccc" stroke-width="6" stroke-linecap="round"/>
-   <rect x="110" y="232" width="220" height="44" rx="6" fill="#f4efe2" stroke="#ffd54a" stroke-width="3"/>
-   <text id="win" x="220" y="263" text-anchor="middle" font-family="Oswald,Kanit" font-size="22" font-weight="600" fill="#1d1d1f">— — —</text>
+  for(let i=0;i<10;i++){ const a=(-20-i*30)*Math.PI/180, x=cx+Math.cos(a)*41, y=cy+Math.sin(a)*41;
+    holes+=`<circle cx="${x}" cy="${y}" r="10.5" fill="#f4efe2" stroke="#111" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-family="Oswald" font-weight="600">${(i+1)%10}</text>`; }
+  return `<svg id="phone-svg" viewBox="0 20 440 302" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+     <linearGradient id="bk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#555"/><stop offset=".5" stop-color="#1c1c1c"/><stop offset="1" stop-color="#080808"/></linearGradient>
+     <linearGradient id="bkh" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#111"/><stop offset=".35" stop-color="#4a4a4a"/><stop offset=".6" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient>
+   </defs>
+   <!-- base with flared feet -->
+   <path d="M26 314 L414 314 Q420 314 414 304 L396 282 C384 266 356 258 326 258 L114 258 C84 258 56 266 44 282 L26 304 Q20 314 26 314 Z" fill="url(#bk)" stroke="#000" stroke-width="2"/>
+   <path d="M60 286 C90 272 140 270 220 270 C300 270 350 272 380 286" fill="none" stroke="#5a5a5a" stroke-width="2"/>
+   <!-- domed body -->
+   <path d="M104 262 C98 200 118 140 160 112 C190 94 250 94 280 112 C322 140 342 200 336 262 Z" fill="url(#bkh)" stroke="#000" stroke-width="2"/>
+   <path d="M128 230 C126 180 140 140 170 118" fill="none" stroke="#777" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+   <!-- cradle: two horns rising from the top of the body -->
+   <path d="M178 112 C176 92 166 76 150 66 L166 58 C184 70 196 88 198 106 Z" fill="url(#bk)" stroke="#000" stroke-width="2"/>
+   <path d="M262 112 C264 92 274 76 290 66 L274 58 C256 70 244 88 242 106 Z" fill="url(#bk)" stroke="#000" stroke-width="2"/>
+   <path d="M196 104 Q220 92 244 104 L240 112 Q220 104 200 112 Z" fill="#2a2a2a" stroke="#000"/>
+   <!-- handset: curved grip with a bell-shaped earpiece (left) and mouthpiece (right) -->
+   <g id="handset" style="transform-origin:220px 60px;transition:transform .5s"><g transform="translate(0,12)">
+     <path d="M96 64 C110 36 150 28 220 28 C290 28 330 36 344 64 L326 72 C314 52 284 46 220 46 C156 46 126 52 114 72 Z" fill="url(#bk)" stroke="#000" stroke-width="2"/>
+     <path d="M92 58 L126 66 L122 82 C140 96 146 116 132 128 C114 140 66 132 50 114 C40 102 52 88 72 84 L80 70 Z" fill="url(#bkh)" stroke="#000" stroke-width="2"/>
+     <ellipse cx="92" cy="122" rx="40" ry="10" transform="rotate(14 92 122)" fill="#111" stroke="#444"/>
+     <path d="M348 58 L314 66 L318 82 C300 96 294 116 308 128 C326 140 374 132 390 114 C400 102 388 88 368 84 L360 70 Z" fill="url(#bkh)" stroke="#000" stroke-width="2"/>
+     <ellipse cx="348" cy="122" rx="40" ry="10" transform="rotate(-14 348 122)" fill="#111" stroke="#444"/>
+   </g></g>
+   <!-- dial plate -->
+   <circle cx="${cx}" cy="${cy}" r="66" fill="#111" stroke="#000" stroke-width="2"/>
+   <g id="dial" style="transform-origin:${cx}px ${cy}px;transition:transform .9s ease-in-out">
+     <circle cx="${cx}" cy="${cy}" r="60" fill="#232323" stroke="#8a8a8a" stroke-width="3"/>${holes}
+     <circle cx="${cx}" cy="${cy}" r="21" fill="#9a9a9a" stroke="#555" stroke-width="2"/></g>
+   <path d="M268 203 q10 8 20 10" fill="none" stroke="#d8d8d8" stroke-width="6" stroke-linecap="round"/>
+   <!-- answer window on the base -->
+   <rect x="140" y="268" width="160" height="38" rx="6" fill="#f4efe2" stroke="#ffd54a" stroke-width="3"/>
+   <text id="win" x="220" y="294" text-anchor="middle" font-family="Oswald,Kanit" font-size="20" font-weight="600" fill="#1d1d1f">— — —</text>
   </svg>`;
 }
 function legendHTML(){ return `<div class="legend">${Object.keys(OUTCOMES).map(k=>`<div data-k="${k}"><span class="k">${t("outk."+k)}</span><span>${t("out."+k)}</span></div>`).join("")}</div>`; }
