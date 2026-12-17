@@ -65,9 +65,9 @@ function trimSdp(sdp){
 // What a description offers the other phone: real addresses, or .local names (which the other
 // phone has to look up on the Wi-Fi, and which some phones and routers cannot).
 function candKinds(sdp){
-  const c={ip:0, mdns:0, relay:0};
+  const c={ip:0, mdns:0, relay:0, addrs:[]};
   String(sdp||"").split(/\r?\n/).forEach(l=>{ const m=/^a=candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ (\w+)/.exec(l); if(!m) return;
-    if(m[2]!=="host") c.relay++; else if(/\.local$/i.test(m[1])) c.mdns++; else c.ip++; });
+    if(m[2]!=="host") c.relay++; else if(/\.local$/i.test(m[1])) c.mdns++; else { c.ip++; if(!c.addrs.includes(m[1])) c.addrs.push(m[1]); } });
   return c;
 }
 N.candKinds = candKinds;

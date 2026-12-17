@@ -724,7 +724,7 @@ en:{
   "lob.players":"Editors at the table", "lob.host":"host", "lob.you":"(you)", "lob.on":"connected", "lob.off":"disconnected",
   "lob.add":"Add a player", "lob.start":"Start the game", "lob.back":"← Back",
   "lob.needTwo":"At least two editors are needed.", "lob.full":"The table is full: 6 editors.",
-  "pair.preparing":"Preparing a code…",
+  "pair.preparing":"Preparing a code (the camera turns on for a moment, to find this phone's Wi-Fi address)…",
   "pair.showOffer":"On the new editor's phone: open this page, type a name, tap <b>Join a game</b> and scan this code.",
   "pair.thenReply":"Their phone then shows a code of its own. Scan it here:",
   "pair.scanReply":"Scan their reply", "pair.pasteReply":"…or paste their reply code:",
@@ -930,7 +930,7 @@ th:{
   "lob.players":"บรรณาธิการที่โต๊ะ", "lob.host":"เจ้าภาพ", "lob.you":"(คุณ)", "lob.on":"เชื่อมต่อแล้ว", "lob.off":"หลุดการเชื่อมต่อ",
   "lob.add":"เพิ่มผู้เล่น", "lob.start":"เริ่มเกม", "lob.back":"← กลับ",
   "lob.needTwo":"ต้องมีบรรณาธิการอย่างน้อยสองคน", "lob.full":"โต๊ะเต็มแล้ว: บรรณาธิการ 6 คน",
-  "pair.preparing":"กำลังเตรียมโค้ด…",
+  "pair.preparing":"กำลังเตรียมโค้ด (กล้องจะเปิดสักครู่ เพื่อหาที่อยู่ Wi-Fi ของเครื่องนี้)…",
   "pair.showOffer":"บนโทรศัพท์ของบรรณาธิการคนใหม่: เปิดหน้านี้ พิมพ์ชื่อ แตะ <b>เข้าร่วมเกม</b> แล้วสแกนโค้ดนี้",
   "pair.thenReply":"จากนั้นโทรศัพท์ของเขาจะแสดงโค้ดของตัวเอง สแกนโค้ดนั้นที่นี่:",
   "pair.scanReply":"สแกนโค้ดตอบกลับ", "pair.pasteReply":"…หรือวางโค้ดตอบกลับ:",
@@ -1549,8 +1549,10 @@ async function hostPair(box, seat){
   if(net.pairing) return;
   box.innerHTML=`<p class="pair-note">${t("pair.preparing")}</p>`;
   let pairing;
+  const release=await cameraOn();
   try{ pairing=await NET.hostOffer({gid:net.gid, host:net.lobby[0].name, v:APP_VERSION, seat:seat==null?undefined:seat}); }
-  catch(e){ box.innerHTML=""; flash(netErr(e)); return; }
+  catch(e){ release(); box.innerHTML=""; flash(netErr(e)); return; }
+  release();
   net.pairing=pairing; hostUI();
   box.innerHTML=`<div class="pair">
     <p>${seat==null ? t("pair.showOffer") : t("pause.showCode",{name:net.lobby[seat].name})}</p>
@@ -1707,6 +1709,7 @@ function guestPair(box, introKey){
   const useOffer=async (code, release)=>{
     box.innerHTML=`<p class="pair-note">${t("join.preparing")}</p>`;
     let ans;
+    if(!release) release=await cameraOn();   // a pasted code: turn the camera on for a moment too
     const freeCam=setTimeout(()=>release&&release(), 10000);
     try{ ans=await NET.guestAnswer(code); }catch(e){ clearTimeout(freeCam); if(release) release(); flash(netErr(e)); again(); return; }
     clearTimeout(freeCam); if(release) release();   // the answer is made: the camera can go
@@ -1789,9 +1792,18 @@ function enterGame(){
   $("#setup").classList.add("hidden"); $("#game").classList.remove("hidden");
   $("#btn-full").classList.toggle("hidden", !(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen));
 }
+// While a page uses the camera, browsers put the phone's real Wi-Fi address into its code instead
+// of a .local name that the other phone may be unable to look up. So the camera is on for the
+// moment a code is made. Returns release(); if the camera is refused, codes carry .local names.
+async function cameraOn(){
+  if(!NET.canScan()) return ()=>{};
+  try{ const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}, audio:false});
+    return ()=>st.getTracks().forEach(tr=>tr.stop()); }
+  catch(e){ return ()=>{}; }
+}
 // The phones could not connect: what to try, and what each phone offered the other (for a bug report).
 function pairFailHTML(d, retry){
-  const k=c=>c?`${c.ip} IP, ${c.mdns} .local${c.relay?", "+c.relay+" other":""}`:"?";
+  const k=c=>c?`${c.ip} IP${c.addrs&&c.addrs.length?" ("+c.addrs.map(esc).join(", ")+")":""}, ${c.mdns} .local${c.relay?", "+c.relay+" other":""}`:"?";
   return `<div class="pair pair-fail"><p><b>${t("net.err.connect")}</b></p><p>${t("pair.failTips")}</p>
     <p class="pair-diag">${t("pair.details")}: ${t("pair.thisPhone")} ${k(d.mine)} · ${t("pair.otherPhone")} ${k(d.theirs)} · ${esc(d.ice)}/${esc(d.conn||"")}</p>
     ${retry?`<div class="row"><button class="primary pf-retry">${t("pair.retry")}</button></div>`:""}</div>`;
