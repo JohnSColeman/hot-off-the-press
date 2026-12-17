@@ -119,6 +119,7 @@ h1,h2,h3{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.05em;marg
 #piles{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
 .pile{text-align:center;font-family:Oswald,Kanit;font-size:.75rem}
 .pile .count{display:block;margin-top:3px}
+.pile.story-piles{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;border-left:2px solid #9a8f7a;padding-left:16px}
 
 /* abeyance */
 .abeyance{background:#2b2b2b;color:#eee;border-radius:4px;padding:6px}
@@ -1847,7 +1848,7 @@ function render(){
   const top=G.discard[G.discard.length-1];
   $("#piles").innerHTML=`<div class="pile"><div class="pcard back"></div><span class="count">${t("piles.draw",{n:G.deck.length})}</span></div>
     <div class="pile">${top?pcardHTML(top):'<div class="pcard" style="opacity:.3"></div>'}<span class="count">${t("piles.discard",{n:G.discard.length})}</span></div>
-    <div class="pile" style="font-size:.7rem;text-align:left">${t("piles.stories")}<br>● ${t("piles.gen",{n:G.stories.gen.length})}<br>● ${t("piles.crime",{n:G.stories.crime.length})}<br>★ ${t("piles.star",{n:G.stories.star.length})}<br>★★★ ${t("piles.triple",{n:G.stories.triple.length})}<br>▲ ${t("piles.advert",{n:G.stories.advert.length})}</div>`;
+    <div class="pile story-piles" style="font-size:.7rem;text-align:left"><div>${t("piles.stories")}<br>● ${t("piles.gen",{n:G.stories.gen.length})}<br>● ${t("piles.crime",{n:G.stories.crime.length})}<br>★ ${t("piles.star",{n:G.stories.star.length})}<br>★★★ ${t("piles.triple",{n:G.stories.triple.length})}<br>▲ ${t("piles.advert",{n:G.stories.advert.length})}</div></div>`;
 
   const a=$("#actions"); a.innerHTML="";
   if(revealed && !G.over){
