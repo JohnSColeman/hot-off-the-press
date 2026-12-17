@@ -16,7 +16,7 @@
 <style>
 :root{
   --paper:#f4efe2; --ink:#1d1d1f; --red:#c0392b; --crime:#222; --star:#2e8b57; --advert:#2a6fdb;
-  --navy:#1f2a44; --desk:#2f3b33; --mint:#cfe3d4; --gold:#c9a227; --cheque:#e8c6c0;
+  --navy:#1f2a44; --gold-deep:#9a7608; --desk:#2f3b33; --mint:#cfe3d4; --gold:#c9a227; --cheque:#e8c6c0;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -90,9 +90,13 @@ h1,h2,h3{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.05em;marg
 .slot .badge{position:absolute;right:3px;bottom:2px;font-family:Oswald,Kanit;font-size:.62rem;background:#fff;border:1px solid #999;padding:0 3px}
 .slot .badge.printed{background:#ddd;color:#555}
 .slot .stamp{position:absolute;top:30%;left:8%;right:8%;text-align:center;font-family:Oswald,Kanit;font-weight:600;color:var(--gold);border:2px solid var(--gold);transform:rotate(-12deg);font-size:.75rem;background:#fff9;}
-.s-gen{color:var(--red)} .s-crime{color:var(--crime)} .s-star{color:var(--star)} .s-advert{color:var(--advert)} .s-triple{color:var(--navy)}
+.s-gen{color:var(--red)} .s-crime{color:var(--crime)} .s-star{color:var(--star)} .s-advert{color:var(--advert)} .s-triple{color:var(--gold-deep)}
 .col-triple{border:2px solid var(--navy);background:#f3f5fb}
 .col-triple .lbl{color:var(--navy)}
+/* Triple Star is gold everywhere: its space, its stars, its story card, the rivals' maps and the story-pile bar */
+.triple-slot{border-color:var(--gold);background:#fffdf4}
+.col-triple .lbl.s-triple{color:var(--gold-deep)}
+.sym.s-triple{color:var(--gold);text-shadow:0 1px 0 #7a5d06}
 .dot{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:currentColor;vertical-align:middle}
 .tri{display:inline-block;width:0;height:0;border-left:.5em solid transparent;border-right:.5em solid transparent;border-bottom:.85em solid currentColor;vertical-align:middle}
 
@@ -116,15 +120,19 @@ h1,h2,h3{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.05em;marg
 .pcard.small.scoop .title{font-size:.8rem}
 
 /* piles */
-#piles{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+#piles{display:flex;gap:16px;align-items:flex-end;flex-wrap:nowrap;flex:1 1 auto;min-width:0}
 .pile{text-align:center;font-family:Oswald,Kanit;font-size:.75rem}
 .pile .count{display:block;margin-top:3px}
-.pile.story-piles{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;border-left:2px solid #9a8f7a;padding-left:16px;text-align:left;font-size:.7rem}
-.sp-title{margin-bottom:4px}
-.sp-bars{display:grid;grid-template-columns:auto 110px auto;gap:4px 6px;align-items:center}
-.sp-track{height:10px;background:rgba(0,0,0,.08);border-radius:2px;overflow:hidden}
-.sp-bar{display:block;height:100%;border-radius:2px;transition:width .4s}
-.sp-gen{background:var(--red)} .sp-crime{background:var(--crime)} .sp-star{background:var(--star)} .sp-triple{background:var(--navy)} .sp-advert{background:var(--advert)}
+.pile.story-piles{flex:1 1 220px;min-width:0;max-width:240px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:2px solid #9a8f7a;padding-left:12px;text-align:left;font-size:.7rem}
+.sp-bars{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;align-items:center}
+.sp-track{position:relative;height:17px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden}
+.sp-bar{position:absolute;left:0;top:0;bottom:0;border-radius:3px;transition:width .4s}
+/* The label is drawn twice: dark over the whole track, and white clipped to the coloured bar,
+   so every letter contrasts with what is behind it, even where the bar ends mid-word. */
+.sp-lbl{position:absolute;inset:0;padding-left:6px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;letter-spacing:.02em;color:var(--ink)}
+.sp-lbl.on-bar{color:#fff}
+.sp-triple~.sp-lbl.on-bar{color:var(--ink)}   /* gold is light: dark text reads better on it */
+.sp-gen{background:var(--red)} .sp-crime{background:var(--crime)} .sp-star{background:var(--star)} .sp-triple{background:var(--gold)} .sp-advert{background:var(--advert)}
 .sp-n{text-align:right;min-width:1.6em}
 
 /* abeyance */
@@ -147,7 +155,7 @@ h1,h2,h3{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.05em;marg
 .mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:2px}
 .mini-grid div{height:9px;background:#eee;border:1px solid #ddd}
 .mini-grid div.f-gen{background:var(--red)} .mini-grid div.f-crime{background:var(--crime)}
-.mini-grid div.f-star{background:var(--star)} .mini-grid div.f-advert{background:var(--advert)} .mini-grid div.f-triple{background:var(--navy)}
+.mini-grid div.f-star{background:var(--star)} .mini-grid div.f-advert{background:var(--advert)} .mini-grid div.f-triple{background:var(--gold)}
 .cash{font-family:Oswald,Kanit;background:var(--cheque);border:1px dashed #a3423a;color:#7a1f16;padding:1px 6px;border-radius:2px}
 
 #log{max-height:240px;overflow:auto;font-size:.8rem;line-height:1.3}
@@ -175,7 +183,7 @@ h1,h2,h3{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.05em;marg
 .storycard .head{text-align:center;font-family:Oswald,Kanit;font-weight:600;font-size:1.35rem;text-transform:uppercase;line-height:1.15;margin:10px 0 6px;color:#111}
 .storycard .body{column-count:2;column-gap:16px;text-align:justify;font-size:.92rem;line-height:1.35;color:#111}
 .storycard .body p{margin:0 0 .5em;text-indent:1em}
-.storycard.triple .hdr{background:var(--navy);color:#fff;margin:-12px -16px 0;padding:8px 16px;border:none;justify-content:center;flex-direction:column}
+.storycard.triple .hdr{background:var(--gold);color:var(--ink);margin:-12px -16px 0;padding:8px 16px;border:none;justify-content:center;flex-direction:column}
 .storycard.triple .stars{font-size:2rem;letter-spacing:.4em}
 .storycard.advert .slogan{font-family:"UnifrakturCook",Chonburi,Georgia;font-size:2.4rem;text-align:center;color:#111;line-height:1.1;margin:14px 0 6px}
 .storycard.advert .tagline{text-align:center;font-family:Oswald,Kanit;letter-spacing:.2em;font-size:.9rem;color:#111;border-top:1px solid #111;padding-top:4px}
@@ -598,7 +606,7 @@ en:{
   "ho.sub":"Turn {n}. Everyone else, look away from the screen!", "ho.btn":"I am {name} — open my desk",
   "ho.note":"Pass the device. The button unlocks after a moment, so nobody opens it by accident.",
   "desk.closed":"Desk closed — pass to {name}",
-  "piles.draw":"Draw pile ({n})", "piles.discard":"Discards ({n})", "piles.stories":"Story piles:",
+  "piles.draw":"Draw pile ({n})", "piles.discard":"Discards ({n})",
   "piles.gen":"General", "piles.crime":"Crime", "piles.star":"Star", "piles.triple":"Triple Star", "piles.advert":"Adverts",
   "act.call":"Call “Story!” — {kind}", "act.callIn":"Call “Story!” — {kind} in {paper}",
   "act.exchange":"Exchange 1 card (free)", "act.buy":"Buy a card ({amt}) · {n} short", "act.clear":"Clear selection", "act.pass":"Pass", "act.end":"End turn &amp; hide my desk",
@@ -740,7 +748,7 @@ th:{
   "ho.sub":"ตาที่ {n} คนอื่น ๆ กรุณาหันไปทางอื่น!", "ho.btn":"ฉันคือ {name} — เปิดโต๊ะของฉัน",
   "ho.note":"ส่งเครื่องต่อไป ปุ่มจะกดได้หลังผ่านไปครู่หนึ่ง เพื่อไม่ให้ใครเปิดโดยไม่ตั้งใจ",
   "desk.closed":"ปิดโต๊ะแล้ว — ส่งให้ {name}",
-  "piles.draw":"กองจั่ว ({n})", "piles.discard":"กองทิ้ง ({n})", "piles.stories":"กองข่าว:",
+  "piles.draw":"กองจั่ว ({n})", "piles.discard":"กองทิ้ง ({n})",
   "piles.gen":"ทั่วไป", "piles.crime":"อาชญากรรม", "piles.star":"ดาวเด่น", "piles.triple":"สามดาว", "piles.advert":"โฆษณา",
   "act.call":"ประกาศ “ข่าว!” — {kind}", "act.callIn":"ประกาศ “ข่าว!” — {kind} ใน {paper}",
   "act.exchange":"แลกไพ่ 1 ใบ (ฟรี)", "act.buy":"ซื้อไพ่ 1 ใบ ({amt}) · ขาด {n} ใบ", "act.clear":"ล้างการเลือก", "act.pass":"ผ่าน", "act.end":"จบตาและซ่อนโต๊ะ",
@@ -1793,16 +1801,16 @@ function slotHTML(pp, pIdx, id, claimKind, hide){
     const s=e.story; const k=e.triple?"triple":s.kind; const dd=SLOT_DEFS[k]; const tx=storyText(s);
     if(e.triple) pos=`grid-column:2;grid-row:2 / span 2`;
     const head = k==="triple"?t("mini.triple"):k==="advert"?'<span class="tri"></span> '+t("mini.advert"):k==="star"?t("mini.star"):'<span class="dot"></span> '+t(k==="crime"?"mini.crime":"mini.gen");
-    return `<div class="slot filled ${dd.cls} ${k==="triple"?"col-triple":""} ${valid?"valid":""}" style="${pos}" data-paper="${pIdx}" data-slot="${id}">
+    return `<div class="slot filled ${dd.cls} ${k==="triple"?"col-triple triple-slot":""} ${valid?"valid":""}" style="${pos}" data-paper="${pIdx}" data-slot="${id}">
       <div class="mini-head">${head}</div>
       <div class="mini-title" style="color:#111">${esc(tx.head)}</div><div class="mini-body">${esc(tx.body.join(" "))}</div>
       ${hide?"":`<span class="badge">${money(s.value)}</span>`}${valid?`<div class="stamp">${t("slot.substitute")}</div>`:""}</div>`;
   }
   const reqTxt = kind==="triple" ? t("slot.tripleReq") : d.req.map(rq=>esc(cardName(rq))).join("<br>");
   const sym = kind==="star"||kind==="triple" ? (kind==="triple"?"★★★":"★") : kind==="advert" ? '<span class="tri"></span>' : '<span class="dot"></span>';
-  const colHint = kind==="star" ? `<div class="req" style="color:var(--navy)">${t("slot.colHint")}</div>` : "";
+  const colHint = kind==="star" ? `<div class="req" style="color:var(--gold-deep)">${t("slot.colHint")}</div>` : "";
   const lbl = lang()==="en" ? kindLabel(kind).toUpperCase() : kindLabel(kind);
-  return `<div class="slot ${valid?"valid":""} ${kind==="star"||kind==="triple"?"col-triple":""}" style="${pos}" data-paper="${pIdx}" data-slot="${id}">
+  return `<div class="slot ${valid?"valid":""} ${kind==="star"||kind==="triple"?"col-triple":""} ${kind==="triple"?"triple-slot":""}" style="${pos}" data-paper="${pIdx}" data-slot="${id}">
     <div class="req">${reqTxt}</div>${colHint}<div class="sym ${d.cls}">${sym}</div><div class="lbl ${d.cls}">${lbl}</div></div>`;
 }
 // hide = true for a rival's paper: story values and the page total stay secret
@@ -1829,7 +1837,7 @@ function storyBars(){
   const kinds=["gen","crime","star","triple","advert"];
   const scale=Math.max(1, ...kinds.map(k=>Math.max(STORIES[k].length, G.stories[k].length)));
   return `<div class="sp-bars">${kinds.map(k=>{ const n=G.stories[k].length;
-    return `<span class="sp-lbl">${t("piles."+k)}</span><span class="sp-track"><span class="sp-bar sp-${k}" style="width:${(100*n/scale).toFixed(1)}%"></span></span><span class="sp-n">${n}</span>`; }).join("")}</div>`;
+    return `${(()=>{ const w=(100*n/scale).toFixed(1); return `<span class="sp-track"><span class="sp-bar sp-${k}" style="width:${w}%"></span><span class="sp-lbl" aria-hidden="true">${t("piles."+k)}</span><span class="sp-lbl on-bar" style="clip-path:inset(0 ${(100-w).toFixed(1)}% 0 0)">${t("piles."+k)}</span></span>`; })()}<span class="sp-n">${n}</span>`; }).join("")}</div>`;
 }
 function render(){
   if(!G) return;
@@ -1867,7 +1875,7 @@ function render(){
   const top=G.discard[G.discard.length-1];
   $("#piles").innerHTML=`<div class="pile"><div class="pcard back"></div><span class="count">${t("piles.draw",{n:G.deck.length})}</span></div>
     <div class="pile">${top?pcardHTML(top):'<div class="pcard" style="opacity:.3"></div>'}<span class="count">${t("piles.discard",{n:G.discard.length})}</span></div>
-    <div class="pile story-piles"><div class="sp-title">${t("piles.stories")}</div>${storyBars()}</div>`;
+    <div class="pile story-piles">${storyBars()}</div>`;
 
   const a=$("#actions"); a.innerHTML="";
   if(revealed && !G.over){

@@ -1,5 +1,5 @@
 // Service worker: makes Hot Off The Press! work offline.
-const CACHE = "hotpress-v28";
+const CACHE = "hotpress-v29";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
