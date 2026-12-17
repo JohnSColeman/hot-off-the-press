@@ -228,8 +228,19 @@ N.canScan = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMed
 N.scan = async function(video, onCode, hold){
   let stopped=false, stream=null, timer=null;
   const stop=()=>{ stopped=true; clearTimeout(timer); if(stream) stream.getTracks().forEach(t=>t.stop()); video.srcObject=null; };
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}, audio:false});
+  // HD: the codes are dense (about 85 squares across), and the browser's default 640x480 leaves
+  // each square only a few pixels wide. Asking for HD also tends to pick the main back camera.
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment", width:{ideal:1920}, height:{ideal:1080}}, audio:false}); }
+  catch(e){ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}, audio:false}); }
   if(stopped){ stop(); return {stop}; }
+  // Keep refocusing, and zoom in a little so the phone can be held further away (where its main
+  // camera focuses), where the browser allows it.
+  try{
+    const track=stream.getVideoTracks()[0], caps=track.getCapabilities ? track.getCapabilities() : {}, adv={};
+    if(caps.focusMode && caps.focusMode.includes("continuous")) adv.focusMode="continuous";
+    if(caps.zoom && caps.zoom.max>=1.5) adv.zoom=Math.min(2, caps.zoom.max);
+    if(Object.keys(adv).length) await track.applyConstraints({advanced:[adv]});
+  }catch(e){}
   video.srcObject=stream; video.setAttribute("playsinline",""); video.muted=true;
   await video.play().catch(()=>{});
   let detect;
@@ -240,10 +251,15 @@ N.scan = async function(video, onCode, hold){
   if(!detect){
     await loadJsQR();
     const cv=document.createElement("canvas"), cx=cv.getContext("2d", {willReadFrequently:true});
+    let turn=0;
+    // Alternate between the middle of the picture at full detail (where people aim) and the
+    // whole picture shrunk, in case the code is off to one side.
     detect=async()=>{
       const w=video.videoWidth, h=video.videoHeight; if(!w || !h) return null;
-      const s=Math.min(1, 800/Math.max(w,h)); cv.width=Math.round(w*s); cv.height=Math.round(h*s);
-      cx.drawImage(video, 0, 0, cv.width, cv.height);
+      let sx=0, sy=0, sw=w, sh=h;
+      if(turn++%2===0){ const side=Math.round(Math.min(w,h)*0.85); sx=Math.round((w-side)/2); sy=Math.round((h-side)/2); sw=sh=side; }
+      const s=Math.min(1, 1000/Math.max(sw,sh)); cv.width=Math.round(sw*s); cv.height=Math.round(sh*s);
+      cx.drawImage(video, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
       const img=cx.getImageData(0, 0, cv.width, cv.height);
       const r=root.jsQR(img.data, img.width, img.height, {inversionAttempts:"dontInvert"});
       return r ? r.data : null;

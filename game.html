@@ -744,7 +744,7 @@ en:{
   "join.again":"Start again", "join.connected":"Connected. Saying hello…",
   "join.waiting":"You're at the table. Waiting for {name} to start the game…",
   "join.needName":"Please type your name first.",
-  "scan.title":"Point the camera at the code", "scan.noCam":"The camera can't be used here. Use the code as text instead.",
+  "scan.title":"Point the camera at the code", "scan.tip":"Hold the phones about 20–30 cm apart, with the code filling the middle of the picture. If it looks blurry, move back a little.", "scan.noCam":"The camera can't be used here. Use the code as text instead.",
   "net.err.code":"That isn't a game code. Check it and try again.",
   "net.err.notOffer":"That's a reply code. Scan the code on the host's phone.",
   "net.err.notAnswer":"That's a host's code. Scan the code on the new editor's phone.",
@@ -954,7 +954,7 @@ th:{
   "join.again":"เริ่มใหม่", "join.connected":"เชื่อมต่อแล้ว กำลังทักทาย…",
   "join.waiting":"คุณอยู่ที่โต๊ะแล้ว รอ {name} เริ่มเกม…",
   "join.needName":"กรุณาพิมพ์ชื่อของคุณก่อน",
-  "scan.title":"หันกล้องไปที่โค้ด", "scan.noCam":"ใช้กล้องที่นี่ไม่ได้ ใช้โค้ดแบบข้อความแทน",
+  "scan.title":"หันกล้องไปที่โค้ด", "scan.tip":"ถือโทรศัพท์ห่างกันประมาณ 20–30 ซม. ให้โค้ดอยู่กลางภาพ ถ้าภาพเบลอ ให้ถอยออกมาเล็กน้อย", "scan.noCam":"ใช้กล้องที่นี่ไม่ได้ ใช้โค้ดแบบข้อความแทน",
   "net.err.code":"นี่ไม่ใช่โค้ดของเกม ตรวจสอบแล้วลองอีกครั้ง",
   "net.err.notOffer":"นี่เป็นโค้ดตอบกลับ ให้สแกนโค้ดบนโทรศัพท์ของเจ้าภาพ",
   "net.err.notAnswer":"นี่เป็นโค้ดของเจ้าภาพ ให้สแกนโค้ดบนโทรศัพท์ของบรรณาธิการคนใหม่",
@@ -1859,7 +1859,7 @@ function wireCopy(id){
 // With hold, the camera stays on after reading the code until onCode calls release() (see HotNet.scan).
 function scanCode(onCode, hold){
   if(!NET.canScan()){ flash(t("scan.noCam")); return; }
-  openModal(`<h2>${t("scan.title")}</h2><video id="scan-video" class="scan-video" playsinline muted></video>
+  openModal(`<h2>${t("scan.title")}</h2><p class="pair-note">${t("scan.tip")}</p><video id="scan-video" class="scan-video" playsinline muted></video>
     <div style="text-align:right;margin-top:8px"><button id="scan-cancel">${t("pair.cancel")}</button></div>`, true);
   let scanner=null, done=false;
   const finish=()=>{ done=true; if(scanner) scanner.stop(); closeModal(true); };
@@ -1924,9 +1924,19 @@ let actx=null, dialTone=null;
 function audio(){
   if(!soundOn) return null;
   try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
-       if(actx.state==="suspended") actx.resume(); }catch(e){ return null; }
+       if(actx.state!=="running" && actx.state!=="closed") actx.resume().catch(()=>{}); }catch(e){ return null; }
   return actx;
 }
+// iPhones (and some other browsers) only let a page start sound from a tap. On own phones most
+// sounds start when a message arrives from another phone, so any tap anywhere unlocks the sound
+// (with a silent sample) for the rest of the game. iOS also pauses page audio in the background.
+function unlockAudio(){
+  if(!soundOn || (actx && actx.state==="running")) return;
+  const ac=audio(); if(!ac) return;
+  try{ const b=ac.createBuffer(1,1,22050), s=ac.createBufferSource(); s.buffer=b; s.connect(ac.destination); s.start(0); }catch(e){}
+}
+["pointerdown","touchend","keydown"].forEach(ev=>document.addEventListener(ev, unlockAudio, {capture:true, passive:true}));
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && actx && actx.state!=="running" && actx.state!=="closed") actx.resume().catch(()=>{}); });
 function click(ac, at, vol=0.35){
   // a short burst of filtered noise: a receiver lift or a dial pulse
   const len=Math.floor(ac.sampleRate*0.025), buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
