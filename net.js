@@ -8,7 +8,13 @@
      guest                 -> answer code (QR B)  -> host scans it
      ... the data channel opens.
 
-   - iceServers: [] — only addresses on the local network are used.
+   - One public STUN server (Google's): each phone also learns its public address, so phones
+     whose router stops them reaching each other directly can try through the router. Google sees
+     each phone's public IP address; nothing about the game passes through it.
+   - PeerJS's public relay (TURN) servers, with the login PeerJS publishes in its own library:
+     when no direct route works (some routers keep Wi-Fi devices apart), the encrypted traffic goes
+     through the relay. It cannot read the game; it sees the phones' IP addresses. An experiment:
+     a free service with no guarantee.
    - Non-trickle ICE: we wait for candidate gathering to finish (capped at
      3 s) so each side's code is complete and only two scans are needed.
    - Codes are JSON, deflated with CompressionStream where the browser has it,
@@ -23,7 +29,10 @@ const N = {};
 N.PROTOCOL = 1;          // bumped when host and guest messages change
 const GATHER_MS = 3000;
 const PING_MS = 2000, DEAD_MS = 6000;
-const RTC_CONFIG = {iceServers: []};
+const RTC_CONFIG = {iceServers: [
+  {urls:"stun:stun.l.google.com:19302"},
+  {urls:["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username:"peerjs", credential:"peerjsp"}
+]};
 
 // ---------------------------------------------------------------- CODES
 const b64url = bytes => { let s=""; for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000));
@@ -60,14 +69,16 @@ function gathered(pc){
 }
 // The SDP lines a data channel needs; the rest (audio/video extras) is dropped to keep the QR small.
 function trimSdp(sdp){
-  return sdp.split(/\r?\n/).filter(l=>l && !/^a=(extmap|rtcp-fb|ssrc|msid)/.test(l)).join("\r\n")+"\r\n";
+  return sdp.split(/\r?\n/).filter(l=>l && !/^a=(extmap|rtcp-fb|ssrc|msid)/.test(l))
+    .map(l=>l.startsWith("a=candidate:") ? l.replace(/ raddr \S+ rport \d+/,"").replace(/ network-(id|cost) \d+/g,"") : l)   // optional extras
+    .join("\r\n")+"\r\n";
 }
 // What a description offers the other phone: real addresses, or .local names (which the other
 // phone has to look up on the Wi-Fi, and which some phones and routers cannot).
 function candKinds(sdp){
-  const c={ip:0, mdns:0, relay:0, addrs:[]};
+  const c={ip:0, mdns:0, pub:0, relay:0, addrs:[]};
   String(sdp||"").split(/\r?\n/).forEach(l=>{ const m=/^a=candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ (\w+)/.exec(l); if(!m) return;
-    if(m[2]!=="host") c.relay++; else if(/\.local$/i.test(m[1])) c.mdns++; else { c.ip++; if(!c.addrs.includes(m[1])) c.addrs.push(m[1]); } });
+    if(m[2]==="srflx"||m[2]==="prflx") c.pub++; else if(m[2]!=="host") c.relay++; else if(/\.local$/i.test(m[1])) c.mdns++; else { c.ip++; if(!c.addrs.includes(m[1])) c.addrs.push(m[1]); } });
   return c;
 }
 N.candKinds = candKinds;
@@ -95,6 +106,18 @@ function trackChecks(pc){
   setTimeout(()=>clearInterval(timer), 180000);
   return best;
 }
+// The route an open connection took: "direct" (over the local network), "public" (through the
+// routers' public addresses) or "relay" (through the relay server). null if the browser won't say.
+N.route = async function(pc){
+  try{
+    const st=await pc.getStats(); let pair=null;
+    st.forEach(r=>{ if(r.type==="transport" && r.selectedCandidatePairId) pair=st.get(r.selectedCandidatePairId); });
+    if(!pair) st.forEach(r=>{ if(r.type==="candidate-pair" && r.state==="succeeded" && (r.nominated || !pair)) pair=r; });
+    if(!pair) return null;
+    const a=st.get(pair.localCandidateId), b=st.get(pair.remoteCandidateId), types=[a&&a.candidateType, b&&b.candidateType];
+    return types.includes("relay") ? "relay" : types.includes("srflx") ? "public" : "direct";
+  }catch(e){ return null; }
+};
 function openPromise(dc){
   return new Promise((res, rej)=>{
     if(dc.readyState==="open") return res();

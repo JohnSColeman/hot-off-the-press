@@ -27,7 +27,8 @@ Each start screen links to the other version.
 Smaller choices made in this plan, open to change:
 
 - **Network shape:** a star, with one host phone and up to 5 guests, rather than every phone connected to every other. The host holds the only full copy of the game; this avoids disagreements between phones and keeps rivals' hands off other phones.
-- **No STUN server by default.** Phones on the same network connect directly without one. Adding Google's public STUN server would only help across networks, and it would tell Google the players' IP addresses.
+- **Google's public STUN server is used** (changed after testing at home: the router stopped two iPhones reaching each other directly). Each phone also offers its public address, so phones can try to connect through the router. Google sees each phone's public IP address; no game data passes through it.
+- **Experiment: PeerJS's public relay (TURN) servers** are also listed, with the login PeerJS publishes, for networks where the phones cannot reach each other at all. The relay forwards the encrypted traffic and cannot read it. It is a free service with no guarantee; if it works, a relay account of our own would be the reliable version.
 - **Bankruptcy bids are collected from all rivals at once.** Turn order still breaks ties, as Waddington rule 7 says. **Displaced Star Story offers** go to each rival in turn, as the rule describes.
 - **Wake Lock** keeps each phone's screen on while a game is open.
 
@@ -129,7 +130,7 @@ No build step: plain ES modules, matching the current no-dependency style.
 ### 5.1 Connection
 
 - One `RTCPeerConnection` per guest, each with one data channel set to `ordered: true`.
-- `iceServers: []`: candidates come from the local network. Browsers disguise local IP addresses as `.local` names, which the other phone resolves on the same network.
+- `iceServers`: Google's public STUN server only. Candidates are local addresses plus each phone's public address. Browsers disguise local IP addresses as `.local` names unless the page is using the camera, so the camera is on while each code is made.
 - **Non-trickle ICE:** wait for candidate gathering to finish (about 1 s on a LAN, capped at 3 s), then put the complete offer in one QR code. This avoids a third scan.
 
 ### 5.2 Pairing flow (QR)

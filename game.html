@@ -722,6 +722,7 @@ en:{
   "btn.host":"Host a game", "btn.join":"Join a game",
   "lob.name":"Your name:", "lob.hostTitle":"You are hosting a game", "lob.joinTitle":"Joining a game",
   "lob.players":"Editors at the table", "lob.host":"host", "lob.you":"(you)", "lob.on":"connected", "lob.off":"disconnected",
+  "lob.route.direct":"direct", "lob.route.public":"via the router", "lob.route.relay":"via the relay",
   "lob.add":"Add a player", "lob.start":"Start the game", "lob.back":"← Back",
   "lob.needTwo":"At least two editors are needed.", "lob.full":"The table is full: 6 editors.",
   "pair.preparing":"Preparing a code (the camera turns on for a moment, to find this phone's Wi-Fi address)…",
@@ -928,6 +929,7 @@ th:{
   "btn.host":"เป็นเจ้าภาพ", "btn.join":"เข้าร่วมเกม",
   "lob.name":"ชื่อของคุณ:", "lob.hostTitle":"คุณเป็นเจ้าภาพเกมนี้", "lob.joinTitle":"กำลังเข้าร่วมเกม",
   "lob.players":"บรรณาธิการที่โต๊ะ", "lob.host":"เจ้าภาพ", "lob.you":"(คุณ)", "lob.on":"เชื่อมต่อแล้ว", "lob.off":"หลุดการเชื่อมต่อ",
+  "lob.route.direct":"โดยตรง", "lob.route.public":"ผ่านเราเตอร์", "lob.route.relay":"ผ่านเซิร์ฟเวอร์ส่งต่อ",
   "lob.add":"เพิ่มผู้เล่น", "lob.start":"เริ่มเกม", "lob.back":"← กลับ",
   "lob.needTwo":"ต้องมีบรรณาธิการอย่างน้อยสองคน", "lob.full":"โต๊ะเต็มแล้ว: บรรณาธิการ 6 คน",
   "pair.preparing":"กำลังเตรียมโค้ด (กล้องจะเปิดสักครู่ เพื่อหาที่อยู่ Wi-Fi ของเครื่องนี้)…",
@@ -1531,11 +1533,11 @@ $("#btn-host").onclick=()=>{
   showLobby("host"); renderLobby();
 };
 const live = p => !!(p && p.link && !p.link.closed);
-function lobbyPlayers(){ return net.lobby.map((p,i)=>({name:p.name, lang:p.lang, on:i===0||live(p)})); }
+function lobbyPlayers(){ return net.lobby.map((p,i)=>({name:p.name, lang:p.lang, on:i===0||live(p), route:i&&live(p)?p.link.route:null})); }
 function renderLobby(list){
   const L=list||lobbyPlayers();
   $("#lobby-list").innerHTML=L.map((p,i)=>`<div class="lob-row"><b>${i+1}.</b> ${esc(p.name)} <span class="lob-lang">${LANGS[p.lang]||p.lang}</span>
-    <span class="${p.on?"lob-on":"lob-off"}">${i===0?t("lob.host"):p.on?t("lob.on"):t("lob.off")}</span>${mode==="guest"&&i===mySeat?` <i>${t("lob.you")}</i>`:""}</div>`).join("");
+    <span class="${p.on?"lob-on":"lob-off"}">${i===0?t("lob.host"):p.on?t("lob.on"):t("lob.off")}</span>${p.on&&p.route?` <span class="lob-lang">${t("lob.route."+p.route)}</span>`:""}${mode==="guest"&&i===mySeat?` <i>${t("lob.you")}</i>`:""}</div>`).join("");
   if(mode==="host"){ $("#btn-add").disabled=net.lobby.length>=6 || !!net.pairing; $("#btn-host-start").disabled=net.lobby.length<2 || !!net.pairing; }
 }
 function broadcastLobby(){
@@ -1602,6 +1604,7 @@ function hostAdopt(link, seatFor){
       link.seat=seat;
       link.send({t:"welcome", seat, gid:net.gid});
       broadcastLobby();
+      NET.route(link.pc).then(r=>{ link.route=r; if(!G) broadcastLobby(); });   // direct or through the relay
       return;
     }
     if(m.t==="action" && G && link.seat!=null && net.lobby[link.seat].link===link) hostApply(link.seat, m.a||{}, m.seq);
@@ -1809,7 +1812,7 @@ async function cameraOn(){
 }
 // The phones could not connect: what to try, and what each phone offered the other (for a bug report).
 function pairFailHTML(d, retry){
-  const k=c=>c?`${c.ip} IP${c.addrs&&c.addrs.length?" ("+c.addrs.map(esc).join(", ")+")":""}, ${c.mdns} .local${c.relay?", "+c.relay+" other":""}`:"?";
+  const k=c=>c?`${c.ip} IP${c.addrs&&c.addrs.length?" ("+c.addrs.map(esc).join(", ")+")":""}, ${c.mdns} .local, ${c.pub||0} public${c.relay?", "+c.relay+" relay":""}`:"?";
   return `<div class="pair pair-fail"><p><b>${t("net.err.connect")}</b></p><p>${t("pair.failTips")}</p>
     <p class="pair-diag">${t("pair.details")}: ${t("pair.thisPhone")} ${k(d.mine)} · ${t("pair.otherPhone")} ${k(d.theirs)} · ${esc(d.ice)}/${esc(d.conn||"")}${d.checks?` · checks sent ${d.checks.sent}, received ${d.checks.got}; replies sent ${d.checks.repliesSent}, received ${d.checks.repliesGot}; pairs ${d.checks.pairs}, learnt ${d.checks.inAddr}`:""}</p>
     ${retry?`<div class="row"><button class="primary pf-retry">${t("pair.retry")}</button></div>`:""}</div>`;
