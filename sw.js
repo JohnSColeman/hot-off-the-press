@@ -1,5 +1,6 @@
 // Service worker: makes Hot Off The Press! work offline.
-const CACHE = "hotpress-v29";
+const CACHE = "hotpress-v30";
+const P2P_PATH = new URL("./p2p/", self.registration.scope).pathname;
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
@@ -7,7 +8,9 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+  // Only remove this edition's old caches: the own-phone edition (/p2p/) and any other app on this
+  // site share the same cache storage, and must not be wiped.
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => /^hotpress-v\d+$/.test(k) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
@@ -24,6 +27,8 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (url.origin !== location.origin) return;
+  // The own-phone edition under ./p2p/ has its own service worker: leave its requests alone.
+  if (url.pathname.startsWith(P2P_PATH)) return;
   // App files: network first (so updates arrive), fall back to cache when offline.
   // "no-cache" makes the browser check with the server every time, so a new release is never hidden
   // behind a stale HTTP cache.

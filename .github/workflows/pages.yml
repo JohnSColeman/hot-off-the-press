@@ -1,0 +1,56 @@
+# Publishes both editions to GitHub Pages:
+#   main branch -> https://johnscoleman.github.io/hot-off-the-press/      (pass-and-play)
+#   p2p branch  -> https://johnscoleman.github.io/hot-off-the-press/p2p/  (own phones over Wi-Fi)
+# Runs on pushes to main. Pushes to p2p trigger it through workflow_dispatch (see p2p's
+# .github/workflows/notify-pages.yml), so the deployment always runs from main, the only branch
+# GitHub Pages lets deploy by default.
+# Requires Settings -> Pages -> Source: "GitHub Actions".
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pass-and-play (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-src
+      - name: Check out own-phone edition (p2p)
+        uses: actions/checkout@v4
+        with:
+          ref: p2p
+          path: p2p-src
+      - name: Assemble site
+        run: |
+          mkdir -p _site/p2p
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'docs' main-src/ _site/
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'docs' p2p-src/ _site/p2p/
+          ls -R _site | head -50
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
