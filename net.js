@@ -11,12 +11,13 @@
    - One public STUN server (Google's): each phone also learns its public address, so phones
      whose router stops them reaching each other directly can try through the router. Google sees
      each phone's public IP address; nothing about the game passes through it.
-   - PeerJS's public relay (TURN) servers, with the login PeerJS publishes in its own library:
-     when no direct route works (some routers keep Wi-Fi devices apart), the encrypted traffic goes
-     through the relay. It cannot read the game; it sees the phones' IP addresses. An experiment:
-     a free service with no guarantee.
+   - Optionally a relay (TURN) on Metered: when no direct route works (some routers keep Wi-Fi
+     devices apart), the encrypted traffic goes through the relay. It cannot read the game; it sees
+     the phones' IP addresses. The host types the relay login on their phone (it is never in this
+     code), and the host's code carries it to each guest. Two entries keep the codes small: UDP on
+     port 80, and TLS on 443, which gets through almost any network.
    - Non-trickle ICE: we wait for candidate gathering to finish (capped at
-     3 s) so each side's code is complete and only two scans are needed.
+     5 s) so each side's code is complete and only two scans are needed.
    - Codes are JSON, deflated with CompressionStream where the browser has it,
      then base64url: "HP1." + data (compressed) or "HP0." + data (plain).
    - A Link wraps a data channel: JSON messages, a ping every 2 s, and
@@ -27,12 +28,12 @@
 "use strict";
 const N = {};
 N.PROTOCOL = 1;          // bumped when host and guest messages change
-const GATHER_MS = 3000;
+const GATHER_MS = 5000;   // long enough for the relay to answer over TLS
 const PING_MS = 2000, DEAD_MS = 6000;
-const RTC_CONFIG = {iceServers: [
-  {urls:"stun:stun.l.google.com:19302"},
-  {urls:["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username:"peerjs", credential:"peerjsp"}
-]};
+const STUN = {urls:"stun:stun.l.google.com:19302"};
+const RELAY_URLS = ["turn:global.relay.metered.ca:80", "turns:global.relay.metered.ca:443?transport=tcp"];
+// relay: {u: username, c: password} or null
+const rtcConfig = relay => ({iceServers: relay && relay.u && relay.c ? [STUN, {urls:RELAY_URLS, username:relay.u, credential:relay.c}] : [STUN]});
 
 // ---------------------------------------------------------------- CODES
 const b64url = bytes => { let s=""; for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000));
@@ -128,14 +129,17 @@ function openPromise(dc){
 
 // Host: one call per guest. Returns {code, accept(answerCode), link: Promise<Link>, cancel()}.
 // `extra` goes into the offer (game id, seat token…) for the guest to read.
-N.hostOffer = async function(extra){
-  const pc=new RTCPeerConnection(RTC_CONFIG);
+// `relay` ({u, c}, optional) is the relay login: it goes into the offer, for the guest to use too.
+N.hostOffer = async function(extra, relay){
+  const useRelay = relay && relay.u && relay.c ? {u:relay.u, c:relay.c} : null;
+  const pc=new RTCPeerConnection(rtcConfig(useRelay));
   const dc=pc.createDataChannel("game", {ordered:true});
   await pc.setLocalDescription(await pc.createOffer());
   await gathered(pc);
-  const code=await N.encode(Object.assign({k:"o", p:N.PROTOCOL, sdp:trimSdp(pc.localDescription.sdp)}, extra||{}));
+  const code=await N.encode(Object.assign({k:"o", p:N.PROTOCOL, sdp:trimSdp(pc.localDescription.sdp)}, extra||{}, useRelay?{r:useRelay}:{}));
   let opened=false, theirs=null; const checks=trackChecks(pc);
   const link=openPromise(dc).then(()=>{ opened=true; return new Link(pc, dc); });
+  link.catch(()=>{});   // a pairing cancelled before it opens is not an error
   return {
     code, link, pc,
     diag: ()=>diagOf(pc, theirs, checks),
@@ -155,7 +159,7 @@ N.guestAnswer = async function(offerCode){
   const o=await N.decode(offerCode);
   if(o.k!=="o") throw new Error("notOffer");
   if(o.p!==N.PROTOCOL) throw new Error("version");
-  const pc=new RTCPeerConnection(RTC_CONFIG);
+  const pc=new RTCPeerConnection(rtcConfig(o.r));   // the host's relay login, if it sent one
   const chan=new Promise(res=>pc.addEventListener("datachannel", e=>res(e.channel), {once:true}));
   await pc.setRemoteDescription({type:"offer", sdp:o.sdp});
   await pc.setLocalDescription(await pc.createAnswer());
@@ -163,6 +167,7 @@ N.guestAnswer = async function(offerCode){
   const code=await N.encode({k:"a", p:N.PROTOCOL, sdp:trimSdp(pc.localDescription.sdp)});
   let opened=false; const checks=trackChecks(pc);
   const link=chan.then(dc=>openPromise(dc).then(()=>{ opened=true; return new Link(pc, dc); }));
+  link.catch(()=>{});   // a pairing cancelled before it opens is not an error
   return {offer:o, code, link, pc, diag: ()=>diagOf(pc, o.sdp, checks), cancel: ()=>{ if(!opened) try{ pc.close(); }catch(e){} }};
 };
 

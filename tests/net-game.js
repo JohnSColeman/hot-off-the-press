@@ -44,21 +44,28 @@ async function lobby(b, n){
   return {pages, errs, names};
 }
 
-// Every guest's view must be exactly what the host's engine gives that seat.
+// Every guest's view must be exactly what the host's engine gives that seat. The host's revision and
+// views are read together; if the game moves on while the guests catch up (the Lines Down timer can
+// fire at any moment), the check starts again.
 async function synced(pages, errs, label){
   const host=pages[0];
-  for(let tries=0; tries<100; tries++){
-    const hr=await host.evaluate(()=>net.rev);
-    const revs=await Promise.all(pages.slice(1).map(p=>p.evaluate(()=>net.rev)));
-    if(revs.every(r=>r===hr)) break;
-    await sleep(20);
+  let diff=-1;
+  for(let attempt=0; attempt<20; attempt++){
+    const snap=await host.evaluate(n=>({rev:net.rev, want:Array.from({length:n},(_,i)=>JSON.stringify(E.viewFor(G,i)))}), pages.length);
+    let revs=[];
+    for(let tries=0; tries<100; tries++){
+      revs=await Promise.all(pages.slice(1).map(p=>p.evaluate(()=>net.rev)));
+      if(revs.every(r=>r>=snap.rev)) break;
+      await sleep(20);
+    }
+    if(revs.some(r=>r>snap.rev)) continue;   // the game moved on: look again
+    const got=await Promise.all(pages.slice(1).map(p=>p.evaluate(()=>JSON.stringify(lastView))));
+    diff=got.findIndex((v,i)=>v!==snap.want[i+1]);
+    if(diff<0) return true;
+    if(await host.evaluate(()=>net.rev)===snap.rev) break;   // the host has not moved: a real difference
   }
-  const want=await host.evaluate(n=>Array.from({length:n},(_,i)=>JSON.stringify(E.viewFor(G,i))), pages.length);
-  for(let i=1;i<pages.length;i++){
-    const got=await pages[i].evaluate(()=>JSON.stringify(lastView));
-    if(got!==want[i]){ errs.push(`${label}: guest ${i} view differs from the host's`); return false; }
-  }
-  return true;
+  errs.push(`${label}: guest ${diff+1} view differs from the host's`);
+  return false;
 }
 
 async function play(pages, errs, max=3000){

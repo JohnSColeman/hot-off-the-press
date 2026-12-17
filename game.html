@@ -303,6 +303,12 @@ html:lang(th) .mini-paper .mn{line-height:1.45}
         <select id="host-papers"><option value="1" selected data-t="setup.per1"></option><option value="2" data-t="setup.per2"></option></select></label>
       <label><input type="checkbox" id="host-lines" checked> <span data-t="setup.lines"></span></label>
     </div>
+    <details id="relay-box" class="hidden">
+      <summary><span data-t="relay.title"></span> <span id="relay-state" class="lob-lang"></span></summary>
+      <p style="font-size:.85rem;color:#555" data-t="relay.help"></p>
+      <div class="row"><label><span data-t="relay.user"></span> <input type="text" id="relay-user" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label><span data-t="relay.pass"></span> <input type="text" id="relay-pass" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+    </details>
     <div id="join-box" class="hidden"></div>
     <div id="pair-box"></div>
     <p style="font-size:.85rem;color:#555" data-t="lob.keepOpen"></p>
@@ -767,6 +773,9 @@ en:{
   "net.blocked":"☎ {name} cut {name2}'s line!",
   "net.scooped":"SCOOP! {name} took your {raw} from your reserve.",
   "lob.keepOpen":"Keep this page open and the screen on until the game ends: a phone that locks may drop out.",
+  "relay.title":"Relay (optional)", "relay.on":"on", "relay.off":"off",
+  "relay.help":"If the phones can't connect on your Wi-Fi, a relay server can pass the game between them. Enter the username and password of a TURN relay from Metered (metered.ca, free plan). They stay on this phone, and your codes pass them to the other phones.",
+  "relay.user":"Username", "relay.pass":"Password",
   "ld.title":"☎ {name} is about to ring the Editor…",
   "ld.laid":"{name} has laid down a <b>{kind}</b>: {raw}.",
   "ld.explain":"Any rival may shout <b>“LINES DOWN!”</b> to block the call. The blocker throws away their whole hand. The caller loses these three cards. Both may buy new cards at {amt} each on their own turns. Only an editor holding a full hand of 3 can block.",
@@ -974,6 +983,9 @@ th:{
   "net.blocked":"☎ {name} ตัดสายของ {name2}!",
   "net.scooped":"สกู๊ป! {name} เอา {raw} ไปจากไพ่สำรองของคุณ",
   "lob.keepOpen":"เปิดหน้านี้ไว้และอย่าให้จอดับจนกว่าเกมจะจบ โทรศัพท์ที่ล็อกจออาจหลุดจากเกม",
+  "relay.title":"เซิร์ฟเวอร์ส่งต่อ (ไม่บังคับ)", "relay.on":"เปิด", "relay.off":"ปิด",
+  "relay.help":"ถ้าโทรศัพท์เชื่อมต่อกันผ่าน Wi-Fi ไม่ได้ เซิร์ฟเวอร์ส่งต่อจะช่วยส่งข้อมูลเกมระหว่างเครื่องได้ ใส่ชื่อผู้ใช้และรหัสผ่านของ TURN relay จาก Metered (metered.ca แพ็กเกจฟรี) ข้อมูลนี้เก็บไว้ในเครื่องนี้เท่านั้น และโค้ดของคุณจะส่งต่อให้เครื่องอื่น",
+  "relay.user":"ชื่อผู้ใช้", "relay.pass":"รหัสผ่าน",
   "ld.title":"☎ {name} กำลังจะโทรหาบรรณาธิการ…",
   "ld.laid":"{name} วางไพ่<b>{kind}</b>: {raw}",
   "ld.explain":"คู่แข่งคนใดก็ได้ตะโกน <b>“สายขาด!”</b> เพื่อตัดสายได้ ผู้ตัดสายต้องทิ้งไพ่ในมือทั้งหมด ผู้โทรเสียไพ่สามใบนี้ ทั้งสองคนซื้อไพ่ใหม่ได้ใบละ {amt} ในตาของตนเอง เฉพาะบรรณาธิการที่ถือไพ่ครบ 3 ใบเท่านั้นที่ตัดสายได้",
@@ -1506,7 +1518,17 @@ function promptSell(pd){
 // If the host's page closes, it resumes from its saved game and shows rejoin codes for every seat.
 const NET = HotNet;
 const APP_VERSION = "p2p-m5";   // host and guests must match (views and messages change between versions)
-const HOST_KEY="hotpress-p2p-host", CLIENT_KEY="hotpress-p2p-client", GUEST_KEY="hotpress-p2p-guest";
+const HOST_KEY="hotpress-p2p-host", CLIENT_KEY="hotpress-p2p-client", GUEST_KEY="hotpress-p2p-guest", RELAY_KEY="hotpress-p2p-relay";
+// The relay login (a Metered TURN username and password), typed on the host's phone and kept there.
+// Each pairing code carries it to the guest, so nobody else has to type it.
+function getRelay(){ try{ const r=JSON.parse(store.get(RELAY_KEY)); return r && r.u && r.c ? r : null; }catch(e){ return null; } }
+function showRelay(){ const r=getRelay(); $("#relay-user").value=r?r.u:""; $("#relay-pass").value=r?r.c:""; $("#relay-state").textContent=t(r?"relay.on":"relay.off"); }
+function saveRelay(){
+  const u=$("#relay-user").value.trim(), c=$("#relay-pass").value.trim();
+  if(u && c) store.set(RELAY_KEY, JSON.stringify({u, c})); else store.del(RELAY_KEY);
+  $("#relay-state").textContent=t(u&&c?"relay.on":"relay.off");
+}
+$("#relay-user").onchange=saveRelay; $("#relay-pass").onchange=saveRelay;
 const LD_WINDOW_MS=6000;   // how long rivals have to cut the line
 const net = {lobby:[], rev:0, gid:null, seq:0, link:null, pairing:null, ldFor:null, ldTimer:null, joining:null, missing:[], ended:false};
 const clientId = store.get(CLIENT_KEY) || (()=>{ const id="k"+Math.random().toString(36).slice(2,10)+Date.now().toString(36); store.set(CLIENT_KEY,id); return id; })();
@@ -1519,6 +1541,7 @@ function showLobby(kind){
   $("#lobby").classList.remove("hidden");
   $("#lobby-title").textContent=t(kind==="host"?"lob.hostTitle":"lob.joinTitle");
   $("#host-opts").classList.toggle("hidden", kind!=="host");
+  $("#relay-box").classList.toggle("hidden", kind!=="host");
   $("#btn-add").classList.toggle("hidden", kind!=="host");
   $("#btn-host-start").classList.toggle("hidden", kind!=="host");
   $("#join-box").classList.toggle("hidden", kind!=="guest");
@@ -1530,7 +1553,7 @@ $("#btn-host").onclick=()=>{
   store.set(NAME_KEY, myName());
   mode="host"; mySeat=0; net.gid="g"+Math.random().toString(36).slice(2,8);
   net.lobby=[{name:myName(), lang:setupLang, link:null, clientId}];
-  showLobby("host"); renderLobby();
+  showLobby("host"); showRelay(); renderLobby();
 };
 const live = p => !!(p && p.link && !p.link.closed);
 function lobbyPlayers(){ return net.lobby.map((p,i)=>({name:p.name, lang:p.lang, on:i===0||live(p), route:i&&live(p)?p.link.route:null})); }
@@ -1552,7 +1575,7 @@ async function hostPair(box, seat){
   box.innerHTML=`<p class="pair-note">${t("pair.preparing")}</p>`;
   let pairing;
   const release=await cameraOn();
-  try{ pairing=await NET.hostOffer({gid:net.gid, host:net.lobby[0].name, v:APP_VERSION, seat:seat==null?undefined:seat}); }
+  try{ pairing=await NET.hostOffer({gid:net.gid, host:net.lobby[0].name, v:APP_VERSION, seat:seat==null?undefined:seat}, getRelay()); }
   catch(e){ release(); box.innerHTML=""; flash(netErr(e)); return; }
   release();
   net.pairing=pairing; hostUI();

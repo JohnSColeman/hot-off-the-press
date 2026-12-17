@@ -28,7 +28,7 @@ Smaller choices made in this plan, open to change:
 
 - **Network shape:** a star, with one host phone and up to 5 guests, rather than every phone connected to every other. The host holds the only full copy of the game; this avoids disagreements between phones and keeps rivals' hands off other phones.
 - **Google's public STUN server is used** (changed after testing at home: the router stopped two iPhones reaching each other directly). Each phone also offers its public address, so phones can try to connect through the router. Google sees each phone's public IP address; no game data passes through it.
-- **Experiment: PeerJS's public relay (TURN) servers** are also listed, with the login PeerJS publishes, for networks where the phones cannot reach each other at all. The relay forwards the encrypted traffic and cannot read it. It is a free service with no guarantee; if it works, a relay account of our own would be the reliable version.
+- **An optional relay (TURN) on Metered**, for networks where the phones cannot reach each other at all (PeerJS's public relay was tried first and gave no relay addresses). The host types the relay login on their phone (hosting screen › Relay); it is kept there and carried to each guest inside the pairing code, so it is never in the code or the repository. The relay forwards the encrypted traffic and cannot read it. Without a login, the game uses direct connections and Google's STUN server only.
 - **Bankruptcy bids are collected from all rivals at once.** Turn order still breaks ties, as Waddington rule 7 says. **Displaced Star Story offers** go to each rival in turn, as the rule describes.
 - **Wake Lock** keeps each phone's screen on while a game is open.
 
