@@ -65,6 +65,7 @@ h1,h2,h3{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.05em;marg
 #side{display:flex;flex-direction:column;gap:10px;min-width:0}
 .panel{background:var(--paper);border-radius:4px;padding:8px 10px;box-shadow:0 3px 10px #0005}
 .panel h3{font-size:.95rem;border-bottom:2px solid var(--ink);padding-bottom:2px}
+.hand-hint{font-family:Oswald,Kanit;font-size:.8rem;color:#555;margin:4px 0 2px}
 
 #papers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:1250px){#papers{grid-template-columns:1fr}}
@@ -284,6 +285,7 @@ html:lang(th) .mini-paper .mn{line-height:1.45}
     <div id="my-abeyance"></div>
     <div class="panel">
       <h3 data-t="hand.title"></h3>
+      <div class="hand-hint" data-t="hand.hint"></div>
       <div id="hand"></div>
       <div id="actions"></div>
     </div>
@@ -566,7 +568,7 @@ en:{
   "help.playB":"<b>(b)</b> Select 1–2 cards and put them in reserve.",
   "help.playC":"<b>(c)</b> Select 1 card and exchange it free of charge.",
   "help.buy":"At any time in your turn you may buy cards at {amt} each to bring your hand back up to 3.",
-  "hand.title":"Your hand <span style=\"font-weight:400;font-size:.75rem\">(tap cards to select them, then tap a gold space on your paper)</span>",
+  "hand.title":"Your hand", "hand.hint":"(tap cards to select them, then tap a gold space on your paper)",
   "side.rivals":"Rival Editors", "side.cashier":"Cashier's Office", "side.wire":"News Wire",
   "ho.stop":"★ STOP PRESS ★", "ho.next":"Pass the newspaper office to", "ho.resume":"Resuming — it is the turn of",
   "ho.sub":"Turn {n}. Everyone else, look away from the screen!", "ho.btn":"I am {name} — open my desk",
@@ -696,7 +698,7 @@ th:{
   "help.playB":"<b>(ข)</b> เลือกไพ่ 1–2 ใบเก็บเข้าเขตสำรอง",
   "help.playC":"<b>(ค)</b> เลือกไพ่ 1 ใบเพื่อแลกฟรี",
   "help.buy":"ในตาของคุณ คุณซื้อไพ่ใบละ {amt} ได้ทุกเมื่อจนมีไพ่ในมือครบ 3 ใบ",
-  "hand.title":"ไพ่ในมือ <span style=\"font-weight:400;font-size:.75rem\">(แตะไพ่เพื่อเลือก แล้วแตะช่องสีทองบนหนังสือพิมพ์)</span>",
+  "hand.title":"ไพ่ในมือ", "hand.hint":"(แตะไพ่เพื่อเลือก แล้วแตะช่องสีทองบนหนังสือพิมพ์)",
   "side.rivals":"บรรณาธิการคู่แข่ง", "side.cashier":"ฝ่ายการเงิน", "side.wire":"ข่าวด่วน",
   "ho.stop":"★ หยุดแท่นพิมพ์ ★", "ho.next":"ส่งสำนักงานหนังสือพิมพ์ให้", "ho.resume":"เล่นต่อ — ถึงตาของ",
   "ho.sub":"ตาที่ {n} คนอื่น ๆ กรุณาหันไปทางอื่น!", "ho.btn":"ฉันคือ {name} — เปิดโต๊ะของฉัน",
