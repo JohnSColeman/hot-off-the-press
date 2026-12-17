@@ -316,6 +316,21 @@ html:lang(th) .mini-paper .mn{line-height:1.45}
 <div id="modal" class="overlay hidden"><div class="modal" id="modal-body"></div></div>
 
 <script>
+// Safety net: if the game fails to start, show what went wrong instead of a blank page.
+window.addEventListener("error", function(ev){
+  if(window.__booted || document.getElementById("boot-fail")) return;
+  var d=document.createElement("div"); d.id="boot-fail";
+  d.style.cssText="position:fixed;inset:0;z-index:999;background:#2f3b33;color:#f4efe2;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center";
+  d.innerHTML='<div style="max-width:520px"><h2>Hot Off The Press! could not start</h2><p>ข่าวร้อนจากแท่นพิมพ์! เริ่มเกมไม่ได้</p>'+
+    '<p style="font-size:.85rem;opacity:.8">'+String(ev.message||"Unknown error").replace(/</g,"&lt;")+'</p>'+
+    '<p><button id="bf-reload" style="font-size:1rem;padding:8px 16px;margin:4px">Reload / โหลดใหม่</button>'+
+    '<button id="bf-reset" style="font-size:1rem;padding:8px 16px;margin:4px">Clear saved game &amp; reload / ล้างเกมที่บันทึกแล้วโหลดใหม่</button></p></div>';
+  document.body.appendChild(d);
+  document.getElementById("bf-reload").onclick=function(){ location.reload(); };
+  document.getElementById("bf-reset").onclick=function(){ try{ ["hotpress-save3","hotpress-lang","hotpress-sound"].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){} location.reload(); };
+});
+</script>
+<script>
 "use strict";
 /* =====================================================================
    HOT OFF THE PRESS!  — an original Fleet-Street newspaper card game
@@ -851,6 +866,13 @@ const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&
 const weighted = obj => { const keys=Object.keys(obj); const tot=keys.reduce((s,k)=>s+obj[k].w,0); let r=Math.random()*tot; for(const k of keys){ r-=obj[k].w; if(r<0) return k;} return keys[0]; };
 
 // ---------------------------------------------------------------- STATE
+// Storage can be blocked (private modes, "block all cookies", some installed-app settings):
+// every access goes through these, so the game still runs, just without saving.
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
 let G = null;              // whole game state (saved to localStorage)
 let selected = new Set();  // selected card ids
 let revealed = false;      // is the current editor's desk showing?
@@ -858,7 +880,7 @@ let uid = 1;
 const SAVE_KEY = "hotpress-save3";
 
 // ---------------------------------------------------------------- LANGUAGE
-let setupLang = (()=>{ try{ return localStorage.getItem("hotpress-lang") || ((navigator.language||"").toLowerCase().startsWith("th")?"th":"en"); }catch(e){ return "en"; } })();
+let setupLang = store.get("hotpress-lang") || ((navigator.language||"").toLowerCase().startsWith("th")?"th":"en");
 let langOverride = null;
 const inGame = () => G && !$("#game").classList.contains("hidden");
 // The language on screen: the current editor's language during play, the setup choice before it.
@@ -960,8 +982,8 @@ function drawCard(){
 const cur = () => G.players[G.order[G.turnIdx]];
 const pIndex = p => G.players.indexOf(p);
 function addLog(k, p={}){ if(G){ G.log.unshift({k,p}); if(G.log.length>250) G.log.pop(); } }
-function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({G,uid})); }catch(e){} }
-function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+function save(){ try{ store.set(SAVE_KEY, JSON.stringify({G,uid})); }catch(e){} }
+function clearSave(){ store.del(SAVE_KEY); }
 function rivalsInOrder(p){
   const seat=G.order.indexOf(pIndex(p)); const out=[];
   for(let k=1;k<G.order.length;k++){ const o=G.players[G.order[(seat+k)%G.order.length]]; if(!o.out) out.push(o); }
@@ -1006,7 +1028,7 @@ $("#setup-lang").onchange=()=>{
   const old=setupLang; setupLang=$("#setup-lang").value;
   // rows still on the old screen language follow the new one
   for(let i=0;i<6;i++) if(!langCache[i]||langCache[i]===old) langCache[i]=setupLang;
-  try{ localStorage.setItem("hotpress-lang", setupLang); }catch(e){}
+  store.set("hotpress-lang", setupLang);
   renderSetup();
 };
 $("#btn-shuffle-papers").onclick=()=>{ captureRows(); dealPapers(); renderSetup(); };
@@ -1033,13 +1055,15 @@ $("#btn-tip").onclick=()=>{
 };
 $("#btn-quit").onclick=()=>confirmBox(t("quit.confirm"), ()=>{ clearSave(); location.reload(); });
 $("#btn-resume").onclick=()=>{
-  const s=JSON.parse(localStorage.getItem(SAVE_KEY)); G=s.G; uid=s.uid;
+  let s=null; try{ s=JSON.parse(store.get(SAVE_KEY)); }catch(e){}
+  if(!s || !s.G || !s.G.players){ clearSave(); $("#resume-box").classList.add("hidden"); return; }   // unreadable save
+  G=s.G; uid=s.uid;
   $("#setup").classList.add("hidden"); $("#game").classList.remove("hidden");
   G.over ? showFinal() : startTurn(true);
 };
 $("#btn-discard-save").onclick=()=>{ clearSave(); $("#resume-box").classList.add("hidden"); };
 $("#btn-sound").onclick=()=>{
-  soundOn=!soundOn; localStorage.setItem(SOUND_KEY, soundOn?"on":"off");
+  soundOn=!soundOn; store.set(SOUND_KEY, soundOn?"on":"off");
   if(!soundOn) stopDialTone(); else { const ac=audio(); if(ac) click(ac, ac.currentTime, 0.3); }
   renderSoundBtn();
 };
@@ -1381,7 +1405,7 @@ function showFinal(){
 // When an editor picks up the phone, everyone hears the receiver click and
 // the dial tone, so the table knows a call to the Editor is coming.
 const SOUND_KEY="hotpress-sound";
-let soundOn = localStorage.getItem(SOUND_KEY)!=="off";
+let soundOn = store.get(SOUND_KEY)!=="off";
 let actx=null, dialTone=null;
 function audio(){
   if(!soundOn) return null;
@@ -1826,7 +1850,8 @@ document.addEventListener("click",()=>{ if(G && !G.over) keepAwake(); });
 
 // ---------------------------------------------------------------- BOOT
 dealPapers(); renderSetup();
-try{ if(localStorage.getItem(SAVE_KEY)) $("#resume-box").classList.remove("hidden"); }catch(e){}
+if(store.get(SAVE_KEY)) $("#resume-box").classList.remove("hidden");
+window.__booted=true;
 
 </script>
 </body>

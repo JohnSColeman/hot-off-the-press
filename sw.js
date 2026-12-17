@@ -1,5 +1,5 @@
 // Service worker: makes Hot Off The Press! work offline.
-const CACHE = "hotpress-v21";
+const CACHE = "hotpress-v22";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
@@ -25,7 +25,10 @@ self.addEventListener("fetch", e => {
   }
   if (url.origin !== location.origin) return;
   // App files: network first (so updates arrive), fall back to cache when offline.
-  e.respondWith(fetch(req).then(r => {
+  // "no-cache" makes the browser check with the server every time, so a new release is never hidden
+  // behind a stale HTTP cache.
+  // (A navigation request cannot be re-sent with options, so fetch its URL instead.)
+  e.respondWith(fetch(req.url, {cache: "no-cache", credentials: "same-origin"}).then(r => {
     if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return r;
   }).catch(() => caches.match(req, {ignoreSearch: true}).then(r => r || caches.match("./index.html"))));
