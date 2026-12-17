@@ -652,8 +652,8 @@ en:{
   "log.reserve":"<b>{name}</b> places {n} card(s) in reserve.",
   "log.exchange":"<b>{name}</b> exchanges a card.", "log.pass":"<b>{name}</b> passes.",
   "log.print":"<b>{name}</b> prints {story} in <i>{paper}</i>.",
-  "log.subst":"<b>{name}</b> substitutes copy: {story} ({amt}) replaces {story2} ({amt2}).",
-  "log.substLow":"<b>{name}</b>'s new story is worth less than those already printed, so it goes back to the pile.",
+  "log.subst":"<b>{name}</b> substitutes copy: {story} replaces {story2}.",
+  "log.substLow":"<b>{name}</b> keeps the copy already printed, and the new story goes back to the pile.",
   "log.tPrint":"★★★ <b>{name}</b> prints the Triple Star Story {story} in <i>{paper}</i>.",
   "log.tCol":"★★★ <b>{name}</b> prints a second Triple Star Story across the star column of <i>{paper}</i>.",
   "log.tSubst":"★★★ <b>{name}</b> substitutes a more valuable Triple Star Story.",
@@ -778,8 +778,8 @@ th:{
   "log.reserve":"<b>{name}</b> วางไพ่ {n} ใบไว้ในเขตสำรอง",
   "log.exchange":"<b>{name}</b> แลกไพ่หนึ่งใบ", "log.pass":"<b>{name}</b> ผ่าน",
   "log.print":"<b>{name}</b> ตีพิมพ์ {story} ใน <i>{paper}</i>",
-  "log.subst":"<b>{name}</b> เปลี่ยนข่าว: {story} ({amt}) แทนที่ {story2} ({amt2})",
-  "log.substLow":"ข่าวใหม่ของ <b>{name}</b> มีมูลค่าน้อยกว่าข่าวที่ตีพิมพ์แล้ว จึงกลับเข้ากอง",
+  "log.subst":"<b>{name}</b> เปลี่ยนข่าว: {story} แทนที่ {story2}",
+  "log.substLow":"<b>{name}</b> เก็บข่าวที่ตีพิมพ์แล้วไว้ และข่าวใหม่กลับเข้ากอง",
   "log.tPrint":"★★★ <b>{name}</b> ตีพิมพ์ข่าวสามดาว {story} ใน <i>{paper}</i>",
   "log.tCol":"★★★ <b>{name}</b> ตีพิมพ์ข่าวสามดาวใบที่สองคร่อมคอลัมน์ดาวของ <i>{paper}</i>",
   "log.tSubst":"★★★ <b>{name}</b> เปลี่ยนเป็นข่าวสามดาวที่มีมูลค่าสูงกว่า",
@@ -1526,7 +1526,7 @@ function pcardHTML(c, small){
    <div class="corner br" style="color:${ct.color}">${corner}</div></div>`;
 }
 const POS={g1:[1,1],t:[2,1],g2:[3,1],c1:[1,2],s1:[2,2],c2:[3,2],a1:[1,3],s2:[2,3],a2:[3,3]};
-function slotHTML(pp, pIdx, id, claimKind){
+function slotHTML(pp, pIdx, id, claimKind, hide){
   const e=pp.slots[id]; const kind=SLOT_KIND[id]; const d=SLOT_DEFS[kind];
   if(e && e.ref) return "";
   const [c,r]=POS[id]; let pos=`grid-column:${c};grid-row:${r}`;
@@ -1538,7 +1538,7 @@ function slotHTML(pp, pIdx, id, claimKind){
     return `<div class="slot filled ${dd.cls} ${k==="triple"?"col-triple":""} ${valid?"valid":""}" style="${pos}" data-paper="${pIdx}" data-slot="${id}">
       <div class="mini-head">${head}</div>
       <div class="mini-title" style="color:#111">${esc(tx.head)}</div><div class="mini-body">${esc(tx.body.join(" "))}</div>
-      <span class="badge">${money(s.value)}</span>${valid?`<div class="stamp">${t("slot.substitute")}</div>`:""}</div>`;
+      ${hide?"":`<span class="badge">${money(s.value)}</span>`}${valid?`<div class="stamp">${t("slot.substitute")}</div>`:""}</div>`;
   }
   const reqTxt = kind==="triple" ? t("slot.tripleReq") : d.req.map(rq=>esc(cardName(rq))).join("<br>");
   const sym = kind==="star"||kind==="triple" ? (kind==="triple"?"★★★":"★") : kind==="advert" ? '<span class="tri"></span>' : '<span class="dot"></span>';
@@ -1547,13 +1547,15 @@ function slotHTML(pp, pIdx, id, claimKind){
   return `<div class="slot ${valid?"valid":""} ${kind==="star"||kind==="triple"?"col-triple":""}" style="${pos}" data-paper="${pIdx}" data-slot="${id}">
     <div class="req">${reqTxt}</div>${colHint}<div class="sym ${d.cls}">${sym}</div><div class="lbl ${d.cls}">${lbl}</div></div>`;
 }
-function paperHTML(pp, pIdx, claimKind){
-  const cells=SLOT_IDS.map(id=>slotHTML(pp,pIdx,id,claimKind)).join("");
+// hide = true for a rival's paper: story values and the page total stay secret
+// (Waddington rule 8: an editor looks at their own values "without letting the other players see").
+function paperHTML(pp, pIdx, claimKind, hide){
+  const cells=SLOT_IDS.map(id=>slotHTML(pp,pIdx,id,claimKind,hide)).join("");
   const filled=SLOT_IDS.filter(id=>pp.slots[id]).length;
   const val=SLOT_IDS.reduce((s,id)=>s+(pp.slots[id]&&!pp.slots[id].ref?pp.slots[id].story.value:0),0);
   const tag=lang()==="en"?paperTag(pp.np).toUpperCase():paperTag(pp.np);
   return `<div class="newspaper"><div class="mast"><div class="name masthead-font">${esc(paperName(pp.np))}</div>
-    <div class="tag"><span>${t("paper.spaces",{n:filled})}</span><span>${esc(tag)}</span><span>${money(val)}</span></div></div>
+    <div class="tag"><span>${t("paper.spaces",{n:filled})}</span><span>${esc(tag)}</span><span>${hide?"":money(val)}</span></div></div>
     <div class="board">${cells}</div></div>`;
 }
 function reserveHTML(p, mine){
@@ -1628,7 +1630,7 @@ function render(){
     ${reserveHTML(o,false)}</div>`).join("");
   opp.querySelectorAll(".opp").forEach(box=>{
     const o=G.players[+box.dataset.op];
-    box.querySelectorAll(".mini-paper").forEach(m=>m.onclick=()=>{ openModal(paperHTML(o.papers[+m.dataset.pp],-1,null)+`<div style="text-align:right;margin-top:8px"><button class="primary" id="mp-ok">${t("btn.close")}</button></div>`); $("#mp-ok").onclick=()=>closeModal(); });
+    box.querySelectorAll(".mini-paper").forEach(m=>m.onclick=()=>{ openModal(paperHTML(o.papers[+m.dataset.pp],-1,null,!G.over)+`<div style="text-align:right;margin-top:8px"><button class="primary" id="mp-ok">${t("btn.close")}</button></div>`); $("#mp-ok").onclick=()=>closeModal(); });
     box.querySelectorAll(".pick .pcard[data-id]").forEach(c=>{ c.onclick=()=>toggleSel(c.dataset.id); if(selected.has(c.dataset.id)) c.classList.add("sel"); });
   });
 
