@@ -18,6 +18,9 @@ const URL='file://'+path.resolve(__dirname,'../game.html');
  for(let step=0;step<4000;step++){
    const st=await p.evaluate(()=>({over:G.over, ho:!document.querySelector('#handover').classList.contains('hidden'), modal:!document.querySelector('#modal').classList.contains('hidden'), played:G.played}));
    if(st.over) break;
+   // a value missing from a view must never reach the screen as text
+   const bad=await p.evaluate(()=>{ const m=document.body.innerText.match(/.{0,40}\b(undefined|NaN)\b.{0,20}/); return m&&m[0]; });
+   if(bad && !errs.includes('shown: '+bad)) errs.push('shown: '+bad);
    if(st.ho){ await p.waitForSelector('#btn-reveal:not([disabled])'); await p.click('#btn-reveal'); continue; }
    if(st.modal){
      const ids=await p.evaluate(()=>[...document.querySelectorAll('#modal-body button')].map(b=>b.id||b.dataset.i||b.dataset.r||b.textContent));

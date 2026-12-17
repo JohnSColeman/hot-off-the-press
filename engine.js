@@ -69,13 +69,18 @@ function newPending(G, obj){ G.pid=(G.pid||0)+1; G.pending=Object.assign({id:G.p
 function buildDeck(G){
   const d=[]; let tn=0;
   for(const type in E.DECK_MAKEUP) for(let i=0;i<E.DECK_MAKEUP[type];i++){
-    const c={id:"c"+(G.uid++), type}; if(type==="TEL") c.num=E.TEL_NUMBERS[(tn++)%E.TEL_NUMBERS.length]; d.push(c);
+    const c={type}; if(type==="TEL") c.num=E.TEL_NUMBERS[(tn++)%E.TEL_NUMBERS.length]; d.push(c);
   }
-  return shuffle(d);
+  // ids are given after shuffling, so a card's id says nothing about what it is
+  return shuffle(d).map(c=>Object.assign({id:"c"+(G.uid++)}, c));
 }
 function buildStories(){
   const decks={};
-  for(const k in E.STORY_COUNTS){ const a=[]; for(let i=0;i<E.STORY_COUNTS[k];i++) a.push({id:k+i, kind:k, i, value:E.VALUES[k][i%E.VALUES[k].length]}); decks[k]=shuffle(a); }
+  for(const k in E.STORY_COUNTS){
+    // values are dealt to the headlines at random, so a headline (which rivals see) never gives away its value
+    const n=E.STORY_COUNTS[k], vals=shuffle(Array.from({length:n},(_,i)=>E.VALUES[k][i%E.VALUES[k].length]));
+    const a=[]; for(let i=0;i<n;i++) a.push({id:k+i, kind:k, i, value:vals[i]}); decks[k]=shuffle(a);
+  }
   return decks;
 }
 function emptySlots(){ const s={}; E.SLOT_IDS.forEach(id=>s[id]=null); return s; }
@@ -191,7 +196,10 @@ function reserveOk(space, newCards){
   return E.STORY_KINDS.some(k=>isSubset(types, E.SLOT_DEFS[k].req));
 }
 E.reserveOk = reserveOk;
-E.canBuy = (G, seat) => P(G,seat).hand.length<E.HAND_SIZE && (G.deck.length+G.discard.length)>0;
+// A pile is an array in G and a count in a seat's view
+const pileN = x => typeof x==="number" ? x : x.length;
+E.pileN = pileN;
+E.canBuy = (G, seat) => P(G,seat).hand.length<E.HAND_SIZE && (pileN(G.deck)+pileN(G.discard))>0;
 function placedItems(G, seat){
   const items=[];
   P(G,seat).papers.forEach((pp,pi)=>{ for(const id in pp.slots){ const e=pp.slots[id]; if(e && !e.ref) items.push({pi,id,story:e.story}); } });
@@ -557,6 +565,59 @@ function answerPending(G, seat, a, pd){
   }
   return fail("err.waiting");
 }
+
+// ---------------------------------------------------------------- PER-SEAT VIEWS
+// What one seat may see. Same shape as G, so the screen and the rule checks it uses
+// (analyseClaim, canMakeSet, canBuy, validSpace, offersFor, totals) work on a view.
+//   own:    hand, reserve, papers with values, spares, cash
+//   rivals: name, cash, hand COUNT (handN), reserve (public), papers without values
+//   table:  pile counts, discard top, story-pile counts, log, turn, the pending decision
+// Rival values open up at the end of the game, and a bankrupt editor's copy is
+// "turned over" (Waddington rule 7) while offers are made for it.
+// seat -1 is the shared screen with nobody's hand showing.
+const copy = x => x==null ? x : JSON.parse(JSON.stringify(x));
+const noValue = s => { if(!s) return s; const c=Object.assign({}, s); delete c.value; return c; };
+function slotView(e, open){
+  if(!e) return null;
+  if(e.ref) return {ref:e.ref};
+  const o={story: open ? copy(e.story) : noValue(e.story)}; if(e.triple) o.triple=true; return o;
+}
+function pendingView(G, seat){
+  const pd=G.pending; if(!pd) return null;
+  const v=copy(pd);
+  if(pd.kind==="bkBid"){   // offers are made blind: a bidder sees only their own
+    v.bids={}; for(const id in pd.bids) if(pd.bids[id].includes(seat)) v.bids[id]=[seat];
+  }
+  return v;
+}
+E.viewFor = function(G, seat){
+  const pd=G.pending;
+  const shown = pd && (pd.kind==="bkBid" || pd.kind==="sellChoice") ? pd.seller : null;
+  const logP = p => { const o={}; for(const k in p) o[k] = k.startsWith("story") ? noValue(p[k]) : copy(p[k]); return o; };
+  return {
+    view:true, v:G.v, seat,
+    players: G.players.map((p,i)=>{
+      const mine=i===seat, open=mine || G.over || i===shown;
+      return {name:p.name, lang:p.lang, money:p.money, out:p.out,
+        handN:p.hand.length, hand: mine ? copy(p.hand) : [],
+        reserve: copy(p.reserve),
+        papers: p.papers.map(pp=>{ const slots={}; for(const id in pp.slots) slots[id]=slotView(pp.slots[id], open); return {np:pp.np, slots}; }),
+        sparesN:p.spares.length, spares: open ? copy(p.spares) : []};
+    }),
+    order:[...G.order], turnIdx:G.turnIdx, turnNo:G.turnNo, opts:copy(G.opts),
+    deck:G.deck.length, discard:G.discard.length, discardTop:copy(G.discard[G.discard.length-1]||null),
+    stories: Object.fromEntries(Object.keys(G.stories).map(k=>[k, G.stories[k].length])),
+    played:G.played, over:G.over, pressBy:G.pressBy, reason:copy(G.reason),
+    pending: pendingView(G, seat),
+    log: G.log.map(l=>({k:l.k, p:logP(l.p)}))
+  };
+};
+// Which of a move's effects reach a seat: a story card (with its value) and a
+// private message go only to the editor concerned; the others see the story without its value.
+E.fxFor = function(fx, seat){
+  return (fx||[]).filter(f=>f.k!=="flash" || f.seat===seat).map(f=>
+    f.k==="story" && f.seat!==seat ? Object.assign({}, f, {story:noValue(f.story)}) : f);
+};
 
 if(typeof module!=="undefined" && module.exports) module.exports=E; else root.HotEngine=E;
 })(typeof window!=="undefined" ? window : this);

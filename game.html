@@ -961,14 +961,21 @@ function applyStatic(){
 function langOptions(sel){ return Object.entries(LANGS).map(([k,v])=>`<option value="${k}"${k===sel?" selected":""}>${v}</option>`).join(""); }
 
 // ---------------------------------------------------------------- GAME STATE HELPERS
-const cur = () => G.players[E.cur(G)];
-const curSeat = () => E.cur(G);
-const pIndex = p => G.players.indexOf(p);
+// The screen draws only from a seat's VIEW of the game (E.viewFor), never from G itself:
+// the view holds that editor's own hand and values and only what the table may see of the others.
+// On one shared device the view comes straight from the engine; on separate phones it will
+// arrive over the network. viewOf() is the one bridge between the two.
+let V=null;   // the view on screen now
+const viewOf = seat => G ? E.viewFor(G, seat) : null;
+const screenSeat = () => G && revealed ? E.cur(G) : -1;   // -1: the table, no hand showing
+const cur = () => V.players[E.cur(V)];
+const curSeat = () => E.cur(V);
+const pIndex = p => V.players.indexOf(p);
 function save(){ try{ store.set(SAVE_KEY, JSON.stringify({G})); }catch(e){} }
 function clearSave(){ store.del(SAVE_KEY); }
 // The selected cards, with their owner as a player object (for the screen)
-function selInfo(){ return [...selected].map(id=>E.findCard(G,id)).filter(Boolean).map(s=>Object.assign({}, s, {owner:G.players[s.owner]})); }
-function analyseSel(){ const seat=curSeat(), a=E.analyseClaim(G, seat, [...selected]); if(a.error) a.error=t(a.error, a.p); return a; }
+function selInfo(){ return [...selected].map(id=>E.findCard(V,id)).filter(Boolean).map(s=>Object.assign({}, s, {owner:V.players[s.owner]})); }
+function analyseSel(){ const seat=curSeat(), a=E.analyseClaim(V, seat, [...selected]); if(a.error) a.error=t(a.error, a.p); return a; }
 
 // ---------------------------------------------------------------- SETUP UI
 let setupCount=3, setupPapers=[], nameCache=[], langCache=[];
@@ -1066,17 +1073,18 @@ function act(seat, a){
   if(!r.ok){ if(r.err) flash(t(r.err, r.p)); return r; }
   if(a.type==="claim"||a.type==="reserve"||a.type==="exchange"||a.type==="pass") selected.clear();
   save();
+  const W=viewOf(-1);   // what happens next on screen follows the table's view
   let story=null;
-  for(const f of r.fx){
+  for(const f of E.fxFor(r.fx, E.cur(W))){   // on one device, the screen belongs to the editor whose turn it is
     if(f.k==="sound") playOutcome(f.s);
-    else if(f.k==="flash") flash(withLang(G.players[f.seat].lang, ()=>t(f.key)));
+    else if(f.k==="flash") flash(withLang(W.players[f.seat].lang, ()=>t(f.key)));
     else if(f.k==="story") story=f;
   }
-  if(G.over){ stopDialTone(); showFinal(); return r; }
+  if(W.over){ stopDialTone(); showFinal(); return r; }
   if(r.fx.some(f=>f.k==="turn")){ startTurn(); return r; }
   render();
   // the same decision can move to the next person (e.g. the next bidder), so always redraw it
-  if(G.pending){ if(!r.fx.some(f=>f.k==="dialled")) syncPending(true); return r; }
+  if(W.pending){ if(!r.fx.some(f=>f.k==="dialled")) syncPending(true); return r; }
   closePrompt();
   if(cur().out){ showOut(); return r; }
   if(story) showStory(story.story, t(story.note.key, story.note.p||{}));
@@ -1098,11 +1106,12 @@ function startTurn(resumed){
   save();
 }
 function showHandover(resumed){
+  V=viewOf(screenSeat());
   const p=cur();
   applyStatic();
   $("#handover-name").textContent=p.name;
   $("#handover-msg").textContent = resumed ? t("ho.resume") : t("ho.next");
-  $("#handover-sub").textContent = t("ho.sub",{n:G.turnNo});
+  $("#handover-sub").textContent = t("ho.sub",{n:V.turnNo});
   $("#handover-lang").innerHTML = langOptions(p.lang);
   const btn=$("#btn-reveal"); btn.disabled=true; btn.textContent=t("ho.btn",{name:p.name});
   $("#handover").classList.remove("hidden");
@@ -1122,7 +1131,7 @@ function showOut(){
 let promptId=null;   // the pending decision currently on screen
 function closePrompt(){ if(promptId!=null){ promptId=null; closeModal(true); } }
 function syncPending(force){
-  const pd=G.pending;
+  const pd=G && viewOf(-1).pending;   // each prompt then draws from the view of the seat that must answer
   if(!pd){ closePrompt(); return; }
   if(!force && promptId===pd.id) return;
   promptId=pd.id;
@@ -1131,21 +1140,21 @@ function syncPending(force){
 // Blocking: any rival with a full hand may discard it to stop the call.
 // The prompt is shown in every language used by the rivals who can answer it.
 function promptLinesDown(pd){
-  const p=G.players[pd.seat], rivals=pd.seats.filter(s=>!pd.declined.includes(s)).map(s=>G.players[s]);
+  const W=viewOf(-1), p=W.players[pd.seat], seats=pd.seats.filter(s=>!pd.declined.includes(s)), rivals=seats.map(s=>W.players[s]);
   const kind=pd.storyKind, set=pd.set;
   const langs=[...new Set(rivals.map(r=>r.lang))];
   const blocks=langs.map(l=>withLang(l,()=>`<div class="ld-block"><h2>${t("ld.title",{name:p.name})}</h2>
      <p>${t("ld.laid",{name:p.name, kind, raw:set.map(c=>esc(cardName(c.type))+(c.num?" "+c.num:"")).join(", ")})}</p>
      <p>${t("ld.explain",{amt:CARD_PRICE})}</p></div>`)).join("");
   openModal(`${blocks}
-   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${rivals.map(r=>`<button class="danger" data-r="${pIndex(r)}">${withLang(r.lang,()=>t("ld.btn",{name:r.name}))}</button>`).join("")}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${rivals.map((r,i)=>`<button class="danger" data-r="${seats[i]}">${withLang(r.lang,()=>t("ld.btn",{name:r.name}))}</button>`).join("")}</div>
    <div style="text-align:center;margin-top:14px"><button class="primary" id="ld-no">${langs.map(l=>withLang(l,()=>t("ld.no"))).join(" / ")}</button></div>`, true, true);
   startDialTone();   // the receiver comes off the hook as soon as the call is announced
   $("#ld-no").onclick=()=>act(-1, {type:"ldTimeout"});   // tone carries on into the telephone
   document.querySelectorAll("#modal-body [data-r]").forEach(b=>b.onclick=()=>{ promptId=null; closeModal(); act(+b.dataset.r, {type:"block"}); });
 }
 function promptPhone(pd){
-  const p=G.players[pd.seat], pp=p.papers[pd.paper];
+  const W=viewOf(pd.seat), p=W.players[pd.seat], pp=p.papers[pd.paper];
   openModal(`<h2>${t("ph.title")}</h2>
    <p>${t("ph.filing",{name:p.name, kind:pd.storyKind, paper:pp.np, n:pd.tel})}</p>
    <div id="phone-wrap">${legendHTML()}${phoneSVG()}<div id="dial-result"></div></div>
@@ -1161,9 +1170,9 @@ function promptPhone(pd){
     setTimeout(()=>{ $("#dial").style.transform="rotate(0deg)"; },1200);
     const r=act(pd.seat, {type:"dial"});
     if(!r.ok) return;
-    const o=G.pending; promptId=o.id;
+    const o=viewOf(pd.seat).pending; promptId=o.id;
     // the answer (and its sound) comes once dialling has finished
-    setTimeout(()=>{ if(G.pending===o) showAnswer(o, true); }, Math.max(3000, Math.round(dialSecs(pd.tel)*1000)+500));
+    setTimeout(()=>{ const now=viewOf(pd.seat); if(now && now.pending && now.pending.id===o.id) showAnswer(o, true); }, Math.max(3000, Math.round(dialSecs(pd.tel)*1000)+500));
   };
 }
 function showAnswer(o, sound){
@@ -1181,7 +1190,7 @@ function showAnswer(o, sound){
 }
 // A Star story displaced by a second Triple Star, offered to one rival (in turn order).
 function promptStarOffer(pd){
-  const r=G.players[pd.seat], seller=G.players[pd.seller], story=pd.stories[0];
+  const W=viewOf(pd.seat), r=W.players[pd.seat], seller=W.players[pd.seller], story=W.pending.stories[0];
   withLang(r.lang, ()=>openModal(`<h2>${t("sale.title",{amt:story.value})}</h2>${storyCardHTML(story)}
     <p style="text-align:center;font-family:Oswald,Kanit;font-size:1.1rem">${t("sale.ask",{name:r.name, kind:story.kind, name2:seller.name, amt:story.value, raw:t("why.displaced")})}</p>
     <div style="text-align:center"><button id="sale-no">${t("sale.no")}</button> <button class="primary" id="sale-yes">${t("sale.yes",{name:r.name})}</button></div>`, true, true));
@@ -1191,8 +1200,9 @@ function promptStarOffer(pd){
 // Bankruptcy (Waddington rule 7): each rival who can take a story may offer for one.
 // On one device they are asked in turn order; their offers can arrive in any order.
 function promptBid(pd){
-  const p=G.players[pd.seller], seat=pd.bidders.find(s=>pd.waiting.includes(s)), r=G.players[seat];
-  const items=E.placedItems(G, pd.seller).filter(it=>r.money>=it.story.value && E.freeSlotFor(G, seat, it.story.kind));
+  const seat=pd.bidders.find(s=>pd.waiting.includes(s)), W=viewOf(seat), p=W.players[pd.seller], r=W.players[seat];
+  // the bankrupt editor's copy is turned over, so its values are in every view while offers are made
+  const items=E.placedItems(W, pd.seller).filter(it=>r.money>=it.story.value && E.freeSlotFor(W, seat, it.story.kind));
   withLang(r.lang, ()=>openModal(`<h2>${t("bk.bidTitle",{name:p.name})}</h2>
     <p>${t("bk.bidText",{name:p.name, amt:pd.cost, amt2:p.money})}</p>
     <p>${t("bk.bidAsk",{name:r.name})}</p>
@@ -1202,12 +1212,13 @@ function promptBid(pd){
   $("#bk-pass").onclick=()=>act(seat, {type:"noBid"});
 }
 function promptSell(pd){
-  const p=G.players[pd.seller], offers=E.offersFor(G, pd);
+  const W=viewOf(pd.seller); pd=W.pending;
+  const p=W.players[pd.seller], offers=E.offersFor(W, pd);
   withLang(p.lang, ()=>openModal(`<h2>${t("bk.title",{name:p.name})}</h2>
     <p>${t("bk.offersText",{name:p.name, amt:pd.cost, amt2:p.money})}</p>
     ${p.hand.length?"":`<p style="color:var(--red)">${t("bk.lastChance")}</p>`}
     <div style="display:flex;flex-direction:column;gap:6px">${offers.map((o,i)=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-o="${i}">
-      <span>${t("bk.item",{story:o.story, kind:o.story.kind, amt:o.story.value})} — ${t("bk.offerFrom",{name:G.players[o.buyer].name})}${o.others.length?` <small>${t("bk.pref",{raw:o.others.map(x=>esc(G.players[x].name)).join(", ")})}</small>`:""}</span></label>`).join("")}</div>
+      <span>${t("bk.item",{story:o.story, kind:o.story.kind, amt:o.story.value})} — ${t("bk.offerFrom",{name:W.players[o.buyer].name})}${o.others.length?` <small>${t("bk.pref",{raw:o.others.map(x=>esc(W.players[x].name)).join(", ")})}</small>`:""}</span></label>`).join("")}</div>
     <p id="bk-sum" style="font-family:Oswald,Kanit"></p>
     <div style="text-align:right"><button id="bk-none">${t("bk.sellNone")}</button> <button class="primary" id="bk-sell">${t("bk.sellSel")}</button></div>`, true, true));
   const boxes=[...document.querySelectorAll("#modal-body [data-o]")];
@@ -1221,14 +1232,15 @@ function promptSell(pd){
 // ---------------------------------------------------------------- GO TO PRESS / END
 function showFinal(){
   revealed=true; promptId=null; $("#handover").classList.add("hidden"); render();
-  const ranked=G.players.map((p,i)=>({p,...E.totals(G,i)})).sort((a,b)=>(a.p.out-b.p.out)||(b.total-a.total));
+  const W=viewOf(-1);   // at the end every value is open
+  const ranked=W.players.map((p,i)=>({p,i,...E.totals(W,i)})).sort((a,b)=>(a.p.out-b.p.out)||(b.total-a.total));
   const win=ranked[0];
-  const reason=G.reason ? t("fin.reason",{raw:t(G.reason.k, G.reason.p||{})}) : "";
+  const reason=W.reason ? t("fin.reason",{raw:t(W.reason.k, W.reason.p||{})}) : "";
   openModal(`<div style="text-align:center"><div style="font-family:Oswald,Kanit;letter-spacing:.3em;color:var(--red)">${t("ho.stop")}</div>
    ${reason?`<p style="font-family:Oswald,Kanit">${reason}</p>`:""}
    <h1 class="masthead-font" style="font-size:2.4rem;letter-spacing:0">${win.p.out?t("fin.folded"):t("fin.baron",{name:win.p.name})}</h1></div>
    <table class="score"><tr><th>#</th><th>${t("fin.h.editor")}</th><th>${t("fin.h.cash")}</th><th>${t("fin.h.stories")}</th><th>${t("fin.h.kept")}</th><th>${t("fin.h.total")}</th></tr>
-   ${ranked.map((r,i)=>`<tr><td>${r.p.out?"—":i+1}</td><td>${esc(r.p.name)}${G.pressBy===pIndex(r.p)?" 📰":""}${r.p.out?t("fin.bankrupt"):""}</td><td>${money(r.p.money)}</td><td>${money(r.stories)}</td><td>${money(r.spares)}</td><td><b>${money(r.p.out?0:r.total)}</b></td></tr>`).join("")}</table>
+   ${ranked.map((r,i)=>`<tr><td>${r.p.out?"—":i+1}</td><td>${esc(r.p.name)}${W.pressBy===r.i?" 📰":""}${r.p.out?t("fin.bankrupt"):""}</td><td>${money(r.p.money)}</td><td>${money(r.stories)}</td><td>${money(r.spares)}</td><td><b>${money(r.p.out?0:r.total)}</b></td></tr>`).join("")}</table>
    <p style="font-size:.8rem">${t("fin.note",{amt:PRESS_BONUS})}</p>
    <div style="text-align:right;margin-top:10px"><select id="fin-lang" aria-label="Language">${langOptions(lang())}</select> <button id="fin-view">${t("fin.view")}</button> <button class="primary" id="fin-new">${t("fin.new")}</button></div>`, true);
   $("#fin-new").onclick=()=>{ clearSave(); location.reload(); };
@@ -1506,33 +1518,33 @@ function paperHTML(pp, pIdx, claimKind, hide){
     <div class="board">${cells}</div></div>`;
 }
 function reserveHTML(p, mine){
-  const canScoop = !mine && revealed && !G.played && !G.over && cur().hand.some(c=>c.type==="SCOOP");
+  const canScoop = !mine && revealed && !V.played && !V.over && cur().hand.some(c=>c.type==="SCOOP");
   return `<div class="abeyance"><div class="ttl">${t("res.title")}</div><div class="formes">${[0,1].map(s=>`
     <div class="forme ${p.reserve[s].length?"":"empty"}" data-space="${s}">${p.reserve[s].map(c=>`<span class="${canScoop||mine?"pick":""}">${pcardHTML(c,true)}</span>`).join("")||`<span style="opacity:.5;font-family:Oswald,Kanit">${t("res.empty",{raw:"AB"[s]})}</span>`}
-    ${mine && revealed && !G.played && !G.over?`<button class="res-btn" data-res="${s}">${t("res.put")}</button>`:""}</div>`).join("")}</div>
+    ${mine && revealed && !V.played && !V.over?`<button class="res-btn" data-res="${s}">${t("res.put")}</button>`:""}</div>`).join("")}</div>
     ${canScoop&&(p.reserve[0].length||p.reserve[1].length)?`<div class="scoops">${t("res.scoopHint")}</div>`:""}</div>`;
 }
 // The story piles as horizontal bars, all on one scale (the largest full pile),
 // so each bar's length is proportional to the number of stories left in it.
 function storyBars(){
   const kinds=["gen","crime","star","triple","advert"];
-  const scale=Math.max(1, ...kinds.map(k=>Math.max(STORIES[k].length, G.stories[k].length)));
-  return `<div class="sp-bars">${kinds.map(k=>{ const n=G.stories[k].length;
+  const scale=Math.max(1, ...kinds.map(k=>Math.max(STORIES[k].length, V.stories[k])));
+  return `<div class="sp-bars">${kinds.map(k=>{ const n=V.stories[k];
     return `${(()=>{ const w=(100*n/scale).toFixed(1); return `<span class="sp-track"><span class="sp-bar sp-${k}" style="width:${w}%"></span><span class="sp-lbl" aria-hidden="true">${t("piles."+k)}</span><span class="sp-lbl on-bar" style="clip-path:inset(0 ${(100-w).toFixed(1)}% 0 0)">${t("piles."+k)}</span></span>`; })()}<span class="sp-n">${n}</span>`; }).join("")}</div>`;
 }
 function render(){
-  if(!G) return;
+  V=viewOf(screenSeat()); if(!V) return;
   applyStatic();
   const p=cur();
-  $("#round-pill").textContent=t("top.turn",{n:G.turnNo});
+  $("#round-pill").textContent=t("top.turn",{n:V.turnNo});
   $("#who").innerHTML = revealed ? t("top.desk",{name:p.name}) : t("top.waiting",{name:p.name});
   $("#my-cash").textContent = revealed ? t("top.cash",{amt:p.money}) : "";
-  const claimA = revealed && !G.played && !G.over && !G.pending ? analyseSel() : {error:""};
-  $(".hand-hint").classList.toggle("hidden", !(revealed && !G.played && !G.over && !G.pending && !p.out && E.canMakeSet(G, curSeat())));
+  const claimA = revealed && !V.played && !V.over && !V.pending ? analyseSel() : {error:""};
+  $(".hand-hint").classList.toggle("hidden", !(revealed && !V.played && !V.over && !V.pending && !p.out && E.canMakeSet(V, curSeat())));
   let help;
   if(!revealed) help=t("help.closed");
-  else if(G.over) help=t("help.over");
-  else if(G.played) help=t("help.played");
+  else if(V.over) help=t("help.over");
+  else if(V.played) help=t("help.played");
   else help=`${t("help.play")}<ul class="tip-list"><li>${t("help.playA")}</li><li>${t("help.playB")}</li><li>${t("help.playC")}</li></ul>${t("help.buy",{amt:CARD_PRICE})}`;
   currentHelp=help;
 
@@ -1550,23 +1562,23 @@ function render(){
   if(revealed){
     const order=Object.keys(CARD_TYPES);
     hand.innerHTML=[...p.hand].sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type)).map(c=>pcardHTML(c)).join("") || "<i>—</i>";
-  } else hand.innerHTML=p.hand.map(()=>`<div class="pcard back"></div>`).join("");
+  } else hand.innerHTML=Array.from({length:p.handN},()=>`<div class="pcard back"></div>`).join("");
   hand.querySelectorAll(".pcard[data-id]").forEach(c=>{ c.onclick=()=>toggleSel(c.dataset.id); if(selected.has(c.dataset.id)) c.classList.add("sel"); });
 
-  const top=G.discard[G.discard.length-1];
-  $("#piles").innerHTML=`<div class="pile"><div class="pcard back"></div><span class="count">${t("piles.draw",{n:G.deck.length})}</span></div>
-    <div class="pile">${top?pcardHTML(top):'<div class="pcard" style="opacity:.3"></div>'}<span class="count">${t("piles.discard",{n:G.discard.length})}</span></div>
+  const top=V.discardTop;
+  $("#piles").innerHTML=`<div class="pile"><div class="pcard back"></div><span class="count">${t("piles.draw",{n:V.deck})}</span></div>
+    <div class="pile">${top?pcardHTML(top):'<div class="pcard" style="opacity:.3"></div>'}<span class="count">${t("piles.discard",{n:V.discard})}</span></div>
     <div class="pile story-piles">${storyBars()}</div>`;
 
   const a=$("#actions"); a.innerHTML="";
-  if(revealed && !G.over){
-    if(!G.played){
+  if(revealed && !V.over){
+    if(!V.played){
       if(claimA.kind){ p.papers.forEach((pp,i)=>{ if(E.canClaimOn(pp,claimA.kind)) a.appendChild(el("button",{class:"primary act-claim",onclick:()=>claim(i)}, p.papers.length>1 ? t("act.callIn",{kind:claimA.kind, paper:pp.np}) : t("act.call",{kind:claimA.kind}))); }); }
       a.appendChild(el("button",{id:"act-exchange",onclick:exchange},t("act.exchange")));
       a.appendChild(el("button",{id:"act-clear",onclick:()=>{selected.clear();render();}},t("act.clear")));
       if(!p.hand.length) a.appendChild(el("button",{id:"act-pass",onclick:passTurn},t("act.pass")));
     } else a.appendChild(el("button",{id:"act-end",class:"danger",onclick:endTurn},t("act.end")));
-    if(E.canBuy(G, curSeat())) a.appendChild(el("button",{id:"act-buy",onclick:buyCard},t("act.buy",{amt:CARD_PRICE, n:HAND_SIZE-p.hand.length})));
+    if(E.canBuy(V, curSeat())) a.appendChild(el("button",{id:"act-buy",onclick:buyCard},t("act.buy",{amt:CARD_PRICE, n:HAND_SIZE-p.hand.length})));
     const sel=selInfo();
     const selTxt=sel.map(s=>esc(cardName(s.card.type))+(s.owner!==p?" "+t("sel.rivalRes",{name:s.owner.name}):s.loc==="res"?" "+t("sel.res"):"")).join(", ")||t("act.none");
     a.appendChild(el("div",{style:"width:100%;font-size:.8rem;color:#555"},
@@ -1578,24 +1590,24 @@ function render(){
   myRes.querySelectorAll("[data-res]").forEach(b=>b.onclick=()=>toReserve(+b.dataset.res));
 
   const opp=$("#opponents");
-  const others=G.order.map(i=>G.players[i]).filter(o=>!(revealed && o===p));
+  const others=V.order.map(i=>V.players[i]).filter(o=>!(revealed && o===p));
   opp.innerHTML=others.map(o=>`<div class="opp" data-op="${pIndex(o)}"><div class="nm"><span>${esc(o.name)}${o.out?t("opp.bankrupt"):""}</span><span class="cash">${money(o.money)}</span></div>
-    <div style="font-size:.72rem;font-family:Oswald,Kanit">${t("opp.cards",{n:o.hand.length})}</div>
+    <div style="font-size:.72rem;font-family:Oswald,Kanit">${t("opp.cards",{n:o.handN})}</div>
     <div class="mini-papers">${o.papers.map((pp,i)=>`<div class="mini-paper" data-pp="${i}"><div class="mn">${esc(paperName(pp.np))}</div><div class="mini-grid">${
       ["g1","t","g2","c1","s1","c2","a1","s2","a2"].map(id=>{ const e=pp.slots[id]; let c=""; if(e) c=(e.ref||e.triple||id==="t")?"f-triple":"f-"+e.story.kind; return `<div class="${c}"></div>`; }).join("")}</div></div>`).join("")}</div>
     ${reserveHTML(o,false)}</div>`).join("");
   opp.querySelectorAll(".opp").forEach(box=>{
-    const o=G.players[+box.dataset.op];
-    box.querySelectorAll(".mini-paper").forEach(m=>m.onclick=()=>{ openModal(paperHTML(o.papers[+m.dataset.pp],-1,null,!G.over)+`<div style="text-align:right;margin-top:8px"><button class="primary" id="mp-ok">${t("btn.close")}</button></div>`); $("#mp-ok").onclick=()=>closeModal(); });
+    const o=V.players[+box.dataset.op];
+    box.querySelectorAll(".mini-paper").forEach(m=>m.onclick=()=>{ openModal(paperHTML(o.papers[+m.dataset.pp],-1,null,!V.over)+`<div style="text-align:right;margin-top:8px"><button class="primary" id="mp-ok">${t("btn.close")}</button></div>`); $("#mp-ok").onclick=()=>closeModal(); });
     box.querySelectorAll(".pick .pcard[data-id]").forEach(c=>{ c.onclick=()=>toggleSel(c.dataset.id); if(selected.has(c.dataset.id)) c.classList.add("sel"); });
   });
 
   $("#cashier").innerHTML=`<div style="font-size:.8rem">${t("cash.info",{amt:CARD_PRICE, amt2:PRESS_BONUS})}</div>
-    <div style="margin-top:6px">${G.order.map(i=>G.players[i]).map(o=>`<div style="display:flex;justify-content:space-between;font-family:Oswald,Kanit;font-size:.85rem"><span>${esc(o.name)}${o.out?t("cash.out"):""}</span><span>${t("cash.row",{amt:o.money})}</span></div>`).join("")}</div>`;
-  $("#log").innerHTML=G.log.slice(0,90).map(l=>`<div>${t("log."+l.k, l.p)}</div>`).join("");
+    <div style="margin-top:6px">${V.order.map(i=>V.players[i]).map(o=>`<div style="display:flex;justify-content:space-between;font-family:Oswald,Kanit;font-size:.85rem"><span>${esc(o.name)}${o.out?t("cash.out"):""}</span><span>${t("cash.row",{amt:o.money})}</span></div>`).join("")}</div>`;
+  $("#log").innerHTML=V.log.slice(0,90).map(l=>`<div>${t("log."+l.k, l.p)}</div>`).join("");
 }
 function toggleSel(id){
-  if(!revealed || G.played || G.over || G.pending) return;
+  if(!revealed || V.played || V.over || V.pending) return;
   selected.has(id)?selected.delete(id):selected.add(id); render();
 }
 

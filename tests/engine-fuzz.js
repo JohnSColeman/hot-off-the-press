@@ -1,7 +1,9 @@
 // Plays many random games straight through the rules engine and checks the invariants after every move:
-// all 54 cards accounted for, every story accounted for, money only moving as the rules allow.
+// all 54 cards accounted for, every story accounted for, money only moving as the rules allow,
+// and every seat's view keeping hidden things hidden (view-privacy.js).
 // Usage: node tests/engine-fuzz.js [games=2000] [seed=1]
 const E = require("../engine.js");
+const {checkViews} = require("./view-privacy.js");
 const GAMES = +(process.argv[2]||2000);
 let seed = +(process.argv[3]||1);
 E.rng = () => { seed = (seed*1103515245+12345) % 2147483648; return seed/2147483648; };   // repeatable
@@ -83,7 +85,7 @@ for(let g=0; g<GAMES; g++){
   const n=2+Math.floor(E.rng()*5), per=E.rng()<.3?2:1;
   const papers=[...Array(15).keys()].sort(()=>E.rng()-.5);
   const G=E.newGame([...Array(n)].map((_,i)=>({name:"E"+i, lang:i%2?"th":"en", papers:papers.slice(i*per,i*per+per)})), {linesDown:E.rng()<.8});
-  check(G,"start");
+  check(G,"start"); checkViews(G,"start");
   let moves=0;
   while(!G.over && moves<4000){
     const before=JSON.stringify(G), mBefore=totalMoney(G);
@@ -97,7 +99,7 @@ for(let g=0; g<GAMES; g++){
     if(a.type==="block") stats.blocks++;
     if(a.type==="buyStar") stats.stars++;
     if(a.type==="sell" && a.stories.length) stats.sold++;
-    check(G, `game ${g} move ${moves} ${a.type}`);
+    check(G, `game ${g} move ${moves} ${a.type}`); checkViews(G, `game ${g} move ${moves} ${a.type}`);
     const dm=totalMoney(G)-mBefore;
     // money only leaves through card purchases, and only arrives through the press bonus
     if(dm!==0 && !(dm===-E.CARD_PRICE && (a.type==="buy"||a.type==="sell")) && !(dm===E.PRESS_BONUS) && !(dm===E.PRESS_BONUS-E.CARD_PRICE))
