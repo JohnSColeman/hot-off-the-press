@@ -321,7 +321,7 @@ html:lang(th) .mini-paper .mn{line-height:1.45}
    Plays to the classic 1950s newspaper-game mechanics.
    Pure JavaScript, single file. No dependencies.
    ===================================================================== */
-const START_MONEY=3000, HAND_SIZE=3, CARD_PRICE=100, PRESS_BONUS=1500;
+const START_MONEY=2500, HAND_SIZE=3, CARD_PRICE=100, PRESS_BONUS=2500;   // Waddington's rules
 const CARD_TYPES = {
   GR:   {name:"General Reporter", short:"GR",  color:"#c0392b", icon:"●"},
   CR:   {name:"Crime Reporter",   short:"CR",  color:"#222222", icon:"●"},
@@ -334,8 +334,8 @@ const CARD_TYPES = {
   SCOOP:{name:"SCOOP",            short:"SCOOP", color:"#111", icon:"!"}
 };
 // 54 cards: 51 staff & telephone cards + 3 special SCOOP cards
-const DECK_MAKEUP = {TEL:12, PH:12, GR:6, CR:6, SR:5, ART:4, SS:3, AA:3, SCOOP:3};
-const TEL_NUMBERS = [117,362,405,589,640,731,824,958];
+const DECK_MAKEUP = {TEL:8, PH:13, GR:6, CR:6, SR:5, ART:5, SS:4, AA:4, SCOOP:3};   // 54 cards
+const TEL_NUMBERS = [888,229,634,581,402,395,231,146];   // as on the Waddington telephone dial   // one Telephone card per number
 const SLOT_DEFS = {
   gen:    {label:"General Story",     req:["GR","PH","TEL"], base:400,  cls:"s-gen"},
   crime:  {label:"Crime Story",       req:["CR","PH","TEL"], base:500,  cls:"s-crime"},
@@ -363,9 +363,9 @@ const NEWSPAPERS = [
 ];
 // The Editor's answers (w = relative chance)
 const OUTCOMES = {
-  TRIPLE: {key:"★★★",  text:"Splendid! Take a Triple Star Story, or the story you dialled for.", w:9,  good:true},
+  TRIPLE: {key:"★★★",  text:"Splendid! Take a Triple Star Story in place of the story you dialled for.", w:9,  good:true},
   EXTRA:  {key:"EXTRA", text:"First-rate copy, special edition! Take your story and collect £200 from every editor.", w:9, good:true},
-  PRESS:  {key:"PRESS", text:"Your call: take your story, or send every paper to press and end the game.", w:8, good:true},
+  PRESS:  {key:"PRESS", text:"At your discretion: take your story, or send every paper to press and count up.", w:8, good:true},
   SYND:   {key:"SYND",  text:"Syndicated! Take your story and collect £500 from every editor.", w:6, good:true},
   OK:     {key:"OK",    text:"Passed for publication. Take your story.", w:30, good:true},
   SCRAP:  {key:"SCRAP", text:"The Editor doesn't care for it. No story.", w:14},
@@ -549,7 +549,7 @@ en:{
   "setup.resume":"Resume game", "setup.discard":"Discard it",
   "setup.players":"Number of players",
   "setup.editors":"Editors, languages &amp; newspapers",
-  "setup.editorsHint":"Type each editor's name, choose the language their turns are shown in, and pick their newspaper. Seating order is drawn at random when the game starts.",
+  "setup.editorsHint":"Type each editor's name, choose the language their turns are shown in, and pick their newspaper. Seats are drawn at random, and the dealer is chosen by telephone when the game starts.",
   "setup.papersPer":"Newspapers per editor:",
   "setup.per1":"One page each (standard rules)", "setup.per2":"Two pages each (house rule)",
   "setup.lines":"Allow “Lines Down!” blocking",
@@ -562,7 +562,7 @@ en:{
   "help.closed":"Desk closed.",
   "help.over":"The papers have gone to press. Here is your finished page.",
   "help.played":"Your play is complete. Press END TURN to hide your desk and pass to the next editor.",
-  "help.play":"Make ONE play: (a) select 3 cards that make up a story or advert, then tap a gold space; (b) select 1–2 cards and put them in reserve (replacements cost {amt} each); or (c) select 1 card and exchange it free of charge.",
+  "help.play":"Make ONE play: (a) select 3 cards that make up a story or advert, then tap a gold space; (b) select 1–2 cards and put them in reserve; or (c) select 1 card and exchange it free of charge. At any time in your turn you may buy cards at {amt} each to bring your hand back up to 3.",
   "hand.title":"Your hand <span style=\"font-weight:400;font-size:.75rem\">(tap cards to select them, then tap a gold space on your paper)</span>",
   "side.rivals":"Rival Editors", "side.cashier":"Cashier's Office", "side.wire":"News Wire",
   "ho.stop":"★ STOP PRESS ★", "ho.next":"Pass the newspaper office to", "ho.resume":"Resuming — it is the turn of",
@@ -572,7 +572,7 @@ en:{
   "piles.draw":"Draw pile ({n})", "piles.discard":"Discards ({n})", "piles.stories":"Story piles:",
   "piles.gen":"{n} general", "piles.crime":"{n} crime", "piles.star":"{n} star", "piles.triple":"{n} triple", "piles.advert":"{n} adverts",
   "act.call":"Call “Story!” — {kind}", "act.callIn":"Call “Story!” — {kind} in {paper}",
-  "act.exchange":"Exchange 1 card (free)", "act.clear":"Clear selection", "act.pass":"Pass", "act.end":"End turn &amp; hide my desk",
+  "act.exchange":"Exchange 1 card (free)", "act.buy":"Buy a card ({amt}) · {n} short", "act.clear":"Clear selection", "act.pass":"Pass", "act.end":"End turn &amp; hide my desk",
   "act.selected":"Selected: {raw}", "act.none":"none", "sel.rivalRes":"({name}'s reserve)", "sel.res":"(reserve)",
   "res.title":"TYPE FORME IN ABEYANCE · RESERVE", "res.empty":"Space {raw} — empty", "res.put":"Put selected here",
   "res.scoopHint":"You hold a SCOOP card: tap these cards to capture them.",
@@ -606,12 +606,12 @@ en:{
   "ph.title":"☎ Ring the Editor",
   "ph.filing":"<b>{name}</b> is filing a <b>{kind}</b> for <i>{paper}</i>. Dial <b>TEL {n}</b>.",
   "ph.dial":"Lift the receiver &amp; dial {n}", "ph.result":"TEL {n}: {outcome}",
-  "ph.takeKind":"Take the {kind}", "ph.takeTriple":"Take a ★★★ Triple Star Story", "ph.takeMine":"Take my story",
+  "ph.takeKind":"Take the {kind}", "ph.takeTriple":"Take a ★★★ Triple Star Story", "ph.takeMine":"Take my story", "ph.tripleCol":"Put a 2nd ★★★ across my Star spaces", "ph.tripleFull":"You already have two Triple Star stories, so this counts as a yes for your story.",
   "ph.goPress":"GO TO PRESS — end the game!", "ph.take":"Take the story", "ph.hangup":"Hang up",
   "outk.TRIPLE":"★★★","outk.EXTRA":"EXTRA","outk.PRESS":"PRESS","outk.SYND":"SYND","outk.OK":"OK","outk.SCRAP":"SCRAP","outk.LIBEL":"✗","outk.SEE":"!!!",
-  "out.TRIPLE":"Splendid! Take a Triple Star Story, or the story you dialled for.",
+  "out.TRIPLE":"Splendid! Take a Triple Star Story in place of the story you dialled for.",
   "out.EXTRA":"First-rate copy, special edition! Take your story and collect £200 from every editor.",
-  "out.PRESS":"Your call: take your story, or send every paper to press and end the game.",
+  "out.PRESS":"At your discretion: take your story, or instruct every paper to go to press and count up.",
   "out.SYND":"Syndicated! Take your story and collect £500 from every editor.",
   "out.OK":"Passed for publication. Take your story.",
   "out.SCRAP":"The Editor doesn't care for it. No story.",
@@ -620,7 +620,7 @@ en:{
   "note.advert":"Advertisement placed in {paper}. No telephone call needed.",
   "ld.title":"☎ {name} is about to ring the Editor…",
   "ld.laid":"{name} has laid down a <b>{kind}</b>: {raw}.",
-  "ld.explain":"Any rival may shout <b>“LINES DOWN!”</b> to block the call. The blocker throws away their whole hand. The caller loses these three cards. <i>Both</i> then have to buy new cards at {amt} each.",
+  "ld.explain":"Any rival may shout <b>“LINES DOWN!”</b> to block the call. The blocker throws away their whole hand. The caller loses these three cards. Both may buy new cards at {amt} each on their own turns. Only an editor holding a full hand of 3 can block.",
   "ld.btn":"{name}: LINES DOWN!", "ld.no":"No objection — put the call through",
   "sale.title":"For sale: {amt}",
   "sale.ask":"<b>{name}</b>, will you buy this {kind} from {name2} for {amt}? ({raw})",
@@ -631,7 +631,7 @@ en:{
   "bk.choose":"<b>{name}</b>, choose an item to offer:",
   "bk.item":"{story} — {kind} — {amt}",
   "bk.outTitle":"💀 {name} is bankrupt!",
-  "bk.outText":"{name} could not pay for new cards and no other editor would buy their stories, so they are out of the game.",
+  "bk.outText":"{name} could not pay for a new card and no other editor would buy their stories, so they are out of the game.",
   "bk.next":"Pass to the next editor",
   "fin.reason":"{raw} — every paper goes to press!", "fin.baron":"{name} is Press Baron!", "fin.folded":"Every paper has folded — nobody wins!",
   "fin.h.editor":"Editor", "fin.h.cash":"Cash", "fin.h.stories":"Stories on page", "fin.h.kept":"Kept (½)", "fin.h.total":"Total",
@@ -641,6 +641,7 @@ en:{
   "reason.last":"only one editor is left in business",
   "quit.confirm":"Quit this game? The saved game will be deleted.",
   "log.order":"Seats drawn at random. Order of play: {order}.",
+  "log.dealer":"☎ Everyone rings the Editor: <b>{name}</b> gets the first ★★★ and deals.",
   "log.reshuffle":"The draw pile ran out — the discards have been shuffled into a new draw pile.",
   "log.buy":"<b>{name}</b> buys {n} card(s) from the draw pile at {amt} each.",
   "log.collect":"<b>{name}</b> collects {amt} from the other editors ({why}).",
@@ -674,7 +675,7 @@ th:{
   "setup.resume":"เล่นต่อ", "setup.discard":"ลบทิ้ง",
   "setup.players":"จำนวนผู้เล่น",
   "setup.editors":"บรรณาธิการ ภาษา และหนังสือพิมพ์",
-  "setup.editorsHint":"พิมพ์ชื่อบรรณาธิการแต่ละคน เลือกภาษาที่จะแสดงในตาของเขา และเลือกหนังสือพิมพ์ ลำดับที่นั่งจะสุ่มเมื่อเริ่มเกม",
+  "setup.editorsHint":"พิมพ์ชื่อบรรณาธิการแต่ละคน เลือกภาษาที่จะแสดงในตาของเขา และเลือกหนังสือพิมพ์ ที่นั่งจะสุ่ม และเลือกผู้แจกไพ่ทางโทรศัพท์เมื่อเริ่มเกม",
   "setup.papersPer":"จำนวนหนังสือพิมพ์ต่อคน:",
   "setup.per1":"คนละหนึ่งหน้า (กติกามาตรฐาน)", "setup.per2":"คนละสองหน้า (กติกาเสริม)",
   "setup.lines":"อนุญาตให้ตัดสาย “สายขาด!”",
@@ -687,7 +688,7 @@ th:{
   "help.closed":"ปิดโต๊ะแล้ว",
   "help.over":"หนังสือพิมพ์เข้าแท่นพิมพ์แล้ว นี่คือหน้าหนังสือพิมพ์ฉบับสมบูรณ์ของคุณ",
   "help.played":"คุณเล่นครบแล้วในตานี้ กด “จบตา” เพื่อซ่อนโต๊ะและส่งให้บรรณาธิการคนถัดไป",
-  "help.play":"เล่นได้หนึ่งอย่าง: (ก) เลือกไพ่ 3 ใบที่ประกอบเป็นข่าวหรือโฆษณา แล้วแตะช่องสีทอง (ข) เลือกไพ่ 1–2 ใบเก็บเข้าเขตสำรอง (ซื้อไพ่ทดแทนใบละ {amt}) หรือ (ค) เลือกไพ่ 1 ใบเพื่อแลกฟรี",
+  "help.play":"เล่นได้หนึ่งอย่าง: (ก) เลือกไพ่ 3 ใบที่ประกอบเป็นข่าวหรือโฆษณา แล้วแตะช่องสีทอง (ข) เลือกไพ่ 1–2 ใบเก็บเข้าเขตสำรอง หรือ (ค) เลือกไพ่ 1 ใบเพื่อแลกฟรี ในตาของคุณ คุณซื้อไพ่ใบละ {amt} ได้ทุกเมื่อจนมีไพ่ในมือครบ 3 ใบ",
   "hand.title":"ไพ่ในมือ <span style=\"font-weight:400;font-size:.75rem\">(แตะไพ่เพื่อเลือก แล้วแตะช่องสีทองบนหนังสือพิมพ์)</span>",
   "side.rivals":"บรรณาธิการคู่แข่ง", "side.cashier":"ฝ่ายการเงิน", "side.wire":"ข่าวด่วน",
   "ho.stop":"★ หยุดแท่นพิมพ์ ★", "ho.next":"ส่งสำนักงานหนังสือพิมพ์ให้", "ho.resume":"เล่นต่อ — ถึงตาของ",
@@ -697,7 +698,7 @@ th:{
   "piles.draw":"กองจั่ว ({n})", "piles.discard":"กองทิ้ง ({n})", "piles.stories":"กองข่าว:",
   "piles.gen":"ทั่วไป {n}", "piles.crime":"อาชญากรรม {n}", "piles.star":"ดาวเด่น {n}", "piles.triple":"สามดาว {n}", "piles.advert":"โฆษณา {n}",
   "act.call":"ประกาศ “ข่าว!” — {kind}", "act.callIn":"ประกาศ “ข่าว!” — {kind} ใน {paper}",
-  "act.exchange":"แลกไพ่ 1 ใบ (ฟรี)", "act.clear":"ล้างการเลือก", "act.pass":"ผ่าน", "act.end":"จบตาและซ่อนโต๊ะ",
+  "act.exchange":"แลกไพ่ 1 ใบ (ฟรี)", "act.buy":"ซื้อไพ่ 1 ใบ ({amt}) · ขาด {n} ใบ", "act.clear":"ล้างการเลือก", "act.pass":"ผ่าน", "act.end":"จบตาและซ่อนโต๊ะ",
   "act.selected":"ที่เลือก: {raw}", "act.none":"ไม่มี", "sel.rivalRes":"(เขตสำรองของ {name})", "sel.res":"(เขตสำรอง)",
   "res.title":"แม่พิมพ์รอใช้ · เขตสำรอง", "res.empty":"ช่อง {raw} — ว่าง", "res.put":"วางไพ่ที่เลือกที่นี่",
   "res.scoopHint":"คุณมีไพ่สกู๊ป: แตะไพ่เหล่านี้เพื่อยึดมา",
@@ -731,12 +732,12 @@ th:{
   "ph.title":"☎ โทรหาบรรณาธิการ",
   "ph.filing":"<b>{name}</b> กำลังส่ง<b>{kind}</b>ให้ <i>{paper}</i> หมุนเบอร์ <b>{n}</b>",
   "ph.dial":"ยกหูและหมุน {n}", "ph.result":"โทร {n}: {outcome}",
-  "ph.takeKind":"รับ{kind}", "ph.takeTriple":"รับข่าวสามดาว ★★★", "ph.takeMine":"รับข่าวของฉัน",
+  "ph.takeKind":"รับ{kind}", "ph.takeTriple":"รับข่าวสามดาว ★★★", "ph.takeMine":"รับข่าวของฉัน", "ph.tripleCol":"วางข่าวสามดาวใบที่ 2 คร่อมช่องข่าวดาวเด่น", "ph.tripleFull":"คุณมีข่าวสามดาวสองใบแล้ว จึงนับเป็นคำตอบรับสำหรับข่าวของคุณ",
   "ph.goPress":"สั่งเข้าแท่นพิมพ์ — จบเกม!", "ph.take":"รับข่าว", "ph.hangup":"วางสาย",
   "outk.TRIPLE":"★★★","outk.EXTRA":"พิเศษ","outk.PRESS":"พิมพ์","outk.SYND":"ขายต่อ","outk.OK":"ผ่าน","outk.SCRAP":"ทิ้ง","outk.LIBEL":"✗","outk.SEE":"!!!",
-  "out.TRIPLE":"ยอดเยี่ยม! รับข่าวสามดาว หรือรับข่าวที่คุณโทรมาส่งก็ได้",
+  "out.TRIPLE":"ยอดเยี่ยม! รับข่าวสามดาวแทนข่าวที่คุณโทรมาส่ง",
   "out.EXTRA":"ข่าวชั้นหนึ่ง ออกฉบับพิเศษ! รับข่าวและเก็บเงิน 200 ปอนด์จากบรรณาธิการทุกคน",
-  "out.PRESS":"คุณเลือกได้: รับข่าว หรือสั่งทุกฉบับเข้าแท่นพิมพ์และจบเกม",
+  "out.PRESS":"แล้วแต่คุณ: รับข่าว หรือสั่งทุกฉบับเข้าแท่นพิมพ์และนับคะแนน",
   "out.SYND":"ขายลิขสิทธิ์ข่าวได้! รับข่าวและเก็บเงิน 500 ปอนด์จากบรรณาธิการทุกคน",
   "out.OK":"ผ่านการพิจารณาให้ตีพิมพ์ รับข่าวได้",
   "out.SCRAP":"บรรณาธิการไม่ชอบข่าวนี้ ไม่ได้ข่าว",
@@ -745,7 +746,7 @@ th:{
   "note.advert":"ลงโฆษณาใน {paper} แล้ว ไม่ต้องโทรศัพท์",
   "ld.title":"☎ {name} กำลังจะโทรหาบรรณาธิการ…",
   "ld.laid":"{name} วางไพ่<b>{kind}</b>: {raw}",
-  "ld.explain":"คู่แข่งคนใดก็ได้ตะโกน <b>“สายขาด!”</b> เพื่อตัดสายได้ ผู้ตัดสายต้องทิ้งไพ่ในมือทั้งหมด ผู้โทรเสียไพ่สามใบนี้ และ<i>ทั้งสองคน</i>ต้องซื้อไพ่ใหม่ใบละ {amt}",
+  "ld.explain":"คู่แข่งคนใดก็ได้ตะโกน <b>“สายขาด!”</b> เพื่อตัดสายได้ ผู้ตัดสายต้องทิ้งไพ่ในมือทั้งหมด ผู้โทรเสียไพ่สามใบนี้ ทั้งสองคนซื้อไพ่ใหม่ได้ใบละ {amt} ในตาของตนเอง เฉพาะบรรณาธิการที่ถือไพ่ครบ 3 ใบเท่านั้นที่ตัดสายได้",
   "ld.btn":"{name}: สายขาด!", "ld.no":"ไม่คัดค้าน — ต่อสายได้",
   "sale.title":"ขาย: {amt}",
   "sale.ask":"<b>{name}</b> คุณจะซื้อ{kind}นี้จาก {name2} ในราคา {amt} หรือไม่? ({raw})",
@@ -756,7 +757,7 @@ th:{
   "bk.choose":"<b>{name}</b> เลือกรายการที่จะเสนอขาย:",
   "bk.item":"{story} — {kind} — {amt}",
   "bk.outTitle":"💀 {name} ล้มละลาย!",
-  "bk.outText":"{name} ไม่มีเงินซื้อไพ่ใหม่ และไม่มีบรรณาธิการคนใดซื้อข่าวของเขา จึงต้องออกจากเกม",
+  "bk.outText":"{name} ไม่มีเงินซื้อไพ่ใบใหม่ และไม่มีบรรณาธิการคนใดซื้อข่าวของเขา จึงต้องออกจากเกม",
   "bk.next":"ส่งให้บรรณาธิการคนถัดไป",
   "fin.reason":"{raw} — ทุกฉบับเข้าแท่นพิมพ์!", "fin.baron":"{name} คือเจ้าพ่อสื่อ!", "fin.folded":"หนังสือพิมพ์ปิดตัวหมด — ไม่มีผู้ชนะ!",
   "fin.h.editor":"บรรณาธิการ", "fin.h.cash":"เงินสด", "fin.h.stories":"ข่าวบนหน้า", "fin.h.kept":"เก็บไว้ (½)", "fin.h.total":"รวม",
@@ -766,6 +767,7 @@ th:{
   "reason.last":"เหลือบรรณาธิการเพียงคนเดียวที่ยังไม่ล้มละลาย",
   "quit.confirm":"ออกจากเกมนี้? เกมที่บันทึกไว้จะถูกลบ",
   "log.order":"สุ่มที่นั่งแล้ว ลำดับการเล่น: {order}",
+  "log.dealer":"☎ ทุกคนโทรหาบรรณาธิการ: <b>{name}</b> ได้ ★★★ ก่อนและเป็นผู้แจกไพ่",
   "log.reshuffle":"กองจั่วหมด — นำกองทิ้งมาสับเป็นกองจั่วใหม่",
   "log.buy":"<b>{name}</b> ซื้อไพ่ {n} ใบจากกองจั่ว ใบละ {amt}",
   "log.collect":"<b>{name}</b> เก็บเงิน {amt} จากบรรณาธิการคนอื่น ({why})",
@@ -793,41 +795,43 @@ th:{
 // Full rules, one function per language (numbers come from the game constants)
 I18N.en["rules.html"] = () => `<h2>How to Play — Hot Off The Press!</h2>
   <p><b>Aim:</b> to own the best and richest newspaper when the papers go to press. Your final total is your cash plus the printed value of every story and advert on your page. General, Crime and Star stories vary in value; every Triple Star story is worth ${money(VALUES.triple[0])} and every advertisement ${money(VALUES.advert[0])}.</p>
-  <h3>Setup</h3><p>Each editor gets a blank newspaper page (or two, if you choose that option), ${money(START_MONEY)} in cash and ${HAND_SIZE} cards. Each editor also chooses English or Thai, and the screen switches to that language at the start of their turn. The order of play is drawn at random.</p>
+  <h3>Setup</h3><p>Each editor gets a blank newspaper page (or two, if you choose that option), ${money(START_MONEY)} in cash and ${HAND_SIZE} cards. Each editor also chooses English or Thai, and the screen switches to that language at the start of their turn. Seats are drawn at random. Everyone then rings the Editor: the first to get a ★★★ is the dealer (if several get one, they dial again), and play starts with the editor on the dealer's left.</p>
   <h3>The 54 cards</h3><p>Telephone ×${DECK_MAKEUP.TEL}, Photographer ×${DECK_MAKEUP.PH}, General Reporter ×${DECK_MAKEUP.GR}, Crime Reporter ×${DECK_MAKEUP.CR}, Star Reporter ×${DECK_MAKEUP.SR}, Artist ×${DECK_MAKEUP.ART}, Space Salesman ×${DECK_MAKEUP.SS}, Advertiser's Approval ×${DECK_MAKEUP.AA}, and 3 special <b>SCOOP</b> cards.</p>
   <h3>On your turn, make ONE play</h3><ol>
   <li><b>Claim a story.</b> Lay down the three cards shown on your page for that kind of story. They can come from your hand and your reserve.
     <ul><li>● General — General Reporter + Photographer + Telephone</li><li>● Crime — Crime Reporter + Photographer + Telephone</li>
     <li>★ Star — Star Reporter + Photographer + Telephone</li><li>▲ Advert — Artist + Space Salesman + Advertiser's Approval</li></ul>
-    For a story you ring the Editor on the number of your Telephone card. A favourable answer lets you take the top story of that pile and print it, then refill your hand to ${HAND_SIZE} for free. An unfavourable answer gets you no story: the three cards are still discarded, and you must <b>buy</b> replacements at ${money(CARD_PRICE)} each. Adverts need no call: take the top advert and refill for free.</li>
-  <li><b>Reserve.</b> Put one or two cards in your <i>Type Forme in Abeyance</i>. There are two reserve spaces, each holding up to two cards, and each space must be building towards one kind of story or advert. Then buy replacements at ${money(CARD_PRICE)} each. Reserve cards lie face up, stay there until they are used in a story, and can be stolen with a SCOOP.</li>
+    For a story you ring the Editor on the number of your Telephone card. A favourable answer lets you take the top story of that pile and print it, then refill your hand to ${HAND_SIZE} for free. An unfavourable answer gets you no story: the three cards are still discarded, and any replacements must be <b>bought</b> at ${money(CARD_PRICE)} each. Adverts need no call: take the top advert and refill for free.</li>
+  <li><b>Reserve.</b> Put one or two cards in your <i>Type Forme in Abeyance</i>. There are two reserve spaces, each holding up to two cards, and each space must be building towards one kind of story or advert. You may then buy one or two replacements at ${money(CARD_PRICE)} each. Reserve cards lie face up, stay there until they are used in a story, and can be stolen with a SCOOP.</li>
   <li><b>Exchange.</b> Discard one card and draw one, free of charge.</li></ol>
+  <h3>Buying cards</h3><p>Buying is never compulsory. Whenever you hold fewer than ${HAND_SIZE} cards you may, at any time in your own turn, buy cards from the draw pile at ${money(CARD_PRICE)} each, as many or as few as you like, up to ${HAND_SIZE} in your hand. Buying does not use up your play.</p>
   <h3>SCOOP cards</h3><p>A SCOOP can never be part of a story. Hold a SCOOP plus the right cards, and on your turn you can capture card(s) from a rival's reserve to finish a story or advert. You must play the set at once (ringing the Editor if it is a story). The SCOOP is then discarded and you refill to ${HAND_SIZE}.</p>
   <h3>The Editor's telephone</h3>${legendHTML()}
-  <h3>Triple Star stories</h3><p>You can only get these from a ★★★ answer on the phone. You may take one instead of the story you dialled for. The first goes in the Triple Star space. A second can go across the two Star spaces. If Star stories are already there, they are offered for sale at their printed value, starting with the editor on your left. An unsold one is kept and counts half its value at the end.</p>
+  <h3>Triple Star stories</h3><p>You can only get these from a ★★★ answer on the phone, and you take one in place of the story you dialled for. The first is compulsory and goes in the Triple Star space (top centre). A second is optional: you may put it across the two Star spaces, or take the story you dialled for instead. If you already have two, a ★★★ answer counts as a yes for your story. If Star stories are already there, they are offered for sale at their printed value, starting with the editor on your left. An unsold one is kept and counts half its value at the end.</p>
   <h3>Substitution of copy</h3><p>If both spaces for a kind of story are full, you may still claim another. Keep the two most valuable, and the cheapest goes back under its pile.</p>
-  <h3>Lines Down! (blocking)</h3><p>When a rival is about to ring the Editor, any other editor may throw away their whole hand to cut the lines. The caller loses their set, and both editors must buy new hands at ${money(CARD_PRICE)} a card.</p>
-  <h3>Bankruptcy</h3><p>If you cannot afford the cards you must buy, you have to sell published stories to other editors at their printed value, with the editor on your left asked first. If nobody buys, you are out of the game.</p>
-  <h3>Going to press</h3><p>The game ends when someone chooses GO TO PRESS after a PRESS answer, or when someone fills their whole page. That editor gets a ${money(PRESS_BONUS)} bonus. Everyone then adds their cash to the value of their printed stories, and the highest total wins. Going to press first does not guarantee a win!</p>`;
+  <h3>Lines Down! (blocking)</h3><p>When a rival is about to ring the Editor, any other editor holding a full hand of ${HAND_SIZE} cards may throw it all away to cut the lines. The caller loses their set, and both editors may buy new cards at ${money(CARD_PRICE)} each on their own turns.</p>
+  <h3>Bankruptcy</h3><p>If you cannot afford a card you buy, you have to sell published stories to other editors at their printed value, with the editor on your left asked first. If nobody buys, you are out of the game. An editor with no cards, no money for a card and no stories to sell also drops out.</p>
+  <h3>Going to press</h3><p>The game ends when an editor completely fills their page and calls "GONE TO PRESS"; that editor gets a ${money(PRESS_BONUS)} bonus. It also ends if an editor who gets the PRESS answer on the telephone chooses to send every paper to press, or if only one editor is left. Neither of those earns the bonus. Everyone then adds their cash to the value of their printed stories, and the highest total wins. Going to press first does not guarantee a win!</p>`;
 
 I18N.th["rules.html"] = () => `<h2>วิธีเล่น — ข่าวร้อนจากแท่นพิมพ์!</h2>
   <p><b>เป้าหมาย:</b> เป็นเจ้าของหนังสือพิมพ์ที่ดีที่สุดและร่ำรวยที่สุดเมื่อหนังสือพิมพ์เข้าแท่นพิมพ์ คะแนนสุดท้ายคือเงินสดรวมกับมูลค่าที่พิมพ์ไว้ของข่าวและโฆษณาทุกชิ้นบนหน้าหนังสือพิมพ์ของคุณ ข่าวทั่วไป ข่าวอาชญากรรม และข่าวดาวเด่นมีมูลค่าแตกต่างกัน ส่วนข่าวสามดาวทุกชิ้นมีมูลค่า ${money(VALUES.triple[0])} และโฆษณาทุกชิ้นมีมูลค่า ${money(VALUES.advert[0])}</p>
-  <h3>การเตรียมเกม</h3><p>บรรณาธิการแต่ละคนได้หน้าหนังสือพิมพ์เปล่าหนึ่งหน้า (หรือสองหน้า หากเลือกตัวเลือกนั้น) เงินสด ${money(START_MONEY)} และไพ่ ${HAND_SIZE} ใบ แต่ละคนเลือกภาษาไทยหรืออังกฤษได้ และหน้าจอจะเปลี่ยนเป็นภาษานั้นเมื่อเริ่มตาของเขา ลำดับการเล่นจะสุ่ม</p>
+  <h3>การเตรียมเกม</h3><p>บรรณาธิการแต่ละคนได้หน้าหนังสือพิมพ์เปล่าหนึ่งหน้า (หรือสองหน้า หากเลือกตัวเลือกนั้น) เงินสด ${money(START_MONEY)} และไพ่ ${HAND_SIZE} ใบ แต่ละคนเลือกภาษาไทยหรืออังกฤษได้ และหน้าจอจะเปลี่ยนเป็นภาษานั้นเมื่อเริ่มตาของเขา ที่นั่งจะสุ่ม จากนั้นทุกคนโทรหาบรรณาธิการ คนแรกที่ได้ ★★★ เป็นผู้แจกไพ่ (ถ้าได้หลายคน คนเหล่านั้นโทรใหม่) และเริ่มเล่นจากบรรณาธิการทางซ้ายของผู้แจก</p>
   <h3>ไพ่ 54 ใบ</h3><p>โทรศัพท์ ×${DECK_MAKEUP.TEL} ช่างภาพ ×${DECK_MAKEUP.PH} นักข่าวทั่วไป ×${DECK_MAKEUP.GR} นักข่าวอาชญากรรม ×${DECK_MAKEUP.CR} นักข่าวดาวเด่น ×${DECK_MAKEUP.SR} ศิลปิน ×${DECK_MAKEUP.ART} ฝ่ายขายพื้นที่ ×${DECK_MAKEUP.SS} ผู้ลงโฆษณาอนุมัติ ×${DECK_MAKEUP.AA} และไพ่พิเศษ <b>สกู๊ป</b> 3 ใบ</p>
   <h3>ในตาของคุณ ให้เล่นหนึ่งอย่าง</h3><ol>
   <li><b>ขอลงข่าว</b> วางไพ่สามใบตามที่ระบุบนหน้าหนังสือพิมพ์สำหรับข่าวประเภทนั้น ใช้ไพ่จากมือและจากเขตสำรองได้
     <ul><li>● ข่าวทั่วไป — นักข่าวทั่วไป + ช่างภาพ + โทรศัพท์</li><li>● ข่าวอาชญากรรม — นักข่าวอาชญากรรม + ช่างภาพ + โทรศัพท์</li>
     <li>★ ข่าวดาวเด่น — นักข่าวดาวเด่น + ช่างภาพ + โทรศัพท์</li><li>▲ โฆษณา — ศิลปิน + ฝ่ายขายพื้นที่ + ผู้ลงโฆษณาอนุมัติ</li></ul>
-    สำหรับข่าว ให้โทรหาบรรณาธิการตามเบอร์บนไพ่โทรศัพท์ ถ้าคำตอบเป็นผลดี ให้หยิบข่าวใบบนสุดของกองนั้นมาตีพิมพ์ แล้วเติมไพ่ในมือให้ครบ ${HAND_SIZE} ใบฟรี ถ้าคำตอบไม่เป็นผลดีจะไม่ได้ข่าว ไพ่สามใบยังต้องทิ้ง และต้อง<b>ซื้อ</b>ไพ่ทดแทนใบละ ${money(CARD_PRICE)} โฆษณาไม่ต้องโทร หยิบโฆษณาใบบนสุดแล้วเติมไพ่ฟรี</li>
-  <li><b>เก็บสำรอง</b> วางไพ่หนึ่งหรือสองใบใน<i>แม่พิมพ์รอใช้</i> (เขตสำรอง) มีสองช่อง แต่ละช่องเก็บได้ไม่เกินสองใบ และต้องสะสมไว้สำหรับข่าวหรือโฆษณาประเภทเดียว จากนั้นซื้อไพ่ทดแทนใบละ ${money(CARD_PRICE)} ไพ่สำรองหงายหน้าไว้ อยู่จนกว่าจะใช้ประกอบข่าว และถูกยึดได้ด้วยไพ่สกู๊ป</li>
+    สำหรับข่าว ให้โทรหาบรรณาธิการตามเบอร์บนไพ่โทรศัพท์ ถ้าคำตอบเป็นผลดี ให้หยิบข่าวใบบนสุดของกองนั้นมาตีพิมพ์ แล้วเติมไพ่ในมือให้ครบ ${HAND_SIZE} ใบฟรี ถ้าคำตอบไม่เป็นผลดีจะไม่ได้ข่าว ไพ่สามใบยังต้องทิ้ง และไพ่ทดแทนต้อง<b>ซื้อ</b>ใบละ ${money(CARD_PRICE)} โฆษณาไม่ต้องโทร หยิบโฆษณาใบบนสุดแล้วเติมไพ่ฟรี</li>
+  <li><b>เก็บสำรอง</b> วางไพ่หนึ่งหรือสองใบใน<i>แม่พิมพ์รอใช้</i> (เขตสำรอง) มีสองช่อง แต่ละช่องเก็บได้ไม่เกินสองใบ และต้องสะสมไว้สำหรับข่าวหรือโฆษณาประเภทเดียว จากนั้นจะซื้อไพ่ทดแทนหนึ่งหรือสองใบก็ได้ ใบละ ${money(CARD_PRICE)} ไพ่สำรองหงายหน้าไว้ อยู่จนกว่าจะใช้ประกอบข่าว และถูกยึดได้ด้วยไพ่สกู๊ป</li>
   <li><b>แลกไพ่</b> ทิ้งไพ่หนึ่งใบแล้วจั่วหนึ่งใบ ไม่เสียเงิน</li></ol>
+  <h3>การซื้อไพ่</h3><p>ไม่บังคับให้ซื้อไพ่ เมื่อใดที่คุณถือไพ่ไม่ถึง ${HAND_SIZE} ใบ คุณซื้อไพ่จากกองจั่วได้ใบละ ${money(CARD_PRICE)} ทุกเมื่อในตาของคุณ จะซื้อมากหรือน้อยก็ได้ จนมีไพ่ในมือ ${HAND_SIZE} ใบ การซื้อไพ่ไม่นับเป็นการเล่นในตานั้น</p>
   <h3>ไพ่สกู๊ป</h3><p>ไพ่สกู๊ปใช้ประกอบข่าวไม่ได้ ถ้าคุณถือไพ่สกู๊ปและไพ่ที่เหมาะสม ในตาของคุณสามารถยึดไพ่จากเขตสำรองของคู่แข่งมาประกอบข่าวหรือโฆษณาให้ครบได้ ต้องเล่นชุดนั้นทันที (และโทรหาบรรณาธิการถ้าเป็นข่าว) จากนั้นทิ้งไพ่สกู๊ปและเติมไพ่ให้ครบ ${HAND_SIZE} ใบ</p>
   <h3>โทรศัพท์ของบรรณาธิการ</h3>${legendHTML()}
-  <h3>ข่าวสามดาว</h3><p>ได้จากคำตอบ ★★★ ทางโทรศัพท์เท่านั้น คุณเลือกรับข่าวสามดาวแทนข่าวที่โทรมาส่งได้ ใบแรกลงในช่องข่าวสามดาว ใบที่สองลงคร่อมช่องข่าวดาวเด่นสองช่องได้ ถ้ามีข่าวดาวเด่นอยู่แล้ว ต้องเสนอขายในราคาที่พิมพ์ไว้ โดยเริ่มจากบรรณาธิการทางซ้ายของคุณ ข่าวที่ขายไม่ออกเก็บไว้ได้และนับครึ่งราคาเมื่อจบเกม</p>
+  <h3>ข่าวสามดาว</h3><p>ได้จากคำตอบ ★★★ ทางโทรศัพท์เท่านั้น และรับแทนข่าวที่โทรมาส่ง ใบแรกเป็นข้อบังคับและลงในช่องข่าวสามดาว (กลางด้านบน) ใบที่สองเลือกได้: วางคร่อมช่องข่าวดาวเด่นสองช่อง หรือรับข่าวที่โทรมาส่งแทน ถ้ามีสองใบแล้ว คำตอบ ★★★ นับเป็นคำตอบรับสำหรับข่าวของคุณ ถ้ามีข่าวดาวเด่นอยู่แล้ว ต้องเสนอขายในราคาที่พิมพ์ไว้ โดยเริ่มจากบรรณาธิการทางซ้ายของคุณ ข่าวที่ขายไม่ออกเก็บไว้ได้และนับครึ่งราคาเมื่อจบเกม</p>
   <h3>การเปลี่ยนข่าว</h3><p>ถ้าช่องของข่าวประเภทหนึ่งเต็มทั้งสองช่อง คุณยังขอลงข่าวประเภทนั้นได้ เก็บสองใบที่มีมูลค่าสูงสุด ใบที่ถูกที่สุดกลับไปไว้ใต้กอง</p>
-  <h3>สายขาด! (การตัดสาย)</h3><p>เมื่อคู่แข่งกำลังจะโทรหาบรรณาธิการ บรรณาธิการคนอื่นสามารถทิ้งไพ่ในมือทั้งหมดเพื่อตัดสายได้ ผู้โทรเสียชุดไพ่ และทั้งสองคนต้องซื้อไพ่ใหม่ใบละ ${money(CARD_PRICE)}</p>
-  <h3>การล้มละลาย</h3><p>ถ้าคุณไม่มีเงินซื้อไพ่ที่ต้องซื้อ ต้องขายข่าวที่ตีพิมพ์แล้วให้บรรณาธิการคนอื่นในราคาที่พิมพ์ไว้ โดยถามคนทางซ้ายก่อน ถ้าไม่มีใครซื้อ คุณต้องออกจากเกม</p>
-  <h3>การเข้าแท่นพิมพ์</h3><p>เกมจบเมื่อมีผู้เลือก “สั่งเข้าแท่นพิมพ์” หลังได้คำตอบ “พิมพ์” หรือเมื่อมีผู้ลงข่าวเต็มหน้า บรรณาธิการคนนั้นได้โบนัส ${money(PRESS_BONUS)} จากนั้นทุกคนรวมเงินสดกับมูลค่าข่าวที่ตีพิมพ์ ผู้ที่มีคะแนนรวมสูงสุดชนะ การเข้าแท่นพิมพ์ก่อนไม่ได้รับประกันว่าจะชนะ!</p>`;
+  <h3>สายขาด! (การตัดสาย)</h3><p>เมื่อคู่แข่งกำลังจะโทรหาบรรณาธิการ บรรณาธิการคนอื่นที่ถือไพ่ครบ ${HAND_SIZE} ใบสามารถทิ้งไพ่ในมือทั้งหมดเพื่อตัดสายได้ ผู้โทรเสียชุดไพ่ และทั้งสองคนซื้อไพ่ใหม่ได้ใบละ ${money(CARD_PRICE)} ในตาของตนเอง</p>
+  <h3>การล้มละลาย</h3><p>ถ้าคุณไม่มีเงินจ่ายค่าไพ่ที่ซื้อ ต้องขายข่าวที่ตีพิมพ์แล้วให้บรรณาธิการคนอื่นในราคาที่พิมพ์ไว้ โดยถามคนทางซ้ายก่อน ถ้าไม่มีใครซื้อ คุณต้องออกจากเกม บรรณาธิการที่ไม่มีไพ่ ไม่มีเงินซื้อไพ่ และไม่มีข่าวให้ขาย ก็ต้องออกจากเกมเช่นกัน</p>
+  <h3>การเข้าแท่นพิมพ์</h3><p>เกมจบเมื่อบรรณาธิการคนหนึ่งลงข่าวเต็มหน้าและประกาศ “เข้าแท่นพิมพ์แล้ว” บรรณาธิการคนนั้นได้โบนัส ${money(PRESS_BONUS)} เกมจบเช่นกันถ้าบรรณาธิการที่ได้คำตอบ “พิมพ์” ทางโทรศัพท์เลือกสั่งทุกฉบับเข้าแท่นพิมพ์ หรือถ้าเหลือบรรณาธิการเพียงคนเดียว ทั้งสองกรณีนี้ไม่มีโบนัส จากนั้นทุกคนรวมเงินสดกับมูลค่าข่าวที่ตีพิมพ์ ผู้ที่มีคะแนนรวมสูงสุดชนะ การเข้าแท่นพิมพ์ก่อนไม่ได้รับประกันว่าจะชนะ!</p>`;
 
 // ---------------------------------------------------------------- UTIL
 const $ = s => document.querySelector(s);
@@ -921,8 +925,19 @@ function newGame(players, opts){
     deck:buildDeck(), discard:[], stories:buildStories(),
     played:false, log:[], over:false, pressBy:null, reason:null, viewLang:null
   };
-  G.order = shuffle(G.players.map((_,i)=>i));
+  G.order = shuffle(G.players.map((_,i)=>i));   // seats round the table
+  // Waddington rule 2: everyone telephones; the first to get a Triple Star deals
+  // (ties dial again). Play starts with the editor on the dealer's left.
+  let callers=[...G.order], dealer=null, calls=0;
+  while(dealer===null && calls<500){
+    const hits=callers.filter(()=>{ calls++; return weighted(OUTCOMES)==="TRIPLE"; });
+    if(hits.length===1) dealer=hits[0]; else if(hits.length>1) callers=hits;
+  }
+  if(dealer===null) dealer=G.order[0];
+  const ds=G.order.indexOf(dealer);
+  G.order=[...G.order.slice(ds+1), ...G.order.slice(0, ds+1)];   // dealer's left first, dealer last
   for(let r=0;r<HAND_SIZE;r++) for(const pi of G.order) G.players[pi].hand.push(drawCard());
+  addLog("dealer",{name:G.players[dealer].name});
   addLog("order",{order:G.order.map(i=>G.players[i].name)});
 }
 function drawCard(){
@@ -1045,7 +1060,12 @@ function endTurn(){
   revealed=false; selected.clear(); $("#hand").innerHTML="";
   const active=G.players.filter(p=>!p.out);
   if(active.length<2){ goToPress(active[0]||null, {k:"reason.last"}); return; }
-  do { G.turnIdx=(G.turnIdx+1)%G.order.length; } while(cur().out);
+  do {
+    do { G.turnIdx=(G.turnIdx+1)%G.order.length; } while(cur().out);
+    if(stuck(cur())) eliminate(cur());
+    const left=G.players.filter(p=>!p.out);
+    if(left.length<2){ goToPress(left[0]||null, {k:"reason.last"}); return; }
+  } while(cur().out);
   G.turnNo++;
   startTurn();
 }
@@ -1118,12 +1138,25 @@ function collectFromAll(p, amt, why){
   let tot=0; G.players.forEach(o=>{ if(o!==p && !o.out){ const a=Math.min(o.money,amt); o.money-=a; p.money+=a; tot+=a; } });
   addLog("collect",{name:p.name, amt:tot, why});
 }
+// Free refills (a printed story or advert) fill the hand straight away.
+// Paid replacements are optional: the editor buys them "at will" with the Buy button
+// (see buyCard), as many or as few as they like, now or on a later turn.
 function refill(p, paid, then){
-  const need=Math.max(0, HAND_SIZE-p.hand.length);
-  const doDraw=()=>{ let n=0; for(let i=0;i<need;i++){ const c=drawCard(); if(c){ p.hand.push(c); n++; } } return n; };
-  if(!paid || need===0){ doDraw(); then(true); return; }
-  ensureFunds(p, need*CARD_PRICE, ()=>{ const n=doDraw(); p.money+=(need-n)*CARD_PRICE; addLog("buy",{name:p.name, n, amt:CARD_PRICE}); then(true); }, ()=>then(false));
+  if(!paid){ const need=Math.max(0, HAND_SIZE-p.hand.length); for(let i=0;i<need;i++){ const c=drawCard(); if(c) p.hand.push(c); } }
+  then(true);
 }
+function canBuy(p){ return p.hand.length<HAND_SIZE && (G.deck.length+G.discard.length)>0; }
+function buyCard(){
+  const p=cur();
+  if(!revealed || G.over || p.out || !canBuy(p)) return;
+  ensureFunds(p, CARD_PRICE, ()=>{
+    const c=drawCard();
+    if(c){ p.hand.push(c); addLog("buy",{name:p.name, n:1, amt:CARD_PRICE}); } else p.money+=CARD_PRICE;
+    render(); save();
+  }, ()=>{ markPlayed(); });
+}
+// An editor with no cards, no money for a card and nothing left to sell cannot carry on.
+function stuck(p){ return !p.out && p.hand.length===0 && p.money<CARD_PRICE && placedItems(p).length===0; }
 function ensureFunds(p, cost, ok, out){
   if(p.money>=cost){ p.money-=cost; ok(); return; }
   bankruptcySale(p, cost, ok, out, new Set());
@@ -1217,7 +1250,7 @@ function claim(paperIdx){
 // Blocking: any rival may discard their whole hand to stop the call.
 // The prompt is shown in every language used by the rivals who can answer it.
 function linesDown(p, set, proceed){
-  const rivals=rivalsInOrder(p).filter(r=>r.hand.length>0);
+  const rivals=rivalsInOrder(p).filter(r=>r.hand.length>=HAND_SIZE);   // only an editor with a full hand can block
   if(!rivals.length){ proceed(); return; }
   const kind=matchKind(set.map(c=>c.type));
   const langs=[...new Set(rivals.map(r=>r.lang))];
@@ -1299,7 +1332,8 @@ function placeTriple(p, pp, story, then){
 function goToPress(p, reason){
   if(G.over) return;
   G.over=true; G.pressBy=p?pIndex(p):null; G.reason=reason; revealed=false; $("#handover").classList.add("hidden");
-  if(p){ p.money+=PRESS_BONUS; addLog("press",{name:p.name, amt:PRESS_BONUS}); }
+  // Only the editor who fills a page ("Gone to press") earns the bonus.
+  if(p && reason && reason.k==="reason.full"){ p.money+=PRESS_BONUS; addLog("press",{name:p.name, amt:PRESS_BONUS}); } else G.pressBy=null;
   save(); showFinal();
 }
 function totals(p){
@@ -1431,9 +1465,22 @@ function phoneEditor(p, paperIdx, kind, tel, set){
       const take=(k, after)=>{ const st=drawStory(k); closeModal(); placeStory(p,paperIdx,st,()=>{ after&&after(); refill(p,false,()=>{ markPlayed(); if(!G.over) showStory(st, t("out."+out)); }); }); };
       G.discard.push(...set);
       if(out==="TRIPLE"){
-        btns.innerHTML=`<button id="b-own">${t("ph.takeKind",{kind})}</button> <button class="primary" id="b-tri">${t("ph.takeTriple")}</button>`;
-        $("#b-own").onclick=()=>take(kind); $("#b-tri").onclick=()=>take("triple");
+        // Waddington rule 9: the first Triple Star is compulsory (top centre); a second is
+        // optional, across the Star spaces; with both already printed it counts as a plain "yes".
+        const sl=p.papers[paperIdx].slots;
+        if(!sl.t){
+          btns.innerHTML=`<button class="primary" id="b-tri">${t("ph.takeTriple")}</button>`;
+          $("#b-tri").onclick=()=>take("triple");
+        } else if(!(sl.s1 && sl.s1.triple)){
+          btns.innerHTML=`<button id="b-own">${t("ph.takeKind",{kind})}</button> <button class="primary" id="b-tri">${t("ph.tripleCol")}</button>`;
+          $("#b-own").onclick=()=>take(kind); $("#b-tri").onclick=()=>take("triple");
+        } else {
+          $("#dial-result").textContent+=" "+t("ph.tripleFull");
+          btns.innerHTML=`<button class="primary" id="b-c">${t("ph.take")}</button>`;
+          $("#b-c").onclick=()=>take(kind);
+        }
       } else if(out==="PRESS"){
+        // The Waddington telephone: "At your discretion, you can instruct every paper to go to press and count up."
         btns.innerHTML=`<button id="b-own">${t("ph.takeMine")}</button> <button class="danger" id="b-go">${t("ph.goPress")}</button>`;
         $("#b-own").onclick=()=>take(kind);
         $("#b-go").onclick=()=>{ closeModal(); goToPress(p, {k:"reason.press", p:{name:p.name}}); };
@@ -1561,6 +1608,7 @@ function render(){
       a.appendChild(el("button",{id:"act-clear",onclick:()=>{selected.clear();render();}},t("act.clear")));
       if(!p.hand.length) a.appendChild(el("button",{id:"act-pass",onclick:passTurn},t("act.pass")));
     } else a.appendChild(el("button",{id:"act-end",class:"danger",onclick:endTurn},t("act.end")));
+    if(canBuy(p)) a.appendChild(el("button",{id:"act-buy",onclick:buyCard},t("act.buy",{amt:CARD_PRICE, n:HAND_SIZE-p.hand.length})));
     const sel=selInfo();
     const selTxt=sel.map(s=>esc(cardName(s.card.type))+(s.owner!==p?" "+t("sel.rivalRes",{name:s.owner.name}):s.loc==="res"?" "+t("sel.res"):"")).join(", ")||t("act.none");
     a.appendChild(el("div",{style:"width:100%;font-size:.8rem;color:#555"},
