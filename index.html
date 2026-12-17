@@ -1253,6 +1253,7 @@ function claim(paperIdx){
     G.discard.push(...set);
     const story=drawStory("advert");
     placeStory(p, paperIdx, story, ()=>{
+      playOutcome("FANFARE");   // fanfare as the advert goes on the page
       refill(p,false,()=>{ markPlayed(); showStory(story, t("note.advert",{paper:pp.np})); });
     });
     return;
@@ -1425,7 +1426,7 @@ function dialPulses(num){
   let at=ac.currentTime+0.3;
   String(num).split("").forEach(ch=>{ const n=+ch||10; for(let i=0;i<n;i++){ click(ac, at, 0.22); at+=0.1; } at+=0.35; });
 }
-// ---- SFX:BEGIN ---- Editor's answer sound effects, all made with the Web Audio API.
+// ---- SFX:BEGIN ---- Editor's answer and advert sound effects, all made with the Web Audio API.
 function sfxNoise(ac, secs){
   const len=Math.max(1,Math.floor(ac.sampleRate*secs)), buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
   for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
@@ -1512,6 +1513,23 @@ const SFX = {
     o.connect(f).connect(g).connect(out); [o,lfo,am].forEach(x=>{ x.start(t); x.stop(t+dur+.05); });
     sfxBurst(ac,out,t,dur,.12,"lowpass",400,1);
   }
+};
+// A brass note: two slightly detuned sawtooth voices through a mellowing filter, with vibrato on long notes
+function sfxBrass(ac, out, freq, at, dur, vol){
+  const g=ac.createGain(), f=ac.createBiquadFilter(); f.type="lowpass"; f.Q.value=2;
+  f.frequency.setValueAtTime(freq*2,at); f.frequency.linearRampToValueAtTime(freq*6,at+.05); f.frequency.linearRampToValueAtTime(freq*4,at+dur);
+  g.gain.setValueAtTime(0.0001,at); g.gain.exponentialRampToValueAtTime(vol,at+.03); g.gain.setValueAtTime(vol*.85,at+dur*.7); g.gain.exponentialRampToValueAtTime(0.0001,at+dur);
+  f.connect(g).connect(out);
+  [0,6].forEach(cents=>{ const o=ac.createOscillator(); o.type="sawtooth"; o.frequency.value=freq; o.detune.value=cents;
+    if(dur>.3){ const l=ac.createOscillator(), lg=ac.createGain(); l.frequency.value=5.5; lg.gain.setValueAtTime(0,at); lg.gain.linearRampToValueAtTime(freq*.012,at+dur*.6); l.connect(lg).connect(o.frequency); l.start(at); l.stop(at+dur+.05); }
+    o.connect(f); o.start(at); o.stop(at+dur+.05); });
+}
+// Advert placed — a short trumpet fanfare: "ta-ta-ta-taaa" rising to a held major chord, with a drum roll and timpani
+SFX.FANFARE = function(ac){ const out=sfxOut(ac,.5), t=ac.currentTime+.03, b=.13;
+  [[392,0],[392,1],[392,2],[523,3],[392,5],[523,6]].forEach(([f,i])=>sfxBrass(ac,out,f,t+i*b,b*.9,.22));
+  const h=t+7*b; [523,659,784,1047].forEach((f,i)=>sfxBrass(ac,out,f,h,1.1,.16-i*.02));
+  for(let i=0;i<14;i++) sfxBurst(ac,out,t+i*b*.5,.05,.05+i*.006,"bandpass",1500,1);
+  sfxTone(ac,out,"sine",98,h,.7,.5,70); sfxBurst(ac,out,h,.35,.2,"lowpass",300,1);
 };
 // ---- SFX:END ----
 function playOutcome(k){ const ac=audio(); if(ac && SFX[k]) try{ SFX[k](ac); }catch(e){} }
