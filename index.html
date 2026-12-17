@@ -146,7 +146,8 @@ h1,h2,h3{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.05em;marg
 #log div{border-bottom:1px dotted #ccc;padding:2px 0}
 #log div b{font-family:Oswald,Kanit;font-weight:400}
 
-#help-line{font-family:Oswald,Kanit;font-size:.9rem;background:#fff7d6;border-left:5px solid var(--gold);padding:6px 10px}
+.tip-list{margin:6px 0 8px;padding-left:1.4em}.tip-list li{margin:4px 0}
+.tip-text{font-family:Oswald,Kanit;font-size:1.05rem;line-height:1.5;background:#fff7d6;border-left:5px solid var(--gold);padding:10px 14px;margin:8px 0 14px}
 #actions{display:flex;gap:8px;flex-wrap:wrap}
 
 /* ---------- Overlays ---------- */
@@ -278,10 +279,10 @@ html:lang(th) .mini-paper .mn{line-height:1.45}
     <button id="btn-sound" aria-label="Sound"></button>
     <button id="btn-full" data-t="btn.full"></button>
     <button id="btn-rules2" data-t="btn.rules2"></button>
+    <button id="btn-tip" data-t="btn.tip"></button>
     <button id="btn-quit" data-t="btn.quit"></button>
   </div>
   <div id="main">
-    <div id="help-line"></div>
     <div id="papers"></div>
     <div id="my-abeyance"></div>
     <div class="panel">
@@ -558,12 +559,16 @@ en:{
   "setup.editorN":"Editor {n}",
   "setup.dupNames":"Please give each editor a different name.",
   "btn.rules":"How to play", "btn.install":"⬇ Install app", "btn.redeal":"Re-deal newspapers", "btn.start":"Start the presses!",
-  "btn.full":"⛶ Full screen", "btn.soundOn":"🔊 Sound", "btn.soundOff":"🔇 Muted", "btn.rules2":"Rules", "btn.quit":"Quit", "btn.close":"Close", "btn.cancel":"Cancel", "btn.yes":"Yes",
+  "btn.full":"⛶ Full screen", "btn.soundOn":"🔊 Sound", "btn.soundOff":"🔇 Muted", "btn.rules2":"Rules", "btn.tip":"Tip", "tip.title":"💡 Tip", "btn.quit":"Quit", "btn.close":"Close", "btn.cancel":"Cancel", "btn.yes":"Yes",
   "top.turn":"Turn {n}", "top.desk":"At the desk: <b>{name}</b>", "top.waiting":"Waiting for <b>{name}</b>…", "top.cash":"Cash: {amt}",
   "help.closed":"Desk closed.",
   "help.over":"The papers have gone to press. Here is your finished page.",
   "help.played":"Your play is complete. Press END TURN to hide your desk and pass to the next editor.",
-  "help.play":"Make ONE play: (a) select 3 cards that make up a story or advert, then tap a gold space; (b) select 1–2 cards and put them in reserve; or (c) select 1 card and exchange it free of charge. At any time in your turn you may buy cards at {amt} each to bring your hand back up to 3.",
+  "help.play":"Make ONE play:",
+  "help.playA":"<b>(a)</b> Select 3 cards that make up a story or advert, then tap a gold space.",
+  "help.playB":"<b>(b)</b> Select 1–2 cards and put them in reserve.",
+  "help.playC":"<b>(c)</b> Select 1 card and exchange it free of charge.",
+  "help.buy":"At any time in your turn you may buy cards at {amt} each to bring your hand back up to 3.",
   "hand.title":"Your hand <span style=\"font-weight:400;font-size:.75rem\">(tap cards to select them, then tap a gold space on your paper)</span>",
   "side.rivals":"Rival Editors", "side.cashier":"Cashier's Office", "side.wire":"News Wire",
   "ho.stop":"★ STOP PRESS ★", "ho.next":"Pass the newspaper office to", "ho.resume":"Resuming — it is the turn of",
@@ -684,12 +689,16 @@ th:{
   "setup.editorN":"บรรณาธิการ {n}",
   "setup.dupNames":"กรุณาตั้งชื่อบรรณาธิการแต่ละคนไม่ให้ซ้ำกัน",
   "btn.rules":"วิธีเล่น", "btn.install":"⬇ ติดตั้งแอป", "btn.redeal":"แจกหนังสือพิมพ์ใหม่", "btn.start":"เดินแท่นพิมพ์!",
-  "btn.full":"⛶ เต็มจอ", "btn.soundOn":"🔊 เสียง", "btn.soundOff":"🔇 ปิดเสียง", "btn.rules2":"กติกา", "btn.quit":"ออก", "btn.close":"ปิด", "btn.cancel":"ยกเลิก", "btn.yes":"ตกลง",
+  "btn.full":"⛶ เต็มจอ", "btn.soundOn":"🔊 เสียง", "btn.soundOff":"🔇 ปิดเสียง", "btn.rules2":"กติกา", "btn.tip":"คำแนะนำ", "tip.title":"💡 คำแนะนำ", "btn.quit":"ออก", "btn.close":"ปิด", "btn.cancel":"ยกเลิก", "btn.yes":"ตกลง",
   "top.turn":"ตาที่ {n}", "top.desk":"ที่โต๊ะ: <b>{name}</b>", "top.waiting":"กำลังรอ <b>{name}</b>…", "top.cash":"เงินสด: {amt}",
   "help.closed":"ปิดโต๊ะแล้ว",
   "help.over":"หนังสือพิมพ์เข้าแท่นพิมพ์แล้ว นี่คือหน้าหนังสือพิมพ์ฉบับสมบูรณ์ของคุณ",
   "help.played":"คุณเล่นครบแล้วในตานี้ กด “จบตา” เพื่อซ่อนโต๊ะและส่งให้บรรณาธิการคนถัดไป",
-  "help.play":"เล่นได้หนึ่งอย่าง: (ก) เลือกไพ่ 3 ใบที่ประกอบเป็นข่าวหรือโฆษณา แล้วแตะช่องสีทอง (ข) เลือกไพ่ 1–2 ใบเก็บเข้าเขตสำรอง หรือ (ค) เลือกไพ่ 1 ใบเพื่อแลกฟรี ในตาของคุณ คุณซื้อไพ่ใบละ {amt} ได้ทุกเมื่อจนมีไพ่ในมือครบ 3 ใบ",
+  "help.play":"เล่นได้หนึ่งอย่าง:",
+  "help.playA":"<b>(ก)</b> เลือกไพ่ 3 ใบที่ประกอบเป็นข่าวหรือโฆษณา แล้วแตะช่องสีทอง",
+  "help.playB":"<b>(ข)</b> เลือกไพ่ 1–2 ใบเก็บเข้าเขตสำรอง",
+  "help.playC":"<b>(ค)</b> เลือกไพ่ 1 ใบเพื่อแลกฟรี",
+  "help.buy":"ในตาของคุณ คุณซื้อไพ่ใบละ {amt} ได้ทุกเมื่อจนมีไพ่ในมือครบ 3 ใบ",
   "hand.title":"ไพ่ในมือ <span style=\"font-weight:400;font-size:.75rem\">(แตะไพ่เพื่อเลือก แล้วแตะช่องสีทองบนหนังสือพิมพ์)</span>",
   "side.rivals":"บรรณาธิการคู่แข่ง", "side.cashier":"ฝ่ายการเงิน", "side.wire":"ข่าวด่วน",
   "ho.stop":"★ หยุดแท่นพิมพ์ ★", "ho.next":"ส่งสำนักงานหนังสือพิมพ์ให้", "ho.resume":"เล่นต่อ — ถึงตาของ",
@@ -1015,6 +1024,14 @@ $("#btn-start").onclick=()=>{
   startTurn();
 };
 $("#btn-rules").onclick=showRules; $("#btn-rules2").onclick=showRules;
+// TIP: what you can do right now, in a centred pop-over (it used to be a bar above the paper).
+let currentHelp="";
+$("#btn-tip").onclick=()=>{
+  if(!$("#modal").classList.contains("hidden")) return;
+  openModal(`<h2>${t("tip.title")}</h2><div class="tip-text">${currentHelp}</div>
+    <div style="text-align:right"><button class="primary" id="tip-ok">${t("btn.close")}</button></div>`);
+  $("#tip-ok").onclick=()=>closeModal();
+};
 $("#btn-quit").onclick=()=>confirmBox(t("quit.confirm"), ()=>{ clearSave(); location.reload(); });
 $("#btn-resume").onclick=()=>{
   const s=JSON.parse(localStorage.getItem(SAVE_KEY)); G=s.G; uid=s.uid;
@@ -1590,8 +1607,8 @@ function render(){
   if(!revealed) help=t("help.closed");
   else if(G.over) help=t("help.over");
   else if(G.played) help=t("help.played");
-  else help=t("help.play",{amt:CARD_PRICE});
-  $("#help-line").textContent=help;
+  else help=`${t("help.play")}<ul class="tip-list"><li>${t("help.playA")}</li><li>${t("help.playB")}</li><li>${t("help.playC")}</li></ul>${t("help.buy",{amt:CARD_PRICE})}`;
+  currentHelp=help;
 
   const papers=$("#papers");
   papers.innerHTML = revealed ? p.papers.map((pp,i)=>paperHTML(pp,i,claimA.kind)).join("") : `<div class="panel" style="text-align:center;padding:40px;font-family:Oswald,Kanit">${t("desk.closed",{name:p.name})}</div>`;
