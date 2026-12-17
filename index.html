@@ -1417,6 +1417,8 @@ function stopDialTone(){
        oscs.forEach(o=>o.stop(now+0.06)); }catch(e){}
   dialTone=null;
 }
+// How long the rotary clicks for a number take (seconds), so the answer waits until dialling ends.
+function dialSecs(num){ return 0.3 + String(num).split("").reduce((s,ch)=>s+(+ch||10)*0.1+0.35,0) - 0.35; }
 function dialPulses(num){
   // rotary dial: one click per unit of each digit (0 = ten), with a pause between digits
   const ac=audio(); if(!ac) return;
@@ -1609,7 +1611,7 @@ function phoneEditor(p, paperIdx, kind, tel, set){
         btns.innerHTML=`<button class="primary" id="b-c">${t("ph.hangup")}</button>`;
         $("#b-c").onclick=()=>{ closeModal(); addLog("call",{name:p.name, outcome:out}); refill(p,true,()=>markPlayed()); };
       }
-    },3000);
+    }, Math.max(3000, Math.round(dialSecs(tel)*1000)+500));   // the answer (and its sound) comes once dialling has finished
   };
 }
 
