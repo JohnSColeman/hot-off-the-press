@@ -37,6 +37,9 @@ function y4m(text, file){
   await g.waitForSelector('#answer-text',{state:'attached', timeout:20000}).catch(()=>{ ok=false; });
   const how=await g.evaluate(()=>'BarcodeDetector' in window ? 'BarcodeDetector' : (window.jsQR ? 'jsQR' : 'none'));
   console.log(`QR version ${ver}: ${ok?'read':'NOT read'} by the camera in ${Date.now()-t0} ms using ${how}; errors: ${errs.length?errs:'none'}`);
+  // the camera stays on while the reply is made, so the reply carries this phone's real address
+  if(ok){ const c=await g.evaluate(async t=>HotNet.candKinds((await HotNet.decode(t)).sdp), await g.inputValue('#answer-text'));
+    console.log('reply addresses:', JSON.stringify(c)); if(!c.ip){ ok=false; console.log('the reply has no real address'); } }
   if(ok){ await host.fill('#reply-paste', await g.inputValue('#answer-text')); await host.click('#btn-use-reply');
     await host.waitForFunction(()=>document.querySelectorAll('#lobby-list .lob-row').length===2,null,{timeout:15000}).then(()=>console.log('connected after scanning'),()=>{ ok=false; console.log('did NOT connect'); }); }
   fs.unlinkSync(vid);

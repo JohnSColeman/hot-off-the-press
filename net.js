@@ -62,6 +62,19 @@ function gathered(pc){
 function trimSdp(sdp){
   return sdp.split(/\r?\n/).filter(l=>l && !/^a=(extmap|rtcp-fb|ssrc|msid)/.test(l)).join("\r\n")+"\r\n";
 }
+// What a description offers the other phone: real addresses, or .local names (which the other
+// phone has to look up on the Wi-Fi, and which some phones and routers cannot).
+function candKinds(sdp){
+  const c={ip:0, mdns:0, relay:0};
+  String(sdp||"").split(/\r?\n/).forEach(l=>{ const m=/^a=candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ (\w+)/.exec(l); if(!m) return;
+    if(m[2]!=="host") c.relay++; else if(/\.local$/i.test(m[1])) c.mdns++; else c.ip++; });
+  return c;
+}
+N.candKinds = candKinds;
+function diagOf(pc, theirSdp){
+  return {mine:candKinds(pc.localDescription && pc.localDescription.sdp), theirs:theirSdp?candKinds(theirSdp):null,
+    ice:pc.iceConnectionState, conn:pc.connectionState};
+}
 function openPromise(dc){
   return new Promise((res, rej)=>{
     if(dc.readyState==="open") return res();
@@ -78,15 +91,17 @@ N.hostOffer = async function(extra){
   await pc.setLocalDescription(await pc.createOffer());
   await gathered(pc);
   const code=await N.encode(Object.assign({k:"o", p:N.PROTOCOL, sdp:trimSdp(pc.localDescription.sdp)}, extra||{}));
-  let opened=false;
+  let opened=false, theirs=null;
   const link=openPromise(dc).then(()=>{ opened=true; return new Link(pc, dc); });
   return {
-    code, link,
+    code, link, pc,
+    diag: ()=>diagOf(pc, theirs),
     accept: async function(answerCode){
       const a=await N.decode(answerCode);
       if(a.k!=="a") throw new Error("notAnswer");
       if(a.p!==N.PROTOCOL) throw new Error("version");
       await pc.setRemoteDescription({type:"answer", sdp:a.sdp});
+      theirs=a.sdp;
       return a;
     },
     cancel: ()=>{ if(!opened) try{ pc.close(); }catch(e){} }
@@ -105,7 +120,7 @@ N.guestAnswer = async function(offerCode){
   const code=await N.encode({k:"a", p:N.PROTOCOL, sdp:trimSdp(pc.localDescription.sdp)});
   let opened=false;
   const link=chan.then(dc=>openPromise(dc).then(()=>{ opened=true; return new Link(pc, dc); }));
-  return {offer:o, code, link, cancel: ()=>{ if(!opened) try{ pc.close(); }catch(e){} }};
+  return {offer:o, code, link, pc, diag: ()=>diagOf(pc, o.sdp), cancel: ()=>{ if(!opened) try{ pc.close(); }catch(e){} }};
 };
 
 // ---------------------------------------------------------------- LINK
@@ -151,7 +166,10 @@ N.qrSVG = function(text){
 N.qrVersion = function(text){ const q=root.qrcode(0, "L"); q.addData(text, "Byte"); q.make(); return (q.getModuleCount()-17)/4; };
 
 // Scan with the camera into `video`. Uses the browser's BarcodeDetector where it reads QR codes,
-// otherwise jsQR (loaded on first use). Calls onCode(text) once; returns {stop()}.
+// otherwise jsQR (loaded on first use). Calls onCode(text, release) once; returns {stop()}.
+// With hold, the camera stays on after the code is read until release() is called: while a page
+// is using the camera, browsers put the phone's real Wi-Fi address into WebRTC descriptions
+// instead of a .local name, which some phones and routers cannot look up.
 let jsQRLoading=null;
 function loadJsQR(){
   if(root.jsQR) return Promise.resolve();
@@ -159,7 +177,7 @@ function loadJsQR(){
   return jsQRLoading;
 }
 N.canScan = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-N.scan = async function(video, onCode){
+N.scan = async function(video, onCode, hold){
   let stopped=false, stream=null, timer=null;
   const stop=()=>{ stopped=true; clearTimeout(timer); if(stream) stream.getTracks().forEach(t=>t.stop()); video.srcObject=null; };
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}, audio:false});
@@ -187,7 +205,11 @@ N.scan = async function(video, onCode){
     if(stopped) return;
     let txt=null; try{ txt=await detect(); }catch(e){}
     if(stopped) return;
-    if(txt && /^HP[01]\./.test(txt)){ stop(); onCode(txt); return; }
+    if(txt && /^HP[01]\./.test(txt)){
+      if(hold){ stopped=true; clearTimeout(timer); onCode(txt, ()=>{ if(stream) stream.getTracks().forEach(t=>t.stop()); }); }
+      else { stop(); onCode(txt, ()=>{}); }
+      return;
+    }
     timer=setTimeout(tick, 200);
   };
   tick();

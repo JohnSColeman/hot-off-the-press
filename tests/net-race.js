@@ -49,7 +49,12 @@ const shows=(page, re)=>page.waitForFunction(r=>window.__flashes.some(m=>new Reg
       ok(/\d/.test(await pageOf(rivals[0]).textContent('#modal-body .ld-secs')), 'a rival sees the countdown');
       ok(/\d/.test(await pageOf(c).textContent('#net-status .ld-secs')), 'the caller sees the countdown in the status line');
     }
-    await Promise.all(rivals.map(s=>pageOf(s).evaluate(()=>document.querySelector('#modal-body [data-r]').click())));   // both tap at once
+    // both tap at once: each phone arms its tap for the same moment (all the pages share one clock)
+    const at=Date.now()+300;
+    await Promise.all(rivals.map(s=>pageOf(s).evaluate(at=>new Promise(done=>{
+      const go=()=>{ if(Date.now()<at-20) return setTimeout(go, 2); while(Date.now()<at){}   // spin the last moment: both land in the same millisecond
+        const b=document.querySelector('#modal-body [data-r]'); if(b) b.click(); done(); };
+      go(); }), at)));
     await synced(pages, errs, 'race');
     const res=await host.evaluate(rv=>({hands:rv.map(s=>G.players[s].hand.length), blocks:G.log.filter(l=>l.k==='block').length, pending:G.pending&&G.pending.kind}), rivals);
     ok(res.hands.filter(n=>n===0).length===1 && res.hands.filter(n=>n===3).length===1, `race ${r+1}: exactly one rival cut the line (hands ${res.hands})`);

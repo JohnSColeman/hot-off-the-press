@@ -61,10 +61,10 @@ async function synced(pages, errs, label){
   return true;
 }
 
-async function play(pages, errs){
+async function play(pages, errs, max=3000){
   const stats={claims:0,scoop:0,res:0,ex:0,pass:0,buy:0,lines:0,letThrough:0,bids:0,sales:0,stars:0,dials:0};
   let steps=0;
-  for(; steps<3000; steps++){
+  for(; steps<max; steps++){
     if(!(await synced(pages, errs, `step ${steps}`))) break;
     const st=await Promise.all(pages.map(p=>p.evaluate(()=>({over:V.over, modal:!document.querySelector('#modal').classList.contains('hidden') && !document.querySelector('#modal-body .watching'), mine:E.cur(V)===mySeat, played:V.played, pending:!!V.pending}))));
     if(st[0].over) break;
@@ -104,7 +104,8 @@ async function play(pages, errs){
           if(need.length===1&&need[0]===c.type){ selected=new Set([...pick.map(c=>c.id),c.id,sc.id]); render(); return 'scoop'; } } }
       }
       if(Math.random()<0.5) for(const c of pl.hand) for(const s of [0,1]) if(E.reserveOk(pl.reserve[s],[c]) && pl.money>300){ selected=new Set([c.id]); render(); return 'res'+s; }
-      if(pl.hand.length){ const c=pl.hand.find(c=>c.type!=='SCOOP')||pl.hand[0]; selected=new Set([c.id]); render(); return 'ex'; }
+      // exchange a card at random (now and then a SCOOP): always the same one can swap back and forth for ever
+      if(pl.hand.length){ const ns=pl.hand.filter(c=>c.type!=='SCOOP'), from=ns.length&&Math.random()<0.8?ns:pl.hand, c=from[Math.floor(Math.random()*from.length)]; selected=new Set([c.id]); render(); return 'ex'; }
       return 'pass';
     });
     if(plan==='claim'||plan==='scoop'){ stats[plan==='scoop'?'scoop':'claims']++; await p.click('#actions .act-claim'); }
@@ -115,7 +116,7 @@ async function play(pages, errs){
   return {stats, steps};
 }
 
-module.exports={lobby, synced};
+module.exports={lobby, synced, play};
 if(require.main===module) (async()=>{
   const b=await chromium.launch();
   let failed=false;

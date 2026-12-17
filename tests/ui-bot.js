@@ -53,7 +53,8 @@ const URL='file://'+path.resolve(__dirname,'../game.html')+'?local';
      }
      // reserve if a hand card fits a reserve space
      if(Math.random()<0.5){ for(const c of pl.hand){ for(const s of [0,1]) if(E.reserveOk(pl.reserve[s],[c]) && pl.money>300){ selected=new Set([c.id]); render(); return {t:'res',s}; } } }
-     if(pl.hand.length){ const c=pl.hand.find(c=>c.type!=='SCOOP')||pl.hand[0]; selected=new Set([c.id]); render(); return {t:'ex'}; }
+     // exchange a card at random (now and then a SCOOP): always the same one can swap back and forth for ever
+     if(pl.hand.length){ const ns=pl.hand.filter(c=>c.type!=='SCOOP'), from=ns.length&&Math.random()<0.8?ns:pl.hand, c=from[Math.floor(Math.random()*from.length)]; selected=new Set([c.id]); render(); return {t:'ex'}; }
      return {t:'pass'};
    });
    if(plan.t==='claim'||plan.t==='scoop'){ stats[plan.t==='scoop'?'scoop':'claims']++; await p.click('#actions .act-claim'); }

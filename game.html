@@ -208,6 +208,10 @@ table.score th{font-family:Oswald,Kanit}
 .rules table{border-collapse:collapse;font-size:.85rem}
 .rules td{border:1px solid #bbb;padding:3px 6px}
 .overlay.opaque{background:#11161c}
+#pause{z-index:60}
+.pair-fail{border-color:#a33 !important;background:#fff4f0}
+.pair-diag{font-size:.75rem;color:#666;font-family:monospace;word-break:break-word}
+#pause-btns{flex-wrap:wrap;gap:8px}
 .forme{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;min-height:90px}
 .forme .res-btn{font-size:.6rem;padding:2px 5px;width:100%}
 .pick .pcard{cursor:pointer;outline:2px dashed #ffd54a}
@@ -279,6 +283,12 @@ html:lang(th) .mini-paper .mn{line-height:1.45}
     <button class="primary" id="btn-resume" data-t="setup.resume"></button>
     <button id="btn-discard-save" data-t="setup.discard"></button>
   </div>
+  <div id="host-resume" class="row hidden" style="background:#fff7d6;padding:8px;border:1px solid var(--gold)">
+    <span data-t="setup.hostResume"></span>
+    <button class="primary" id="btn-host-resume" data-t="btn.resumeHost"></button>
+    <button id="btn-host-discard" data-t="setup.discard"></button>
+  </div>
+  <p id="guest-hint" class="hidden" style="background:#fff7d6;padding:8px;border:1px solid var(--gold)" data-t="setup.guestHint"></p>
   <div id="mode-box">
     <h3 data-t="setup.ownPhones"></h3>
     <div style="font-size:.85rem;color:#555" data-t="setup.ownPhonesHint"></div>
@@ -378,6 +388,7 @@ html:lang(th) .mini-paper .mn{line-height:1.45}
 </div>
 
 <div id="modal" class="overlay hidden"><div class="modal" id="modal-body"></div></div>
+<div id="pause" class="overlay hidden"><div class="modal"><div id="pause-msg"></div><div id="pause-btns" class="row"></div><div id="pause-rejoin"></div></div></div>
 
 <script>
 // Safety net: if the game fails to start, show what went wrong instead of a blank page.
@@ -616,6 +627,19 @@ en:{
   "setup.sub2":"FOR 2 TO 6 EDITORS · AN ORIGINAL GAME",
   "setup.screenLang":"Language:",
   "setup.resumeFound":"A game in progress was found on this browser.",
+  "pause.title":"Game paused",
+  "pause.hostText":"{list} has lost the connection. Everyone waits until they are back. Show them a rejoin code: any phone can scan it and take their place.",
+  "pause.codeFor":"Rejoin code for {name}",
+  "pause.showCode":"Rejoin code for {name}: scan it with their phone (or any phone that will play for them).",
+  "pause.waitFor":"Waiting for {list} to rejoin. The host has a rejoin code for them.",
+  "pause.lostHost":"This phone has lost the host. Ask the host for your rejoin code and scan it here.",
+  "pause.scanRejoin":"Scan the rejoin code from the host's phone:",
+  "pause.ended":"The host has ended this game.",
+  "pause.back":"Back to the start",
+  "setup.hostResume":"You were hosting a game on this phone.",
+  "btn.resumeHost":"Resume hosting",
+  "setup.guestHint":"Were you in a game that dropped? Tap Join a game and scan the rejoin code from the host's phone.",
+  "net.err.paused":"The game is paused until everyone is back.",
   "setup.resume":"Resume game", "setup.discard":"Discard it",
   "setup.players":"Number of players",
   "setup.editors":"Editors, languages &amp; newspapers",
@@ -719,6 +743,8 @@ en:{
   "net.err.notAnswer":"That's a host's code. Scan the code on the new editor's phone.",
   "net.err.version":"The two phones have different versions of the game. Reload the page on both.",
   "net.err.connect":"The phones couldn't connect. Are they on the same Wi-Fi? Guest and office Wi-Fi often block this: try a phone's hotspot.",
+  "pair.failTips":"Check that both phones are on the same Wi-Fi (not mobile data) and the page stays open on both. If it still fails, turn on one phone's hotspot, join it from the other phones, and try again.",
+  "pair.details":"Details", "pair.thisPhone":"this phone", "pair.otherPhone":"other phone", "pair.retry":"Try again",
   "net.reject.full":"That table is full.", "net.reject.started":"That game has already started.",
   "net.lostHost":"Lost the connection to the host.", "net.lostGuest":"{name} has lost the connection.",
   "net.lost":"Waiting for {list} to reconnect…",
@@ -807,6 +833,19 @@ th:{
   "setup.sub2":"สำหรับบรรณาธิการ 2 ถึง 6 คน · เกมต้นฉบับ",
   "setup.screenLang":"ภาษา:",
   "setup.resumeFound":"พบเกมที่เล่นค้างไว้ในเบราว์เซอร์นี้",
+  "pause.title":"หยุดเกมชั่วคราว",
+  "pause.hostText":"{list} หลุดการเชื่อมต่อ ทุกคนต้องรอจนกว่าจะกลับมา ให้เขาสแกนรหัสกลับเข้าเกม โทรศัพท์เครื่องไหนก็สแกนแทนได้",
+  "pause.codeFor":"รหัสกลับเข้าเกมของ {name}",
+  "pause.showCode":"รหัสกลับเข้าเกมของ {name}: ให้สแกนด้วยโทรศัพท์ของเขา (หรือเครื่องไหนก็ได้ที่จะเล่นแทน)",
+  "pause.waitFor":"กำลังรอ {list} กลับเข้าเกม เจ้าภาพมีรหัสกลับเข้าเกมให้",
+  "pause.lostHost":"โทรศัพท์เครื่องนี้หลุดจากเจ้าภาพ ขอรหัสกลับเข้าเกมจากเจ้าภาพแล้วสแกนที่นี่",
+  "pause.scanRejoin":"สแกนรหัสกลับเข้าเกมจากโทรศัพท์ของเจ้าภาพ:",
+  "pause.ended":"เจ้าภาพจบเกมนี้แล้ว",
+  "pause.back":"กลับไปหน้าแรก",
+  "setup.hostResume":"คุณเป็นเจ้าภาพเกมหนึ่งอยู่บนโทรศัพท์เครื่องนี้",
+  "btn.resumeHost":"เป็นเจ้าภาพต่อ",
+  "setup.guestHint":"เกมของคุณหลุดไปหรือเปล่า? แตะ เข้าร่วมเกม แล้วสแกนรหัสกลับเข้าเกมจากโทรศัพท์ของเจ้าภาพ",
+  "net.err.paused":"เกมหยุดชั่วคราวจนกว่าทุกคนจะกลับมา",
   "setup.resume":"เล่นต่อ", "setup.discard":"ลบทิ้ง",
   "setup.players":"จำนวนผู้เล่น",
   "setup.editors":"บรรณาธิการ ภาษา และหนังสือพิมพ์",
@@ -910,6 +949,8 @@ th:{
   "net.err.notAnswer":"นี่เป็นโค้ดของเจ้าภาพ ให้สแกนโค้ดบนโทรศัพท์ของบรรณาธิการคนใหม่",
   "net.err.version":"โทรศัพท์สองเครื่องมีเกมคนละเวอร์ชัน โหลดหน้านี้ใหม่ทั้งสองเครื่อง",
   "net.err.connect":"โทรศัพท์เชื่อมต่อกันไม่ได้ ต่อ Wi-Fi เดียวกันหรือไม่? Wi-Fi สำหรับแขกหรือในสำนักงานมักบล็อกการเชื่อมต่อนี้ ลองใช้ฮอตสปอตของโทรศัพท์",
+  "pair.failTips":"ตรวจดูว่าโทรศัพท์ทั้งสองเครื่องต่อ Wi-Fi เดียวกัน (ไม่ใช่เน็ตมือถือ) และเปิดหน้านี้ค้างไว้ทั้งสองเครื่อง ถ้ายังไม่ได้ ให้เปิดฮอตสปอตของโทรศัพท์เครื่องหนึ่ง ให้เครื่องอื่นต่อเข้ามา แล้วลองใหม่",
+  "pair.details":"รายละเอียด", "pair.thisPhone":"เครื่องนี้", "pair.otherPhone":"อีกเครื่อง", "pair.retry":"ลองใหม่",
   "net.reject.full":"โต๊ะนั้นเต็มแล้ว", "net.reject.started":"เกมนั้นเริ่มไปแล้ว",
   "net.lostHost":"ขาดการเชื่อมต่อกับเจ้าภาพ", "net.lostGuest":"{name} ขาดการเชื่อมต่อ",
   "net.lost":"กำลังรอ {list} เชื่อมต่อใหม่…",
@@ -1128,7 +1169,7 @@ const myTurn = () => mode==="local" || E.cur(V)===mySeat;
 const cur = () => V.players[E.cur(V)];
 const curSeat = () => E.cur(V);
 const pIndex = p => V.players.indexOf(p);
-function save(){ if(mode==="guest" || !G) return; try{ store.set(mode==="host"?HOST_KEY:SAVE_KEY, JSON.stringify({G})); }catch(e){} }
+function save(){ if(mode==="guest" || !G) return; try{ store.set(mode==="host"?HOST_KEY:SAVE_KEY, JSON.stringify(mode==="host"?hostSave():{G})); }catch(e){} }
 function clearSave(){ store.del(mode==="host"?HOST_KEY:SAVE_KEY); }
 // The selected cards, with their owner as a player object (for the screen)
 function selInfo(){ return [...selected].map(id=>E.findCard(V,id)).filter(Boolean).map(s=>Object.assign({}, s, {owner:V.players[s.owner]})); }
@@ -1198,7 +1239,7 @@ $("#btn-tip").onclick=()=>{
     <div style="text-align:right"><button class="primary" id="tip-ok">${t("btn.close")}</button></div>`);
   $("#tip-ok").onclick=()=>closeModal();
 };
-$("#btn-quit").onclick=()=>confirmBox(t("quit.confirm"), ()=>{ clearSave(); location.reload(); });
+$("#btn-quit").onclick=()=>confirmBox(t("quit.confirm"), ()=>{ netQuit(); clearSave(); setTimeout(()=>location.reload(), mode==="host"?400:0); });
 $("#btn-resume").onclick=()=>{
   let s=null; try{ s=JSON.parse(store.get(SAVE_KEY)); }catch(e){}
   if(!s || !s.G || !s.G.players || !s.G.v){ clearSave(); $("#resume-box").classList.add("hidden"); return; }   // unreadable save
@@ -1455,12 +1496,17 @@ function promptSell(pd){
 // The host phone holds G and runs the engine. Every phone, the host's included, shows only its
 // own seat's view. Guests send their moves to the host; after every change the host sends each
 // guest its new view and the effects (sounds, story cards) meant for it.
-//   guest → host: hello {clientId,name,lang}, action {seq,a}
-//   host → guest: welcome {seat}, reject {why}, lobby {players}, up {rev,v,fx,by,a,seq}, err {seq,err,p}
+//   guest → host: hello {clientId,name,lang,v}, action {seq,a}
+//   host → guest: welcome {seat,gid}, reject {why}, lobby {players}, up {rev,v,fx,by,a,seq,ld},
+//                 err {seq,err,p}, status {missing}, bye
+// If a guest's connection drops, the game pauses on every phone until it is back: the host shows
+// a rejoin code for that seat, and whoever scans it takes the seat (so any phone will do).
+// If the host's page closes, it resumes from its saved game and shows rejoin codes for every seat.
 const NET = HotNet;
-const HOST_KEY="hotpress-p2p-host", CLIENT_KEY="hotpress-p2p-client";
+const APP_VERSION = "p2p-m5";   // host and guests must match (views and messages change between versions)
+const HOST_KEY="hotpress-p2p-host", CLIENT_KEY="hotpress-p2p-client", GUEST_KEY="hotpress-p2p-guest";
 const LD_WINDOW_MS=6000;   // how long rivals have to cut the line
-const net = {lobby:[], rev:0, gid:null, seq:0, link:null, pairing:null, ldFor:null, ldTimer:null, joining:null};
+const net = {lobby:[], rev:0, gid:null, seq:0, link:null, pairing:null, ldFor:null, ldTimer:null, joining:null, missing:[], ended:false};
 const clientId = store.get(CLIENT_KEY) || (()=>{ const id="k"+Math.random().toString(36).slice(2,10)+Date.now().toString(36); store.set(CLIENT_KEY,id); return id; })();
 const myName = () => ($("#my-name").value||"").trim();
 const netErr = e => t("net.err."+(["code","notOffer","notAnswer","version"].includes(e&&e.message)?e.message:"connect"));
@@ -1475,7 +1521,8 @@ function showLobby(kind){
   $("#btn-host-start").classList.toggle("hidden", kind!=="host");
   $("#join-box").classList.toggle("hidden", kind!=="guest");
 }
-// ---- host
+
+// ================= HOST
 $("#btn-host").onclick=()=>{
   if(!myName()){ flash(t("join.needName")); $("#my-name").focus(); return; }
   store.set(NAME_KEY, myName());
@@ -1483,7 +1530,8 @@ $("#btn-host").onclick=()=>{
   net.lobby=[{name:myName(), lang:setupLang, link:null, clientId}];
   showLobby("host"); renderLobby();
 };
-function lobbyPlayers(){ return net.lobby.map((p,i)=>({name:p.name, lang:p.lang, on:i===0||!!(p.link&&!p.link.closed)})); }
+const live = p => !!(p && p.link && !p.link.closed);
+function lobbyPlayers(){ return net.lobby.map((p,i)=>({name:p.name, lang:p.lang, on:i===0||live(p)})); }
 function renderLobby(list){
   const L=list||lobbyPlayers();
   $("#lobby-list").innerHTML=L.map((p,i)=>`<div class="lob-row"><b>${i+1}.</b> ${esc(p.name)} <span class="lob-lang">${LANGS[p.lang]||p.lang}</span>
@@ -1492,18 +1540,20 @@ function renderLobby(list){
 }
 function broadcastLobby(){
   const players=lobbyPlayers();
-  net.lobby.forEach(p=>{ if(p.link) p.link.send({t:"lobby", players}); });
+  net.lobby.forEach(p=>{ if(live(p)) p.link.send({t:"lobby", players}); });
   renderLobby(players);
 }
-$("#btn-add").onclick=async()=>{
-  if(net.lobby.length>=6){ flash(t("lob.full")); return; }
-  const box=$("#pair-box");
+const hostUI = () => G ? renderPause() : renderLobby();
+// Pair one phone, drawing the steps into `box`. `seat` is set for a rejoin code.
+async function hostPair(box, seat){
+  if(net.pairing) return;
   box.innerHTML=`<p class="pair-note">${t("pair.preparing")}</p>`;
   let pairing;
-  try{ pairing=await NET.hostOffer({gid:net.gid, host:myName()}); }catch(e){ box.innerHTML=""; flash(netErr(e)); return; }
-  net.pairing=pairing; renderLobby();
+  try{ pairing=await NET.hostOffer({gid:net.gid, host:net.lobby[0].name, v:APP_VERSION, seat:seat==null?undefined:seat}); }
+  catch(e){ box.innerHTML=""; flash(netErr(e)); return; }
+  net.pairing=pairing; hostUI();
   box.innerHTML=`<div class="pair">
-    <p>${t("pair.showOffer")}</p>
+    <p>${seat==null ? t("pair.showOffer") : t("pause.showCode",{name:net.lobby[seat].name})}</p>
     <div class="qr" id="qr-offer">${NET.qrSVG(pairing.code)}</div>
     ${codeTextHTML("offer-text", pairing.code)}
     <p>${t("pair.thenReply")}</p>
@@ -1511,22 +1561,34 @@ $("#btn-add").onclick=async()=>{
     ${pasteHTML("reply-paste","btn-use-reply","pair.pasteReply")}
     <div class="row" style="justify-content:flex-end"><button id="btn-pair-cancel">${t("pair.cancel")}</button></div></div>`;
   wireCopy("offer-text");
+  const q=sel=>box.querySelector(sel);
+  const done=()=>{ if(net.pairing===pairing){ net.pairing=null; box.innerHTML=""; } hostUI(); };
   const useReply=async code=>{
     try{ await pairing.accept(code); }catch(e){ flash(netErr(e)); return; }
     box.innerHTML=`<p class="pair-note">${t("pair.connecting")}</p>`;
-    const timer=setTimeout(()=>{ if(net.pairing===pairing){ pairing.cancel(); net.pairing=null; box.innerHTML=""; renderLobby(); flash(t("net.err.connect")); } }, 15000);
-    pairing.link.then(link=>{ clearTimeout(timer); if(net.pairing===pairing){ net.pairing=null; box.innerHTML=""; } hostAdopt(link); renderLobby(); }, ()=>{});
+    const fail=()=>{
+      if(net.pairing!==pairing) return;
+      clearTimeout(timer); const d=pairing.diag(); pairing.cancel(); done();
+      box.innerHTML=pairFailHTML(d, true);
+      box.querySelector(".pf-retry").onclick=()=>hostPair(box, seat);
+    };
+    const timer=setTimeout(fail, 20000);
+    pairing.pc.addEventListener("iceconnectionstatechange", ()=>{ if(pairing.pc.iceConnectionState==="failed") fail(); });
+    pairing.link.then(link=>{ clearTimeout(timer); done(); hostAdopt(link, seat); }, ()=>{});
   };
-  $("#btn-scan-reply").onclick=()=>scanCode(useReply);
-  $("#btn-use-reply").onclick=()=>useReply($("#reply-paste").value);
-  $("#btn-pair-cancel").onclick=()=>{ pairing.cancel(); net.pairing=null; box.innerHTML=""; renderLobby(); };
-};
-// A guest's channel is open: wait for its hello.
-function hostAdopt(link){
+  q("#btn-scan-reply").onclick=()=>scanCode(useReply);
+  q("#btn-use-reply").onclick=()=>useReply(q("#reply-paste").value);
+  q("#btn-pair-cancel").onclick=()=>{ pairing.cancel(); done(); };
+}
+$("#btn-add").onclick=()=>{ if(net.lobby.length>=6){ flash(t("lob.full")); return; } hostPair($("#pair-box")); };
+const refuse = (link, why) => { link.send({t:"reject", why}); setTimeout(()=>link.close(), 500); };
+// A guest's channel is open: wait for its hello. `seatFor` is the seat a rejoin code was made for.
+function hostAdopt(link, seatFor){
   link.onmessage=m=>{
     if(m.t==="hello"){
-      if(G){ link.send({t:"reject", why:"started"}); setTimeout(()=>link.close(),500); return; }
-      if(net.lobby.length>=6){ link.send({t:"reject", why:"full"}); setTimeout(()=>link.close(),500); return; }
+      if(m.v!==APP_VERSION) return refuse(link, "version");
+      if(G) return hostRejoin(link, m, seatFor);
+      if(net.lobby.length>=6) return refuse(link, "full");
       let name=String(m.name||"").trim().slice(0,16)||t("setup.editorN",{n:net.lobby.length+1});
       const taken=n=>net.lobby.some(p=>p.name.toLowerCase()===n.toLowerCase());
       for(let k=2; taken(name); k++) name=String(m.name).trim().slice(0,13)+" "+k;
@@ -1537,13 +1599,36 @@ function hostAdopt(link){
       broadcastLobby();
       return;
     }
-    if(m.t==="action" && G && link.seat!=null) hostApply(link.seat, m.a||{}, m.seq);
+    if(m.t==="action" && G && link.seat!=null && net.lobby[link.seat].link===link) hostApply(link.seat, m.a||{}, m.seq);
   };
   link.onclose=()=>{
     const i=net.lobby.findIndex(p=>p.link===link); if(i<0) return;
-    if(!G){ net.lobby.splice(i,1); net.lobby.forEach((p,k)=>{ if(p.link){ p.link.seat=k; p.link.send({t:"welcome", seat:k, gid:net.gid}); } }); broadcastLobby(); }
-    else { flash(t("net.lostGuest",{name:net.lobby[i].name})); setNetStatus(); }
+    if(!G){ net.lobby.splice(i,1); net.lobby.forEach((p,k)=>{ if(live(p)){ p.link.seat=k; p.link.send({t:"welcome", seat:k, gid:net.gid}); } }); broadcastLobby(); return; }
+    flash(t("net.lostGuest",{name:net.lobby[i].name}));
+    hostStatus();
   };
+}
+// A phone comes back mid-game: to the seat its rejoin code was made for (any phone may scan it),
+// or, failing that, to the missing seat this phone held before.
+function hostRejoin(link, m, seatFor){
+  const gone=missingSeats();
+  const seat = seatFor!=null ? seatFor : net.lobby.findIndex((p,i)=>i>0 && p.clientId===m.clientId && gone.includes(i));
+  if(seat==null || seat<1 || !gone.includes(seat)) return refuse(link, "started");
+  const p=net.lobby[seat];
+  p.link=link; p.clientId=m.clientId; link.seat=seat;
+  link.send({t:"welcome", seat, gid:net.gid});
+  save();
+  hostStatus();
+}
+// Seats still in the game whose phone is not connected
+function missingSeats(){ return G && !G.over ? net.lobby.map((_,i)=>i).filter(i=>i>0 && !live(net.lobby[i]) && !G.players[i].out) : []; }
+const paused = () => missingSeats().length>0;
+// Tell every phone who is missing; once nobody is, carry on (the Lines Down window starts afresh).
+function hostStatus(){
+  const missing=missingSeats().map(i=>net.lobby[i].name);
+  net.lobby.forEach(p=>{ if(live(p)) p.link.send({t:"status", missing}); });
+  net.rev++; hostSend([], null, null, null);   // everyone gets the current view (a rejoined phone included)
+  renderPause();
 }
 $("#btn-host-start").onclick=()=>{
   if(net.lobby.length<2){ flash(t("lob.needTwo")); return; }
@@ -1551,17 +1636,22 @@ $("#btn-host-start").onclick=()=>{
   const players=net.lobby.map((p,i)=>({name:p.name, lang:p.lang, papers:deal.slice(i*per, i*per+per)}));
   G=E.newGame(players, {linesDown:$("#host-lines").checked});
   finalLang=null; revealed=true; net.rev=1;
-  enterGame();
+  enterGame(); save();
   hostSend([], null, null, null);
 };
 function hostApply(seat, a, seq){
+  if(paused() && a.type!=="setLang"){   // nothing moves while someone is missing
+    if(seat===mySeat) flash(t("net.err.paused"));
+    else if(seat>=0 && live(net.lobby[seat])) net.lobby[seat].link.send({t:"err", seq, err:"net.err.paused"});
+    return {ok:false, err:"net.err.paused"};
+  }
   const r=E.apply(G, seat, a);
   if(!r.ok){
     if(seat===mySeat) flash(t(r.err, r.p));
-    else if(seat>=0){ const p=net.lobby[seat]; if(p && p.link) p.link.send({t:"err", seq, err:r.err, p:r.p}); }
+    else if(seat>=0 && live(net.lobby[seat])) net.lobby[seat].link.send({t:"err", seq, err:r.err, p:r.p});
     return r;
   }
-  save(); net.rev++;
+  net.rev++; save();
   hostSend(r.fx, seat, seq, a);
   return r;
 }
@@ -1569,19 +1659,36 @@ function hostApply(seat, a, seq){
 function hostSend(fx, by, seq, a){
   hostTimers();
   const ld = net.ldFor!=null ? Math.max(0, net.ldEnd-Date.now()) : null;   // time left to cut the line
-  net.lobby.forEach((p,i)=>{ if(p.link && !p.link.closed) p.link.send({t:"up", rev:net.rev, v:E.viewFor(G,i), fx:E.fxFor(fx,i), by, seq, a:a&&a.type, ld}); });
+  net.lobby.forEach((p,i)=>{ if(live(p)) p.link.send({t:"up", rev:net.rev, v:E.viewFor(G,i), fx:E.fxFor(fx,i), by, seq, a:a&&a.type, ld}); });
   afterChange(E.fxFor(fx, mySeat), by===mySeat ? a : null);
 }
 // The Lines Down window: when it closes with nobody cutting the line, the call goes through.
+// While the game is paused the window is shut; it opens again, in full, when everyone is back.
 function hostTimers(){
   const pd=G && G.pending;
-  if(pd && pd.kind==="linesDown"){
+  if(pd && pd.kind==="linesDown" && !paused()){
     if(net.ldFor===pd.id) return;
     clearTimeout(net.ldTimer); net.ldFor=pd.id; net.ldEnd=Date.now()+LD_WINDOW_MS; ldEnd=net.ldEnd;
-    net.ldTimer=setTimeout(()=>{ if(G.pending && G.pending.id===net.ldFor){ net.ldFor=null; hostApply(-1, {type:"ldTimeout"}); } }, LD_WINDOW_MS);
+    net.ldTimer=setTimeout(()=>{ if(G.pending && G.pending.id===net.ldFor && !paused()){ net.ldFor=null; hostApply(-1, {type:"ldTimeout"}); } }, LD_WINDOW_MS);
   } else { clearTimeout(net.ldTimer); net.ldFor=null; }
 }
-// ---- guest
+// The host's save holds what it needs to pick the game up again after its page closes.
+function hostSave(){ return {G, gid:net.gid, rev:net.rev, seats:net.lobby.map(p=>({name:p.name, lang:p.lang, clientId:p.clientId}))}; }
+function hostResume(){
+  let s=null; try{ s=JSON.parse(store.get(HOST_KEY)); }catch(e){}
+  if(!s || !s.G || !s.G.v || !s.seats){ store.del(HOST_KEY); $("#host-resume").classList.add("hidden"); return; }
+  mode="host"; mySeat=0; G=s.G; net.gid=s.gid; net.rev=(s.rev||1)+1;
+  net.lobby=s.seats.map((p,i)=>({name:p.name, lang:p.lang, clientId:p.clientId, link:null}));
+  revealed=true; finalLang=null;
+  enterGame();
+  if(G.over){ showFinal(); return; }
+  hostSend([], null, null, null);
+  renderPause();
+}
+$("#btn-host-resume").onclick=hostResume;
+$("#btn-host-discard").onclick=()=>{ store.del(HOST_KEY); $("#host-resume").classList.add("hidden"); };
+
+// ================= GUEST
 $("#btn-join").onclick=()=>{
   if(!myName()){ flash(t("join.needName")); $("#my-name").focus(); return; }
   store.set(NAME_KEY, myName());
@@ -1589,50 +1696,105 @@ $("#btn-join").onclick=()=>{
 };
 function joinStep(){
   $("#lobby-list").innerHTML=""; $("#pair-box").innerHTML="";
-  $("#join-box").innerHTML=`<p>${t("join.intro")}</p>
+  guestPair($("#join-box"), "join.intro");
+}
+// Read the host's code and show our reply, drawing the steps into `box`.
+function guestPair(box, introKey){
+  box.innerHTML=`<p>${t(introKey)}</p>
     <div class="row"><button class="primary" id="btn-scan-offer">${t("join.scan")}</button></div>
     ${pasteHTML("offer-paste","btn-use-offer","join.paste")}`;
-  const useOffer=async code=>{
-    $("#join-box").innerHTML=`<p class="pair-note">${t("join.preparing")}</p>`;
+  const again=()=>guestPair(box, introKey), q=sel=>box.querySelector(sel);
+  const useOffer=async (code, release)=>{
+    box.innerHTML=`<p class="pair-note">${t("join.preparing")}</p>`;
     let ans;
-    try{ ans=await NET.guestAnswer(code); }catch(e){ flash(netErr(e)); joinStep(); return; }
+    const freeCam=setTimeout(()=>release&&release(), 10000);
+    try{ ans=await NET.guestAnswer(code); }catch(e){ clearTimeout(freeCam); if(release) release(); flash(netErr(e)); again(); return; }
+    clearTimeout(freeCam); if(release) release();   // the answer is made: the camera can go
+    if(ans.offer.v!==APP_VERSION){ ans.cancel(); flash(t("net.err.version")); again(); return; }
     net.joining=ans;
-    $("#join-box").innerHTML=`<div class="pair"><p>${t("join.showAnswer",{name:ans.offer.host||""})}</p>
+    box.innerHTML=`<div class="pair"><p>${t("join.showAnswer",{name:ans.offer.host||""})}</p>
       <div class="qr" id="qr-answer">${NET.qrSVG(ans.code)}</div>${codeTextHTML("answer-text", ans.code)}
       <div class="row" style="justify-content:flex-end"><button id="btn-join-again">${t("join.again")}</button></div></div>`;
     wireCopy("answer-text");
-    $("#btn-join-again").onclick=()=>{ ans.cancel(); net.joining=null; joinStep(); };
+    q("#btn-join-again").onclick=()=>{ ans.cancel(); net.joining=null; again(); };
+    // No connection a minute after showing the reply (or the phones gave up trying): say so, and why it may be.
+    const failNote=()=>{ if(net.joining!==ans || q(".pair-fail")) return; const d=document.createElement("div"); d.innerHTML=pairFailHTML(ans.diag(), false); box.querySelector(".pair").appendChild(d.firstElementChild); };
+    const slow=setTimeout(failNote, 60000);
+    ans.pc.addEventListener("iceconnectionstatechange", ()=>{ if(ans.pc.iceConnectionState==="failed") failNote(); });
+    ans.link.then(()=>clearTimeout(slow), ()=>clearTimeout(slow));
     ans.link.then(link=>{
-      if(net.joining!==ans) { link.close(); return; }
-      net.link=link; net.joining=null;
-      $("#join-box").innerHTML=`<p class="pair-note">${t("join.connected")}</p>`;
+      if(net.joining!==ans){ link.close(); return; }
+      net.link=link; net.joining=null; net.ended=false;
+      box.innerHTML=`<p class="pair-note">${t("join.connected")}</p>`;
       link.onmessage=guestMessage;
-      link.onclose=()=>{ net.link=null; if(G===null && !V) { flash(t("net.lostHost")); joinStep(); } else { flash(t("net.lostHost")); setNetStatus(); } };
-      link.send({t:"hello", clientId, name:myName(), lang:setupLang, p:NET.PROTOCOL});
+      link.onclose=()=>{
+        if(net.link===link) net.link=null;
+        if(!inGame()){ flash(t("net.lostHost")); joinStep(); return; }
+        if(V && V.over) return;
+        if(!net.ended) flash(t("net.lostHost"));
+        setNetStatus(V && V.pending); renderPause();
+      };
+      link.send({t:"hello", clientId, name:myName()||(V&&V.players[mySeat]&&V.players[mySeat].name)||"", lang:setupLang, v:APP_VERSION});
     }, ()=>{});
   };
-  $("#btn-scan-offer").onclick=()=>scanCode(useOffer);
-  $("#btn-use-offer").onclick=()=>useOffer($("#offer-paste").value);
+  q("#btn-scan-offer").onclick=()=>scanCode(useOffer, true);
+  q("#btn-use-offer").onclick=()=>useOffer(q("#offer-paste").value);
 }
-
 function guestMessage(m){
-  if(m.t==="welcome"){ mySeat=m.seat; net.gid=m.gid; return; }
-  if(m.t==="reject"){ flash(t("net.reject."+(m.why==="full"?"full":"started"))); if(net.link) net.link.close(); joinStep(); return; }
+  if(m.t==="welcome"){ mySeat=m.seat; net.gid=m.gid; net.rev=0; store.set(GUEST_KEY, JSON.stringify({gid:m.gid})); return; }
+  if(m.t==="reject"){ flash(t(m.why==="version"?"net.err.version":"net.reject."+(m.why==="full"?"full":"started"))); if(net.link) net.link.close(); if(!inGame()) joinStep(); return; }
   if(m.t==="lobby"){ const host=m.players[0]; $("#join-box").innerHTML=`<p class="pair-note">${t("join.waiting",{name:host?host.name:""})}</p>`; renderLobby(m.players); return; }
   if(m.t==="err"){ flash(t(m.err, m.p)); return; }
+  if(m.t==="status"){ net.missing=m.missing||[]; renderPause(); setNetStatus(V && V.pending); return; }
+  if(m.t==="bye"){ net.ended=true; renderPause(); return; }
   if(m.t==="up"){
     if(m.rev<=net.rev) return;   // an out-of-date view
     net.rev=m.rev; lastView=m.v;
     if(m.ld!=null) ldEnd=Date.now()+m.ld;
     if($("#game").classList.contains("hidden")){ revealed=true; finalLang=null; enterGame(); }
     afterChange(m.fx||[], m.by===mySeat && m.a ? {type:m.a} : null);
+    renderPause();
   }
 }
-// ---- both
+
+// ================= BOTH
+// The pause screen: on the host, rejoin codes for each missing seat; on a guest, who we are
+// waiting for, or (if this phone has lost the host) where to scan the host's rejoin code.
+function renderPause(){
+  const box=$("#pause"); if(!box) return;
+  let show=false, msg="", btns="";
+  if(mode==="host"){
+    const gone=missingSeats();
+    if(gone.length){ show=true;
+      msg=`<h2>${t("pause.title")}</h2><p>${t("pause.hostText",{list:gone.map(i=>net.lobby[i].name)})}</p>`;
+      btns=gone.map(i=>`<button class="primary" data-rj="${i}">${t("pause.codeFor",{name:net.lobby[i].name})}</button>`).join(" ");
+    }
+  } else if(mode==="guest" && inGame() && !(V && V.over)){
+    if(net.ended){ show=true; msg=`<h2>${t("pause.title")}</h2><p>${t("pause.ended")}</p>`; btns=`<button class="primary" id="btn-pause-home">${t("pause.back")}</button>`; }
+    else if(!net.link){ show=true; msg=`<h2>${t("pause.title")}</h2><p>${t("pause.lostHost")}</p>`; }
+    else if(net.missing.length){ show=true; msg=`<h2>${t("pause.title")}</h2><p>${t("pause.waitFor",{list:net.missing})}</p>`; }
+  }
+  box.classList.toggle("hidden", !show);
+  if(!show){ $("#pause-rejoin").innerHTML=""; return; }
+  $("#pause-msg").innerHTML=msg;
+  if(!net.pairing) $("#pause-btns").innerHTML=btns;
+  $("#pause-btns").querySelectorAll("[data-rj]").forEach(b=>b.onclick=()=>{ $("#pause-btns").innerHTML=""; hostPair($("#pause-rejoin"), +b.dataset.rj); });
+  const home=$("#btn-pause-home"); if(home) home.onclick=()=>location.reload();
+  // a guest that has lost the host gets the scanner (unless it is already part-way through)
+  if(mode==="guest" && !net.link && !net.ended && !net.joining && !$("#pause-rejoin #btn-scan-offer")) guestPair($("#pause-rejoin"), "pause.scanRejoin");
+  if(mode==="guest" && net.link) $("#pause-rejoin").innerHTML="";
+}
 function enterGame(){
   keepAwake();
   $("#setup").classList.add("hidden"); $("#game").classList.remove("hidden");
   $("#btn-full").classList.toggle("hidden", !(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen));
+}
+// The phones could not connect: what to try, and what each phone offered the other (for a bug report).
+function pairFailHTML(d, retry){
+  const k=c=>c?`${c.ip} IP, ${c.mdns} .local${c.relay?", "+c.relay+" other":""}`:"?";
+  return `<div class="pair pair-fail"><p><b>${t("net.err.connect")}</b></p><p>${t("pair.failTips")}</p>
+    <p class="pair-diag">${t("pair.details")}: ${t("pair.thisPhone")} ${k(d.mine)} · ${t("pair.otherPhone")} ${k(d.theirs)} · ${esc(d.ice)}/${esc(d.conn||"")}</p>
+    ${retry?`<div class="row"><button class="primary pf-retry">${t("pair.retry")}</button></div>`:""}</div>`;
 }
 function codeTextHTML(id, code){
   return `<details class="code-text"><summary>${t("pair.text")}</summary><textarea id="${id}" readonly rows="4">${esc(code)}</textarea>
@@ -1650,14 +1812,15 @@ function wireCopy(id){
   };
 }
 // The camera, in a dialog; falls back to pasting the code as text.
-function scanCode(onCode){
+// With hold, the camera stays on after reading the code until onCode calls release() (see HotNet.scan).
+function scanCode(onCode, hold){
   if(!NET.canScan()){ flash(t("scan.noCam")); return; }
   openModal(`<h2>${t("scan.title")}</h2><video id="scan-video" class="scan-video" playsinline muted></video>
     <div style="text-align:right;margin-top:8px"><button id="scan-cancel">${t("pair.cancel")}</button></div>`, true);
   let scanner=null, done=false;
   const finish=()=>{ done=true; if(scanner) scanner.stop(); closeModal(true); };
   $("#scan-cancel").onclick=finish;
-  NET.scan($("#scan-video"), code=>{ if(done) return; finish(); onCode(code); })
+  NET.scan($("#scan-video"), (code, release)=>{ if(done){ release(); return; } done=true; closeModal(true); onCode(code, release); }, hold)
     .then(s=>{ scanner=s; if(done) s.stop(); }, ()=>{ finish(); flash(t("scan.noCam")); });
 }
 // Who must answer the decision the game is waiting for
@@ -1675,13 +1838,17 @@ function setNetStatus(pd){
   if(mode==="local" || !V){ bar.classList.add("hidden"); return; }
   const W=V, name=s=>esc(W.players[s].name);
   let msg="";
-  const lost = mode==="host" ? net.lobby.filter((p,i)=>i && (!p.link || p.link.closed)).map(p=>p.name)
-             : (net.link ? [] : [W.players[0].name]);
-  if(lost.length) msg=t("net.lost",{list:lost});
+  const lost = mode==="host" ? missingSeats().map(i=>net.lobby[i].name) : (net.link ? net.missing : [W.players[0].name]);
+  if(lost.length && !W.over) msg=t("net.lost",{list:lost});
   else if(pd) msg=t("wait."+(pd.kind==="outcome"?"dial":pd.kind), {name: name(pd.kind==="bkBid"||pd.kind==="sellChoice" ? pd.seller : pd.seat)})+(pd.kind==="linesDown"?' <span class="ld-secs"></span>':"");
   else if(!W.over) msg = E.cur(W)===mySeat ? t("net.yourTurn") : t("net.turnOf",{name:name(E.cur(W))});
   bar.innerHTML=msg; bar.classList.toggle("hidden", !msg);
   bar.classList.toggle("mine", !pd && !lost.length && !W.over && E.cur(W)===mySeat);
+}
+// Leaving: the host tells the guests the game is over for them.
+function netQuit(){
+  if(mode==="host"){ net.lobby.forEach(p=>{ if(live(p)) p.link.send({t:"bye"}); }); }
+  if(mode==="guest") store.del(GUEST_KEY);
 }
 
 // ---------------------------------------------------------------- GO TO PRESS / END
@@ -1698,7 +1865,7 @@ function showFinal(){
    ${ranked.map((r,i)=>`<tr><td>${r.p.out?"—":i+1}</td><td>${esc(r.p.name)}${W.pressBy===r.i?" 📰":""}${r.p.out?t("fin.bankrupt"):""}</td><td>${money(r.p.money)}</td><td>${money(r.stories)}</td><td>${money(r.spares)}</td><td><b>${money(r.p.out?0:r.total)}</b></td></tr>`).join("")}</table>
    <p style="font-size:.8rem">${t("fin.note",{amt:PRESS_BONUS})}</p>
    <div style="text-align:right;margin-top:10px"><select id="fin-lang" aria-label="Language">${langOptions(lang())}</select> <button id="fin-view">${t("fin.view")}</button> <button class="primary" id="fin-new">${t("fin.new")}</button></div>`, true);
-  $("#fin-new").onclick=()=>{ clearSave(); location.reload(); };
+  $("#fin-new").onclick=()=>{ netQuit(); clearSave(); setTimeout(()=>location.reload(), mode==="host"?400:0); };
   $("#fin-view").onclick=()=>closeModal();
   $("#fin-lang").onchange=()=>{ finalLang=$("#fin-lang").value; showFinal(); };
 }
@@ -2125,6 +2292,8 @@ $("#btn-rules3").onclick=showRules;
 $("#btn-lobby-back").onclick=()=>{ if(mode==="host" && net.lobby.length>1 && !confirm(t("quit.confirm"))) return; location.reload(); };
 if(/[?&]local\b/.test(location.search)) showLocal();
 if(store.get(SAVE_KEY)) $("#resume-box").classList.remove("hidden");
+if(store.get(HOST_KEY)) $("#host-resume").classList.remove("hidden");
+else if(store.get(GUEST_KEY)) $("#guest-hint").classList.remove("hidden");
 window.__booted=true;
 
 </script>
