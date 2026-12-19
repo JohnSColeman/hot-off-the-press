@@ -393,16 +393,16 @@ const NEWSPAPERS = [
   {name:"Siam Independent",      tag:"The free voice of Siam"},
   {name:"The Croatian Chronicle",tag:"News from the Adriatic shore"}
 ];
-// The Editor's answers (w = relative chance)
+// The Editor's answers (w = chance in percent; they add up to 100: a story 75%, no story 25%)
 const OUTCOMES = {
-  TRIPLE: {key:"★★★",  text:"Splendid! Take a Triple Star Story in place of the story you dialled for.", w:9,  good:true},
-  EXTRA:  {key:"EXTRA", text:"First-rate copy, special edition! Take your story and collect £200 from every editor.", w:9, good:true},
-  PRESS:  {key:"PRESS", text:"At your discretion: take your story, or send every paper to press and count up.", w:8, good:true},
-  SYND:   {key:"SYND",  text:"Syndicated! Take your story and collect £500 from every editor.", w:6, good:true},
-  OK:     {key:"OK",    text:"Passed for publication. Take your story.", w:30, good:true},
-  SCRAP:  {key:"SCRAP", text:"The Editor doesn't care for it. No story.", w:14},
-  LIBEL:  {key:"✗",     text:"Libellous! It can't be printed. No story.", w:12},
-  SEE:    {key:"!!!",   text:"Rubbish, and the Editor wants a word with you. No story.", w:12}
+  TRIPLE: {key:"★★★",  text:"Splendid! Take a Triple Star Story in place of the story you dialled for.", w:12, good:true},
+  EXTRA:  {key:"EXTRA", text:"First-rate copy, special edition! Take your story and collect £200 from every editor.", w:12, good:true},
+  PRESS:  {key:"PRESS", text:"At your discretion: take your story, or send every paper to press and count up.", w:10, good:true},
+  SYND:   {key:"SYND",  text:"Syndicated! Take your story and collect £500 from every editor.", w:8, good:true},
+  OK:     {key:"OK",    text:"Passed for publication. Take your story.", w:33, good:true},
+  SCRAP:  {key:"SCRAP", text:"The Editor doesn't care for it. No story.", w:9},
+  LIBEL:  {key:"✗",     text:"Libellous! It can't be printed. No story.", w:8},
+  SEE:    {key:"!!!",   text:"Rubbish, and the Editor wants a word with you. No story.", w:8}
 };
 
 // ---- Story texts (all original, fictional places & people)
