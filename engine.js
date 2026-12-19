@@ -29,10 +29,12 @@ E.SLOT_DEFS = {
 E.SLOT_IDS=["g1","t","g2","c1","s1","c2","a1","s2","a2"];
 E.SLOT_KIND={g1:"gen",g2:"gen",c1:"crime",c2:"crime",a1:"advert",a2:"advert",s1:"star",s2:"star",t:"triple"};
 E.STORY_KINDS=["gen","crime","star","advert"];          // what a set of three cards can make
-// The Editor's answers (w = relative chance; they add up to 100)
+// The Editor's answers (w = chance in percent; they add up to 100). "No story" is 25% in all,
+// shared in proportion between its three answers; the other five share the remaining 75 in
+// proportion to their earlier weights, rounded to whole numbers by largest remainder.
 E.OUTCOMES = {
-  TRIPLE:{w:9, good:true}, EXTRA:{w:9, good:true}, PRESS:{w:8, good:true}, SYND:{w:6, good:true},
-  OK:{w:30, good:true}, SCRAP:{w:14}, LIBEL:{w:12}, SEE:{w:12}
+  TRIPLE:{w:12, good:true}, EXTRA:{w:12, good:true}, PRESS:{w:10, good:true}, SYND:{w:8, good:true},
+  OK:{w:33, good:true}, SCRAP:{w:9}, LIBEL:{w:8}, SEE:{w:8}
 };
 // Printed values of each story card, and how many cards each story pile holds
 E.VALUES = {
