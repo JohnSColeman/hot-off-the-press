@@ -677,6 +677,9 @@ en:{
   "bk.pref":"(also offered: {raw}; preference by turn order)",
   "bk.sum":"Selected {amt} · cash after sale {amt2} · needed {amt3}",
   "bk.sellSel":"Sell the ticked stories", "bk.sellNone":"Sell nothing",
+  "bk.confirmOut":"You have no cards left, and this does not raise the {amt} for a card. Unless you sell more, you drop out of the game.",
+  "bk.confirmYes":"Drop out", "bk.confirmBack":"Go back",
+  "bk.outDeclined":"{name} could not pay for a new card and did not sell enough of their stories, so they are out of the game.",
   "bk.lastChance":"You have no cards left: if you cannot pay for a card you have no means of carrying on and drop out of the game.",
   "bk.noOffersFlash":"No editor made an offer, so the card is not bought.",
   "bk.keptFlash":"Not enough was sold, so the card is not bought.",
@@ -819,6 +822,9 @@ th:{
   "bk.pref":"(เสนอด้วย: {raw} สิทธิ์ตามลำดับการเล่น)",
   "bk.sum":"เลือกแล้ว {amt} · เงินหลังขาย {amt2} · ต้องจ่าย {amt3}",
   "bk.sellSel":"ขายข่าวที่เลือก", "bk.sellNone":"ไม่ขาย",
+  "bk.confirmOut":"คุณไม่มีไพ่เหลือแล้ว และเงินนี้ไม่พอจ่าย {amt} ค่าไพ่ ถ้าไม่ขายข่าวเพิ่ม คุณจะต้องออกจากเกม",
+  "bk.confirmYes":"ออกจากเกม", "bk.confirmBack":"ย้อนกลับ",
+  "bk.outDeclined":"{name} ไม่มีเงินซื้อไพ่ใบใหม่ และขายข่าวไม่พอ จึงต้องออกจากเกม",
   "bk.lastChance":"คุณไม่มีไพ่เหลือ ถ้าจ่ายค่าไพ่ไม่ได้ จะไม่มีทางเล่นต่อและต้องออกจากเกม",
   "bk.noOffersFlash":"ไม่มีบรรณาธิการคนใดเสนอซื้อ จึงซื้อไพ่ไม่ได้",
   "bk.keptFlash":"ขายได้ไม่พอ จึงไม่ได้ซื้อไพ่",
@@ -1157,7 +1163,7 @@ function markPlayed(){
     const p=cur();
     if(!p.out){ const full=p.papers.find(pageFull); if(full){ goToPress(p, {k:"reason.full", p:{name:p.name, paper:full.np}}); return; } }
     if(p.out){ render();
-      openModal(`<h2>${t("bk.outTitle",{name:p.name})}</h2><p>${t("bk.outText",{name:p.name})}</p><div style="text-align:right"><button class="primary" id="bk-ok">${t("bk.next")}</button></div>`, true, true);
+      openModal(`<h2>${t("bk.outTitle",{name:p.name})}</h2><p>${t(p.outWhy==="declined"?"bk.outDeclined":"bk.outText",{name:p.name})}</p><div style="text-align:right"><button class="primary" id="bk-ok">${t("bk.next")}</button></div>`, true, true);
       $("#bk-ok").onclick=()=>{ closeModal(); endTurn(); }; return; }
   }
   render();
@@ -1306,14 +1312,25 @@ function bankruptcySale(p, cost, ok, out){
       <div style="display:flex;flex-direction:column;gap:6px">${offers.map((o,i)=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-o="${i}">
         <span>${t("bk.item",{story:o.it.story, kind:o.it.story.kind, amt:o.it.story.value})} — ${t("bk.offerFrom",{name:o.buyer.name})}${o.others.length?` <small>${t("bk.pref",{raw:o.others.map(x=>esc(x.name)).join(", ")})}</small>`:""}</span></label>`).join("")}</div>
       <p id="bk-sum" style="font-family:Oswald,Kanit"></p>
-      <div style="text-align:right"><button id="bk-none">${t("bk.sellNone")}</button> <button class="primary" id="bk-sell">${t("bk.sellSel")}</button></div>`, true, true));
+      <div id="bk-btns" style="text-align:right"><button id="bk-none">${t("bk.sellNone")}</button> <button class="primary" id="bk-sell">${t("bk.sellSel")}</button></div>
+      <div id="bk-confirm" class="hidden"><p style="color:var(--red)">${t("bk.confirmOut",{amt:cost})}</p>
+        <div style="text-align:right"><button id="bk-back">${t("bk.confirmBack")}</button> <button class="danger" id="bk-drop">${t("bk.confirmYes")}</button></div></div>`, true, true));
     const boxes=[...document.querySelectorAll("#modal-body [data-o]")];
-    const sum=()=>{ const tot=boxes.filter(b=>b.checked).reduce((a,b)=>a+offers[+b.dataset.o].it.story.value,0);
-      withLang(p.lang,()=>{ $("#bk-sum").innerHTML=t("bk.sum",{amt:tot, amt2:p.money+tot, amt3:cost}); }); };
+    const ticked=()=>boxes.filter(b=>b.checked).map(b=>offers[+b.dataset.o]);
+    const total=list=>list.reduce((a,o)=>a+o.it.story.value,0);
+    const confirming=on=>{ $("#bk-confirm").classList.toggle("hidden",!on); $("#bk-btns").classList.toggle("hidden",on); boxes.forEach(b=>b.disabled=on); };
+    // the main button needs at least one offer ticked (with none, it would sell nothing)
+    const sum=()=>{ $("#bk-sell").disabled=!ticked().length;
+      withLang(p.lang,()=>{ $("#bk-sum").innerHTML=t("bk.sum",{amt:total(ticked()), amt2:p.money+total(ticked()), amt3:cost}); }); };
     boxes.forEach(b=>b.onchange=sum); sum();
-    $("#bk-none").onclick=()=>{ closeModal(); noSale(false); };
-    $("#bk-sell").onclick=()=>{
-      const chosen=boxes.filter(b=>b.checked).map(b=>offers[+b.dataset.o]);
+    // With no cards left, raising too little for the card can put the editor out of the game: ask first.
+    let pick=[];
+    const sell=list=>{ pick=list; if(!p.hand.length && p.money+total(list)<cost){ confirming(true); return; } sellChosen(list); };
+    $("#bk-none").onclick=()=>sell([]);
+    $("#bk-sell").onclick=()=>{ if(ticked().length) sell(ticked()); };
+    $("#bk-back").onclick=()=>confirming(false);
+    $("#bk-drop").onclick=()=>sellChosen(pick);
+    const sellChosen=chosen=>{
       if(!chosen.length){ closeModal(); noSale(false); return; }
       chosen.forEach(({it,buyer})=>{
         const spot=freeSlotFor(buyer, it.story.kind);
@@ -1330,7 +1347,7 @@ function bankruptcySale(p, cost, ok, out){
   // Nothing (more) sold: the card cannot be bought. With no cards left to play,
   // the editor has no means of carrying on and drops out.
   const noSale=(noOffers)=>{
-    if(!p.hand.length){ eliminate(p); out(); return; }
+    if(!p.hand.length){ if(!noOffers) p.outWhy="declined"; eliminate(p); out(); return; }
     addLog(noOffers?"bkNoOffers":"bkKept",{name:p.name});
     flash(t(noOffers?"bk.noOffersFlash":"bk.keptFlash")); render(); save();
   };
