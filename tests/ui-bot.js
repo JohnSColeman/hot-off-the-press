@@ -30,7 +30,9 @@ const URL='file://'+path.resolve(__dirname,'../game.html')+'?local';
      if(await p.$('#b-tri')){ await p.click((Math.random()<.7 || !(await p.$('#b-own')))?'#b-tri':'#b-own'); continue; }
      if(await p.$('#b-go')){ await p.click(Math.random()<0?'#b-go':'#b-own'); continue; }
      if(await p.$('#modal-body [data-i]')){ stats.bids++; await p.click('#modal-body [data-i] >> nth=0'); continue; }
-     if(await p.$('#bk-sell')){ const bx=await p.$$('#modal-body [data-o]'); for(const x of bx) if(Math.random()<.7) await x.check(); await p.click('#bk-sell'); continue; }
+     if(await p.$('#bk-drop:visible')){ await p.click('#bk-drop'); continue; }   // confirm dropping out
+     if(await p.$('#bk-sell')){ const bx=await p.$$('#modal-body [data-o]'); let n=0; for(const x of bx) if(Math.random()<.7){ await x.check(); n++; }
+       await p.click(n ? '#bk-sell' : '#bk-none'); continue; }
      const bt=await p.$('#modal-body .primary'); if(bt){ if(await p.$('#bk-ok')) stats.bk=(stats.bk||0)+1; await bt.click(); continue; }
      console.log('stuck modal',ids); break;
    }

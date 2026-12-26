@@ -241,13 +241,13 @@ function refillFree(G, seat){
   const p=P(G,seat), need=Math.max(0, E.HAND_SIZE-p.hand.length);
   for(let i=0;i<need;i++){ const c=drawCard(G); if(c) p.hand.push(c); }
 }
-function eliminate(G, seat){
+function eliminate(G, seat, why){
   const p=P(G,seat);
   p.out=true;
   placedItems(G,seat).forEach(it=>{ clearSlot(p.papers[it.pi],it.id); returnStory(G,it.story); });
   p.spares.forEach(s=>returnStory(G,s)); p.spares=[];
   G.discard.push(...p.hand, ...p.reserve[0], ...p.reserve[1]); p.hand=[]; p.reserve=[[],[]];
-  addLog(G,"out",{name:p.name});
+  addLog(G,"out",why ? {name:p.name, why} : {name:p.name});
 }
 
 // ---------------------------------------------------------------- TURN FLOW
@@ -353,7 +353,7 @@ function startBankruptcy(G, seat, cost){
 function noSale(G, seat, noOffers){
   G.pending=null;
   const p=P(G,seat);
-  if(!p.hand.length){ eliminate(G,seat); markPlayed(G); return []; }
+  if(!p.hand.length){ eliminate(G, seat, noOffers?undefined:"declined"); markPlayed(G); return []; }
   addLog(G, noOffers?"bkNoOffers":"bkKept",{name:p.name});
   return [{k:"flash", seat, key:noOffers?"bk.noOffersFlash":"bk.keptFlash"}];
 }

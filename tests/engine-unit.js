@@ -133,7 +133,12 @@ const trim = G => { const total=()=>[...G.deck,...G.discard,...G.players.flatMap
   ok(G.players[1].papers[0].slots.c1 && G.players[0].money===400 && G.players[0].hand.length===2, "sold to B, card bought");
   const H=game(); H.players[0].papers[0].slots.g1={story:story("gen",300)}; H.players[0].money=0; trim(H);
   A(H,0,{type:"buy"}); A(H,1,{type:"noBid"}); A(H,2,{type:"noBid"});
-  ok(H.players[0].out && H.played, "no offers and no cards: out of the game"); }
+  ok(H.players[0].out && H.played, "no offers and no cards: out of the game");
+  ok(H.log[0].k==="out" && !H.log[0].p.why, "out with no offers: logged as such");
+  const D=game(); D.players[0].papers[0].slots.g1={story:story("gen",300)}; D.players[0].money=0; trim(D);
+  A(D,0,{type:"buy"}); A(D,1,{type:"bid", story:D.players[0].papers[0].slots.g1.story.id}); A(D,2,{type:"noBid"});
+  A(D,0,{type:"sell", stories:[]});
+  ok(D.players[0].out && D.log[0].k==="out" && D.log[0].p.why==="declined" && D.players[1].money===2500, "offer declined with no cards: out, logged as declined, buyer not charged"); }
 
 // --- the end of a turn with an editor who cannot carry on; last editor standing
 { const G=game(); G.players[1].money=0; trim(G);
