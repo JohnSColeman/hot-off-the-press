@@ -209,6 +209,7 @@ table.score th{font-family:Oswald,Kanit}
 .rules td{border:1px solid #bbb;padding:3px 6px}
 .overlay.opaque{background:#11161c}
 #pause{z-index:60}
+#modal.scanning{z-index:70}   /* the camera shows above the pause screen (rejoin codes are scanned there) */
 .pair-fail{border-color:#a33 !important;background:#fff4f0}
 .pair-diag{font-size:.75rem;color:#666;font-family:monospace;word-break:break-word}
 #pause-btns{flex-wrap:wrap;gap:8px}
@@ -1861,6 +1862,7 @@ function scanCode(onCode, hold){
   if(!NET.canScan()){ flash(t("scan.noCam")); return; }
   openModal(`<h2>${t("scan.title")}</h2><p class="pair-note">${t("scan.tip")}</p><video id="scan-video" class="scan-video" playsinline muted></video>
     <div style="text-align:right;margin-top:8px"><button id="scan-cancel">${t("pair.cancel")}</button></div>`, true);
+  $("#modal").classList.add("scanning");
   let scanner=null, done=false;
   const finish=()=>{ done=true; if(scanner) scanner.stop(); closeModal(true); };
   $("#scan-cancel").onclick=finish;
@@ -2297,8 +2299,8 @@ function toggleSel(id){
 
 // ---------------------------------------------------------------- MODALS
 let modalLocked=false;
-function openModal(html, locked, opaque){ $("#modal-body").innerHTML=html; const m=$("#modal"); m.classList.remove("hidden"); m.classList.toggle("opaque",!!opaque); modalLocked=!!locked; }
-function closeModal(silent){ if(!toneHold) stopDialTone(); $("#modal").classList.add("hidden"); $("#modal-body").innerHTML=""; modalLocked=false; if(!silent && G) save(); }
+function openModal(html, locked, opaque){ $("#modal-body").innerHTML=html; const m=$("#modal"); m.classList.remove("hidden","scanning"); m.classList.toggle("opaque",!!opaque); modalLocked=!!locked; }
+function closeModal(silent){ if(!toneHold) stopDialTone(); $("#modal").classList.add("hidden"); $("#modal").classList.remove("scanning"); $("#modal-body").innerHTML=""; modalLocked=false; if(!silent && G) save(); }
 $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal" && !modalLocked) closeModal(); });
 function flash(msg){
   const f=el("div",{style:"position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2a44;color:#fff;padding:10px 18px;border-radius:4px;font-family:Oswald,Kanit;z-index:120;box-shadow:0 4px 12px #0008;max-width:90vw"},esc(msg));
